@@ -4880,12 +4880,10 @@ html[data-app-layout=mobile] #usersListContainer .employee-card-header>.employee
 html[data-app-layout=mobile] #usersListContainer .employee-edit-label{display:none}
 </style>
 <style id="staffBoardPageScrollStyles">
-/* Все сотрудники видны в потоке страницы, без внутренней вертикальной прокрутки. */
-#screen-admin-board .staff-board-scroll{height:auto!important;max-height:none!important;overflow:visible!important}
-/* На узком экране широкую таблицу можно двигать по горизонтали. Высота не ограничена. */
-html[data-app-layout=mobile] #screen-admin-board .staff-board-scroll{overflow-x:auto!important;overflow-y:visible!important}
-/* Заголовки обычных таблиц остаются под закреплённой шапкой сайта. */
-html[data-app-layout=desktop] #screen-admin-board .staff-board-table:not(.staff-board-angled):not(.staff-board-consolidated) thead th{top:var(--app-navigation-height,90px)}
+/* Широкие таблицы прокручиваются внутри карточки; высота остаётся в потоке страницы. */
+#screen-admin-board .staff-board-scroll{box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important;overscroll-behavior-x:contain}
+/* Заголовки закрепляются у верхнего края своей области прокрутки. */
+html[data-app-layout=desktop] #screen-admin-board .staff-board-table:not(.staff-board-angled):not(.staff-board-consolidated) thead th{top:0}
 </style>
 <style id="compactTmcIssueCards">
 #screen-tmc-requests-management .tmr-record{padding:12px 14px;margin:10px 0}
@@ -6103,7 +6101,7 @@ html[data-app-layout] #screen-admin-board .staff-board-toolbar:not(:has(.board-s
 html[data-app-layout] #screen-admin-board :is(.board-staff-dropdown>.dropdown-select-btn,.board-staff-reset,#staffBoardRefresh,.staff-board-tabs button){height:var(--board-control-height)!important;min-height:var(--board-control-height)!important;max-height:var(--board-control-height)!important;box-sizing:border-box!important;margin-block:0!important;padding:7px 12px!important;line-height:18px!important;font-size:13px!important}
 html[data-app-layout] #screen-admin-board #staffBoardResult{display:flex!important;flex-direction:column;gap:12px!important}
 html[data-app-layout] #screen-admin-board .staff-board-tabs{margin:0!important}
-html[data-app-layout] #screen-admin-board #staffBoardResult>section{margin:0!important;min-width:0}
+html[data-app-layout] #screen-admin-board #staffBoardResult>section{box-sizing:border-box;width:100%;max-width:100%;margin:0!important;min-width:0}
 html[data-app-layout] #screen-admin-board :is(.board-overview-legend,.board-city-legend){margin:0 0 12px!important}
 html[data-app-layout] #screen-admin-board .staff-board-scroll{margin:0!important}
 html[data-app-layout=mobile] #screen-admin-board .board-staff-filter-field{flex:1 1 100%!important;width:100%}
