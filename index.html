@@ -8780,6 +8780,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
 
     // Показывает Beeline модальное окно.
     function showBeelineModal(title, text, icon = '⚙️', buttonsHtml = null) {
+        delete document.getElementById('beelineModal').dataset.reportConfirmation;
         if(typeof rpViewerDispose==='function')rpViewerDispose();
         document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm');
         document.getElementById('beelineModal').dataset.modalLoading='false';
@@ -13750,6 +13751,40 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
     }
 
     // Получает отчёт статус один раз.
+// Подтверждение продолжается после первого ожидания; ID отправки не меняется.
+const iiReportConfirmationJobs=new Map(),iiReportCompleted=new Set();
+let iiReportFormEpoch=0,iiReportPhotoSeq=0;
+const iiReportPhotoKeys=new WeakMap(),iiReportPhotoRun=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
+function iiReportPhotoSignature(type){const key=p=>{if(p?._iiBuiltinRemote)return '@remote';if(!iiReportPhotoKeys.has(p))iiReportPhotoKeys.set(p,iiReportPhotoRun+':'+(++iiReportPhotoSeq));return iiReportPhotoKeys.get(p);};return JSON.stringify((type.includes('ППР')?[pprPhotosBefore,pprPhotosAfter]:[photosList]).map(group=>group.map(key)));}
+function iiReportAttempt(type,url,id,fingerprint){return {id,type,url,owner:managementOwnerKey(),epoch:iiReportFormEpoch,fingerprint,photoSignature:iiReportPhotoSignature(type),photos:[...(type.includes('ППР')?pprPhotosBefore:photosList)],after:type.includes('ППР')?[...pprPhotosAfter]:[],started:Date.now(),presented:''};}
+function iiReportAttemptActive(a){return a.owner===managementOwnerKey()&&a.url===CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl;}
+function iiReportSameForm(a){if(a.epoch!==iiReportFormEpoch||document.getElementById('tr-reportType')?.value!==a.type)return false;try{if(JSON.stringify([a.type,vsReportBuilt(a.type).row])!==a.fingerprint)return false;}catch(_){return false;}const same=(x,y)=>x.length===y.length&&x.every((p,i)=>p===y[i]||p?._iiBuiltinRemote&&y[i]?._iiBuiltinRemote);return same(a.photos,a.type.includes('ППР')?pprPhotosBefore:photosList)&&same(a.after,a.type.includes('ППР')?pprPhotosAfter:[]);}
+function iiReportReceiptValid(a,r){return r?.status==='success'&&(!r.requestId||r.requestId===a.id)&&r.reportType===a.type&&Number.isInteger(Number(r.rowNumber))&&Number(r.rowNumber)>=2;}
+function iiReportCanPresent(a){const screen=document.getElementById('screen-technician-reports'),modal=document.getElementById('beelineModal');return !!screen&&screen.offsetParent!==null&&(!modal||modal.style.display==='none'||!modal.style.display||modal.dataset.reportConfirmation===a.id);}
+function iiReportTagModal(a){const modal=document.getElementById('beelineModal');if(modal)modal.dataset.reportConfirmation=a.id;}
+function iiReportAccept(a,r,{allowMissing=false}={}){
+ if(!iiReportAttemptActive(a)||!iiReportReceiptValid(a,r))return false;const key=a.owner+'|'+a.id,pending=vsPendingRead();if(iiReportCompleted.has(key))return true;if(!allowMissing&&(!pending||pending.id!==a.id))return false;if(pending&&pending.id!==a.id)return false;
+ const completed=r.telegram==='sent'&&!r.stockPending,ownForm=iiReportSameForm(a),present=iiReportCanPresent(a),state=completed?'done':r.telegram==='unknown'?'unknown':r.stockPending?'stock':'queued';
+ reportCloseReusedReturns(r,a.owner);retHubState.loadedAt=0;myReportsState.loaded=false;
+ if(completed){iiReportCompleted.add(key);if(pending?.id===a.id){if(ownForm)vsPendingClear();else sessionStorage.setItem(vsPendingKey(),JSON.stringify({...pending,fingerprint:a.fingerprint,photoSignature:a.photoSignature,receipt:r,stage:'saved',url:a.url,type:a.type}));}invalidateEquipmentSnapshots();if(ownForm){resetTechnicianReportState();showStep(1);}if(present){showVerifiedReportResult(a.type,currentUser.city,r,a.id,!ownForm);iiReportTagModal(a);}}
+ else{if(pending?.id===a.id)sessionStorage.setItem(vsPendingKey(),JSON.stringify({...pending,receipt:r,stage:'saved',url:a.url,type:a.type}));if(present&&a.presented!==state){showVerifiedReportResult(a.type,currentUser.city,r,a.id,!ownForm);iiReportTagModal(a);}}
+ a.presented=state;return completed;
+}
+function iiObserveReportConfirmation(a){
+ if(!a||!iiReportAttemptActive(a))return;const key=a.owner+'|'+a.id;if(iiReportCompleted.has(key)||iiReportConfirmationJobs.has(key))return;
+ const job={attempt:a,deadline:Date.now()+5*60000};iiReportConfirmationJobs.set(key,job);
+ const stop=()=>{clearTimeout(job.timer);if(iiReportConfirmationJobs.get(key)===job)iiReportConfirmationJobs.delete(key);};
+ const active=()=>iiReportConfirmationJobs.get(key)===job&&iiReportAttemptActive(a)&&vsPendingRead()?.id===a.id&&!iiReportCompleted.has(key);
+ const run=async()=>{if(!active()||Date.now()>=job.deadline){stop();return;}try{
+  const r=await getReportStatusOnce(a.url,a.id,20000);if(!active()){stop();return;}
+  if(r.status==='error'){if(vsPendingRead()?.id===a.id)vsPendingClear();if(iiReportCanPresent(a)){showBeelineModal('Отчёт не сохранён',String(r.message||'Сервер отклонил запись. Форма сохранена.'),'❌');iiReportTagModal(a);}stop();return;}
+  if(r.status==='inventory_confirmation'){reportDeliveryStatus(a.id,'Для оборудования требуется подтверждение. Нажмите «Завершить отчёт» ещё раз.');stop();return;}
+  if(r.status==='success'){if(!iiReportReceiptValid(a,r)){reportDeliveryStatus(a.id,'⚠️ Получено подтверждение другой записи. Форма сохранена.');stop();return;}if(iiReportAccept(a,r)||r.telegram==='unknown'){stop();return;}reportDeliveryStatus(a.id,r.stockPending?'⏳ Telegram подтверждён. Завершаем учёт расходников.':'⏳ Запись подтверждена. Проверяем доставку в Telegram…');}
+ }catch(error){if(active())reportDeliveryStatus(a.id,'⏳ Проверяем тот же отчёт. Новая копия не создаётся.');}
+ if(active()&&Date.now()<job.deadline)job.timer=setTimeout(run,5000);else stop();};void run();return job;
+}
+function iiRecheckReportConfirmation(){const pending=vsPendingRead(),url=CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl;if(!pending||!url)return;let saved;try{saved=JSON.parse(pending.fingerprint);}catch(_){return;}const a=iiReportAttempt(saved[0],url,pending.id,pending.fingerprint);iiReportTagModal(a);return iiObserveReportConfirmation(a);}
+
     function getReportStatusOnce(url, requestId, timeoutMs = 20000) {
         return new Promise((resolve, reject) => {
             const callbackName = '__beelineReportCallback_' + Math.random().toString(36).slice(2);
@@ -13776,11 +13811,11 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
  const owner=managementOwnerKey();
  while(Date.now()<deadline){
   if(owner!==managementOwnerKey())throw new Error('Сеанс изменился. Проверьте состояние отчёта после входа.');
-  try{const result=await getReportStatusOnce(url,requestId,Math.min(6000,deadline-Date.now()));if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(['success','inventory_confirmation'].includes(result.status))return result;if(result.status==='error'){if(returnError)return result;throw Object.assign(new Error(result.message||'Ошибка записи'),{confirmed:true});}}
+  try{const result=await getReportStatusOnce(url,requestId,Math.min(20000,deadline-Date.now()));if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(['success','inventory_confirmation'].includes(result.status))return result;if(result.status==='error'){if(returnError)return result;throw Object.assign(new Error(result.message||'Ошибка записи'),{confirmed:true});}}
   catch(error){if(!['Ответ о записи не получен','Сервер статуса недоступен'].includes(error.message))throw error;}
   const pause=Math.min(1000,deadline-Date.now());if(pause>0)await new Promise(resolve=>setTimeout(resolve,pause));
  }
- throw Object.assign(new Error('Подтверждение пока не получено. Форма и ID отправки сохранены. Повторное завершение проверит эту же запись без создания копии.'),{reportPending:true});
+ throw Object.assign(new Error('Подтверждение пока не получено. Проверка продолжится автоматически. Форма и ID отправки сохранены; новая копия отчёта не создаётся.'),{reportPending:true});
 }
 
     // Выполняет finish отчёт и запуск Next.
@@ -13796,7 +13831,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         if(!requestId||!currentUser)return;const key='ii_report_measure_v2_'+managementOwnerKey();let record;
         try{record=JSON.parse(sessionStorage.getItem(key)||'null');}catch(ignore){}
         if(record&&record.id!==requestId&&stage!=='start')return;
-        if(stage==='start'||!record||record.id!==requestId)record={id:requestId,started:Number(data.started)||Date.now(),frontend:'2026-11-05-perf3',busyReplies:0};
+        if(stage==='start'||!record||record.id!==requestId)record={id:requestId,started:Number(data.started)||Date.now(),frontend:'2026-12-02.2',busyReplies:0};
         if(stage==='save'){if(data.status==='busy')record.busyReplies++;else if(data.status==='success'){record.save={...record.save,...Object.fromEntries(Object.entries(data).filter(([,v])=>v!==undefined))};if(record.savedMs==null)record.savedMs=Date.now()-record.started;}}
         if(stage==='delivery'){record.delivery=data;if(data.telegram==='sent')record.totalMs=Date.now()-record.started;}
         try{sessionStorage.setItem(key,JSON.stringify(record));}catch(ignore){}iiRenderReportMeasure_();
@@ -13814,7 +13849,8 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
             (queued ? '<br>Отправка в Telegram продолжается автоматически. Расходники зарезервированы и будут списаны после доставки.' : '') + (requestId?'<div role="status" aria-live="polite" data-report-delivery="'+safe(requestId)+'">'+(queued?'⏳ Продолжаем доставку отчёта и фотографий…':receipt.telegram==='sent'?'✅ Telegram подтвердил доставку отчёта и фотографий.':'Проверьте состояние доставки.')+'</div>':'');
         const followupNote=receipt.followups==='queued'?'<div style="margin-top:8px">АКТ и подсказки обновятся в фоне.</div>':'';
         const timingNote=requestId?'<div data-report-measure-summary="'+safe(requestId)+'" style="margin-top:10px;font-size:12px"></div>':'';
-        const buttons = '<button type="button" class="btn main-btn" onclick="finishReportAndStartNext()">📝 Следующий отчёт</button>';
+        const complete=receipt.telegram==='sent'&&!receipt.stockPending;
+        const buttons = complete?'<button type="button" class="btn main-btn" onclick="finishReportAndStartNext()">📝 Следующий отчёт</button>':'<button type="button" class="btn main-btn" onclick="iiRecheckReportConfirmation()">🔄 Проверить состояние</button><button type="button" class="btn danger-btn" onclick="closeBeelineModal()">Закрыть</button>';
         const heading=queued?'Отчёт записан · доставка продолжается':receipt.stockPending?'Отчёт доставлен · завершаем учёт':receipt.telegram==='sent'?'Отчёт сохранён и доставлен':'Проверьте доставку отчёта';
         showBeelineModal(heading, message+followupNote+timingNote+(receipt.stockPending?'<p>Учёт расходников завершается. Повторный отчёт создавать не нужно.</p>':''), queued||receipt.stockPending?'⏳':receipt.telegram==='sent'?'✅':'⚠️', buttons);iiRenderReportMeasure_();
     }
@@ -13856,22 +13892,7 @@ function reportCloseReusedReturns(receipt,owner){
 }
     const reportDeliveryJobs=new Map();
     function reportDeliveryStatus(requestId,text){const node=document.querySelector('[data-report-delivery]');if(node?.dataset.reportDelivery===requestId)node.textContent=text;}
-    function kickReportDelivery(url,requestId){
-        const user=currentUser;if(!user)return;const scope=[user.dwLogin,user.city,user.district].join('|'),key=scope+'|'+url+'|'+requestId;if(reportDeliveryJobs.has(key))return;
-        const job={deadline:Date.now()+5*60000};reportDeliveryJobs.set(key,job);
-        const active=()=>[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|')===scope&&Date.now()<job.deadline;
-        const run=async()=>{if(!active()){reportDeliveryJobs.delete(key);return;}let delay=5000;const started=Date.now();
-            try{const receipt=await postJsonBounded(url,{action:'reportProcess',requestId,city:user.city,district:user.district,actorLogin:user.dwLogin,actorPassword:user.password},20000);console.info('Report delivery timing',{httpMs:Date.now()-started,serverMs:receipt.deliveryServerMs,telegram:receipt.telegram});if(!active()){reportDeliveryJobs.delete(key);return;}
-                iiReportMeasure_(requestId,'delivery',{httpMs:Date.now()-started,serverMs:receipt.deliveryServerMs,phases:receipt.deliveryTimings,telegram:receipt.telegram,revision:receipt.reportRevision});
-                if(receipt.status==='error')throw new Error(receipt.message||'Не удалось проверить доставку');
-                if(receipt.telegram==='sent'&&!receipt.stockPending){reportDeliveryStatus(requestId,'✅ Telegram подтвердил доставку отчёта и всех фотографий.');reportDeliveryJobs.delete(key);return;}
-                if(receipt.telegram==='unknown'){reportDeliveryStatus(requestId,'⚠️ Результат отправки не подтверждён. Проверьте группу Telegram; автоматический повтор остановлен.');reportDeliveryJobs.delete(key);return;}
-                const retryAt=Number(receipt.telegramRetryAt)||0;if(retryAt>Date.now()){delay=retryAt-Date.now()+1000;reportDeliveryStatus(requestId,'⏳ Ожидание Telegram. Доставка продолжится после '+new Date(retryAt).toLocaleTimeString('ru-RU')+'.');}
-                else reportDeliveryStatus(requestId,receipt.telegram==='error'?'⚠️ '+String(receipt.telegramMessage||'Ошибка доставки. Очередь повторит попытку.'):'⏳ Продолжаем доставку отчёта и фотографий…');
-            }catch(error){reportDeliveryStatus(requestId,'⏳ Не удалось проверить доставку. Фоновая очередь сохранена.');console.warn('Проверка доставки отчёта:',error.message);}
-            if(active())job.timer=setTimeout(run,delay);else reportDeliveryJobs.delete(key);
-        };void run();
-    }
+    function kickReportDelivery(url,requestId){const pending=vsPendingRead();if(!pending||pending.id!==requestId)return;let saved;try{saved=JSON.parse(pending.fingerprint);}catch(_){return;}return iiObserveReportConfirmation(iiReportAttempt(saved[0],url,requestId,pending.fingerprint));}
 
     // Проверяет форму, отправляет отчёт и ждёт подтверждения записи.
     function iiLockSaveButtons(form,label){
@@ -13916,6 +13937,7 @@ function reportCloseReusedReturns(receipt,owner){
         }
 
         const reportStarted=Date.now(),reportScope=managementOwnerKey();
+        let confirmationAttempt=null,watchAfterSubmit=null;
         isSubmitting = true;
         const releaseSaveButtons=iiLockSaveButtons(e.target,'⏳ Отправка…');
 
@@ -13924,8 +13946,8 @@ function reportCloseReusedReturns(receipt,owner){
             const targetUrl = cityConf.reportsScriptUrl;
             if (!isConfiguredCityUrl(targetUrl)) throw new Error("Не настроен URL скрипта отчетов для города.");
             const stockCheck = await vsBeforeReport(type,targetUrl);
-            if(stockCheck.receipt){if(stockCheck.receipt.telegram==='queued'||stockCheck.receipt.stockPending)kickReportDelivery(targetUrl,stockCheck.requestId);retHubState.loadedAt=0;invalidateEquipmentSnapshots();showVerifiedReportResult(type,currentUser.city,stockCheck.receipt,stockCheck.requestId,stockCheck.previousReportSaved===true);return;}
-            const requestId = stockCheck.requestId;iiReportMeasure_(requestId,'start',{started:reportStarted});
+            if(stockCheck.receipt){const savedType=stockCheck.receipt.reportType||type;confirmationAttempt=iiReportAttempt(savedType,targetUrl,stockCheck.requestId,JSON.stringify([type,vsReportBuilt(type).row]));if(stockCheck.previousReportSaved){showVerifiedReportResult(savedType,currentUser.city,stockCheck.receipt,stockCheck.requestId,true);iiReportTagModal(confirmationAttempt);}else if(!iiReportAccept(confirmationAttempt,stockCheck.receipt,{allowMissing:true})){sessionStorage.setItem(vsPendingKey(),JSON.stringify({id:stockCheck.requestId,fingerprint:confirmationAttempt.fingerprint,receipt:stockCheck.receipt,stage:'saved',url:targetUrl,type:savedType}));watchAfterSubmit=confirmationAttempt;}return;}
+            const requestId = stockCheck.requestId;confirmationAttempt=iiReportAttempt(type,targetUrl,requestId,stockCheck.fingerprint);iiReportMeasure_(requestId,'start',{started:reportStarted});
 
             let payload;
             if (type.includes("ППР")) {
@@ -13954,30 +13976,21 @@ function reportCloseReusedReturns(receipt,owner){
             const pendingBeforeSend=vsPendingRead(),payloadFingerprint=JSON.stringify([type,payload.rowValues]);
             if(document.getElementById('tr-reportType').value!==type||payloadFingerprint!==stockCheck.fingerprint)throw new Error('Форма изменилась во время проверки или подготовки фотографий. Данные сохранены. Нажмите «Завершить отчёт» ещё раз, чтобы проверить актуальные поля.');
             if(pendingBeforeSend&&(pendingBeforeSend.id!==requestId||pendingBeforeSend.fingerprint!==payloadFingerprint))throw new Error('Данные изменились во время подготовки. Предыдущая попытка сохранена; повторное завершение автоматически проверит её состояние.');
-            sessionStorage.setItem(vsPendingKey(),JSON.stringify({id:requestId,fingerprint:payloadFingerprint,stage:'sending'}));
+            sessionStorage.setItem(vsPendingKey(),JSON.stringify({id:requestId,fingerprint:payloadFingerprint,stage:'sending',url:targetUrl,type,photoSignature:confirmationAttempt.photoSignature,started:reportStarted}));
             if(reportScope!==managementOwnerKey())throw new Error('Сеанс изменился во время подготовки отчёта');
             const receipt = await sendReportForReceipt(targetUrl,payload,{started:reportStarted});
-            if(receipt.telegram==='queued'||receipt.stockPending)kickReportDelivery(targetUrl,requestId);
-            vsPendingClear();
-            retHubState.loadedAt=0;invalidateEquipmentSnapshots();
-            if (receipt.reportType !== type || !Number.isInteger(Number(receipt.rowNumber))) {
-                throw new Error('Сервер вернул некорректное подтверждение отчёта.');
-            }
-            if (receipt.telegram === 'error') {
-                const detail = String(receipt.telegramMessage || 'Проверьте журнал выполнения скрипта.').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
-                showBeelineModal('Отчёт записан, Telegram не доставлен',
-                    `Отчёт записан в таблицу, строка ${Number(receipt.rowNumber)}. Остаток зарезервирован; доставка в Telegram повторится автоматически. Ошибка: ${detail}`, '⚠️');
-            } else {
-                showVerifiedReportResult(type, currentUser.city, receipt, requestId);
-            }
+            if(!iiReportAccept(confirmationAttempt,receipt,{allowMissing:true}))watchAfterSubmit=confirmationAttempt;
         } catch(error) {
             if(error.confirmed)vsPendingClear();if(error.inventoryCancelled)return;
+            if(error.reportPending&&confirmationAttempt&&iiReportAttemptActive(confirmationAttempt)&&vsPendingRead()?.id===confirmationAttempt.id)watchAfterSubmit=confirmationAttempt;
             console.error(error);
             const safeMessage = String(error.message || error).replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
             showBeelineModal(error.photoPreparation?'Не удалось подготовить фото':error.previousReportSaved?'Предыдущий отчёт уже записан':error.reportPending?'Проверяем сохранение отчёта':'Не удалось подтвердить отчёт', safeMessage, error.previousReportSaved?'✅':error.reportPending?'⏳':'❌');
+            if(watchAfterSubmit){iiReportTagModal(watchAfterSubmit);watchAfterSubmit.presented='pending';}
         } finally {
             isSubmitting=false;
             releaseSaveButtons();
+            if(watchAfterSubmit)iiObserveReportConfirmation(watchAfterSubmit);
         }
     }
 
@@ -14315,6 +14328,7 @@ async function pprPlanSelectPhotos(event){
 
     // ===== Навигация и сброс формы отчетов =====
     function resetTechnicianReportState() {
+        iiReportFormEpoch++;
         photosList = [];
         pprPhotosBefore = [];
         pprPhotosAfter = [];
@@ -17006,7 +17020,7 @@ async function vsBeforeReport(type,url){
   if(pending){
     let previous;
     try{previous=JSON.parse(pending.fingerprint);}catch(ignore){}
-    const sameAttempt=pending.fingerprint===fingerprint;
+    const sameAttempt=pending.fingerprint===fingerprint&&pending.photoSignature===iiReportPhotoSignature(type);
     const validReceipt=receipt=>receipt?.status==='success'&&Array.isArray(previous)&&receipt.reportType===previous[0]&&Number.isInteger(Number(receipt.rowNumber))&&Number(receipt.rowNumber)>=2;
     const checkPending=()=>{
       if(owner!==managementOwnerKey())throw new Error('Сеанс изменился. Проверьте состояние отчёта после входа.');
