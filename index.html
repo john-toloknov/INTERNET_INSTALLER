@@ -13772,29 +13772,16 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
     }
 
     // Выполняет wait для отчёт подтверждение записи.
-    async function waitForReportReceipt(url, requestId, {returnError=false}={}) {
-        const deadline = Date.now() + 90000, owner = managementOwnerKey();
-        const checkOwner = () => {if(owner!==managementOwnerKey())throw new Error('Сеанс изменился. Проверьте состояние отчёта после входа.');};
-        while (Date.now() < deadline) {
-            checkOwner();
-            try {
-                const result = await getReportStatusOnce(url, requestId, Math.min(20000, deadline-Date.now()));
-                checkOwner();
-                if (result.status === 'success'||result.status==='inventory_confirmation') return result;
-                if (result.status === 'error') {
-                    if(returnError)return result;
-                    throw Object.assign(new Error(result.message || 'Ошибка записи в таблицу'),{confirmed:true});
-                }
-            } catch (error) {
-                checkOwner();
-                if (error.message !== 'Ответ о записи не получен' && error.message !== 'Сервер статуса недоступен') throw error;
-            }
-            const pause = Math.min(1200, deadline-Date.now());
-            if(pause>0)await new Promise(resolve => setTimeout(resolve, pause));
-        }
-        checkOwner();
-        throw new Error('Сервер пока не подтвердил сохранение. Данные формы и ID предыдущей попытки сохранены. Повторное нажатие «Завершить отчёт» автоматически проверит запись; новую копию создавать не нужно.');
-    }
+    async function waitForReportReceipt(url,requestId,{returnError=false,deadline=Date.now()+40000}={}){
+ const owner=managementOwnerKey();
+ while(Date.now()<deadline){
+  if(owner!==managementOwnerKey())throw new Error('Сеанс изменился. Проверьте состояние отчёта после входа.');
+  try{const result=await getReportStatusOnce(url,requestId,Math.min(6000,deadline-Date.now()));if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(['success','inventory_confirmation'].includes(result.status))return result;if(result.status==='error'){if(returnError)return result;throw Object.assign(new Error(result.message||'Ошибка записи'),{confirmed:true});}}
+  catch(error){if(!['Ответ о записи не получен','Сервер статуса недоступен'].includes(error.message))throw error;}
+  const pause=Math.min(1000,deadline-Date.now());if(pause>0)await new Promise(resolve=>setTimeout(resolve,pause));
+ }
+ throw Object.assign(new Error('Подтверждение пока не получено. Форма и ID отправки сохранены. Повторное завершение проверит эту же запись без создания копии.'),{reportPending:true});
+}
 
     // Выполняет finish отчёт и запуск Next.
     function finishReportAndStartNext() {
@@ -13828,7 +13815,8 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         const followupNote=receipt.followups==='queued'?'<div style="margin-top:8px">АКТ и подсказки обновятся в фоне.</div>':'';
         const timingNote=requestId?'<div data-report-measure-summary="'+safe(requestId)+'" style="margin-top:10px;font-size:12px"></div>':'';
         const buttons = '<button type="button" class="btn main-btn" onclick="finishReportAndStartNext()">📝 Следующий отчёт</button>';
-        showBeelineModal('Отчёт сохранён', message+followupNote+timingNote, '✅', buttons);iiRenderReportMeasure_();
+        const heading=queued?'Отчёт записан · доставка продолжается':receipt.stockPending?'Отчёт доставлен · завершаем учёт':receipt.telegram==='sent'?'Отчёт сохранён и доставлен':'Проверьте доставку отчёта';
+        showBeelineModal(heading, message+followupNote+timingNote+(receipt.stockPending?'<p>Учёт расходников завершается. Повторный отчёт создавать не нужно.</p>':''), queued||receipt.stockPending?'⏳':receipt.telegram==='sent'?'✅':'⚠️', buttons);iiRenderReportMeasure_();
     }
 
 // Ограничивает всю отправку, включая чтение JSON; потеря ответа не означает отказ записи.
@@ -13841,24 +13829,31 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
 }
 
 
-    async function sendReportForReceipt(url,payload) {
-        let receipt=await inventoryConfirmRequest(payload,async next=>{
-            const deadline=Date.now()+180000,owner=managementOwnerKey();
-            for(;;){
-                if(owner!==managementOwnerKey())throw new Error('Сеанс изменился. Проверьте состояние отчёта после входа.');
-                let result;
-                try{result=await postJsonBounded(url,next,90000);}catch(error){return await waitForReportReceipt(url,next.requestId);}
-                if(result?.status!=='busy'||result.code!=='REPORT_LOCK_BUSY')return result;
-                if(Date.now()>=deadline)throw new Error('Таблица всё ещё занята. Данные отчёта сохранены в форме. Повторите отправку — будет использован тот же ID.');
-                const button=document.querySelector('#tr-reportForm button[type="submit"]');
-                if(button?.disabled)button.textContent='⏳ Ожидаем сохранения…';
-                await new Promise(resolve=>setTimeout(resolve,Math.min(4000,Math.max(1000,Number(result.retryAfterMs)||1500))));
-            }
-        });
-        if(receipt?.status==='error')throw Object.assign(new Error(receipt.message||'Отчёт не сохранён'),{confirmed:true});
-        if(receipt?.status!=='success')receipt=await waitForReportReceipt(url,payload.requestId);
-        if(receipt.reportType!==payload.reportType||!Number.isInteger(Number(receipt.rowNumber))||Number(receipt.rowNumber)<2)throw new Error('Некорректное подтверждение записи отчёта');iiReportMeasure_(payload.requestId,'save',{status:receipt.status,serverMs:receipt.serverSaveMs,phases:receipt.timings,revision:receipt.reportRevision});return receipt;
-    }
+    async function sendReportForReceipt(url,payload,{started=Date.now()}={}){
+ const reportOwner=managementOwnerKey(),deadline=started+40000;let attempted=false;
+ if(url!==CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl)throw new Error('Подключение участка изменилось. Откройте форму заново');
+ let receipt=await inventoryConfirmRequest(payload,async next=>{
+  for(;;){
+   if(reportOwner!==managementOwnerKey())throw new Error('Сеанс изменился. Проверьте состояние отчёта после входа.');
+   if(Date.now()>=deadline){if(!attempted)throw Object.assign(new Error('Подготовка отчёта заняла больше обычного. Отправка ещё не началась; форма сохранена. Нажмите завершить ещё раз.'),{confirmed:true});return await waitForReportReceipt(url,next.requestId,{deadline:Date.now()+5000});}
+   let result;attempted=true;try{result=await postJsonBounded(url,next,deadline-Date.now());}catch(error){return await waitForReportReceipt(url,next.requestId,{deadline:Math.max(deadline,Date.now()+5000)});}
+   if(result?.status!=='busy'||result.code!=='REPORT_LOCK_BUSY')return result;
+   const button=document.querySelector('#tr-reportForm button[type="submit"]');if(button?.disabled)button.textContent='⏳ Подтверждаем запись…';
+   await new Promise(resolve=>setTimeout(resolve,Math.min(1000,Math.max(1,deadline-Date.now()))));
+  }
+ });
+ if(reportOwner!==managementOwnerKey())throw new Error('Сеанс изменился. Проверьте состояние отчёта после входа.');
+ if(receipt?.status==='error')throw Object.assign(new Error(receipt.message||'Отчёт не сохранён'),{confirmed:true});
+ if(receipt?.status!=='success')receipt=await waitForReportReceipt(url,payload.requestId,{deadline:Math.max(deadline,Date.now()+5000)});
+ if(receipt.reportType!==payload.reportType||!Number.isInteger(Number(receipt.rowNumber))||Number(receipt.rowNumber)<2)throw new Error('Некорректное подтверждение записи отчёта');
+ reportCloseReusedReturns(receipt,reportOwner);iiReportMeasure_(payload.requestId,'save',{status:receipt.status,serverMs:receipt.serverSaveMs,phases:receipt.timings,revision:receipt.reportRevision});return receipt;
+}
+// Закрытые повторной установкой предвозвраты сразу уходят из локальных списков.
+function reportCloseReusedReturns(receipt,owner){
+ if(owner!==managementOwnerKey())return;const reused=receipt?.inventory?.reinstalled;if(!Array.isArray(reused)||!reused.length)return;const ids=new Set(reused.map(r=>r.id));
+ if(retHubState.owner===managementOwnerKey()){retHubState.items=retHubState.items.filter(r=>!ids.has(r.id));retHubState.loadedAt=0;retHubState.epoch++;retHubState.loading=false;}
+ if(retDraftState.selection&&ids.has(retDraftState.selection.id))retDraftReset();else retDraftState.items=retDraftState.items.filter(r=>!ids.has(r.id));
+}
     const reportDeliveryJobs=new Map();
     function reportDeliveryStatus(requestId,text){const node=document.querySelector('[data-report-delivery]');if(node?.dataset.reportDelivery===requestId)node.textContent=text;}
     function kickReportDelivery(url,requestId){
@@ -13866,10 +13861,10 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
         const job={deadline:Date.now()+5*60000};reportDeliveryJobs.set(key,job);
         const active=()=>[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|')===scope&&Date.now()<job.deadline;
         const run=async()=>{if(!active()){reportDeliveryJobs.delete(key);return;}let delay=5000;const started=Date.now();
-            try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'reportProcess',requestId,city:user.city,district:user.district,actorLogin:user.dwLogin,actorPassword:user.password})}),receipt=await response.json();console.info('Report delivery timing',{httpMs:Date.now()-started,serverMs:receipt.deliveryServerMs,telegram:receipt.telegram});if(!active()){reportDeliveryJobs.delete(key);return;}
+            try{const receipt=await postJsonBounded(url,{action:'reportProcess',requestId,city:user.city,district:user.district,actorLogin:user.dwLogin,actorPassword:user.password},20000);console.info('Report delivery timing',{httpMs:Date.now()-started,serverMs:receipt.deliveryServerMs,telegram:receipt.telegram});if(!active()){reportDeliveryJobs.delete(key);return;}
                 iiReportMeasure_(requestId,'delivery',{httpMs:Date.now()-started,serverMs:receipt.deliveryServerMs,phases:receipt.deliveryTimings,telegram:receipt.telegram,revision:receipt.reportRevision});
                 if(receipt.status==='error')throw new Error(receipt.message||'Не удалось проверить доставку');
-                if(receipt.telegram==='sent'){reportDeliveryStatus(requestId,'✅ Telegram подтвердил доставку отчёта и всех фотографий.');reportDeliveryJobs.delete(key);return;}
+                if(receipt.telegram==='sent'&&!receipt.stockPending){reportDeliveryStatus(requestId,'✅ Telegram подтвердил доставку отчёта и всех фотографий.');reportDeliveryJobs.delete(key);return;}
                 if(receipt.telegram==='unknown'){reportDeliveryStatus(requestId,'⚠️ Результат отправки не подтверждён. Проверьте группу Telegram; автоматический повтор остановлен.');reportDeliveryJobs.delete(key);return;}
                 const retryAt=Number(receipt.telegramRetryAt)||0;if(retryAt>Date.now()){delay=retryAt-Date.now()+1000;reportDeliveryStatus(requestId,'⏳ Ожидание Telegram. Доставка продолжится после '+new Date(retryAt).toLocaleTimeString('ru-RU')+'.');}
                 else reportDeliveryStatus(requestId,receipt.telegram==='error'?'⚠️ '+String(receipt.telegramMessage||'Ошибка доставки. Очередь повторит попытку.'):'⏳ Продолжаем доставку отчёта и фотографий…');
@@ -13920,7 +13915,7 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
             }
         }
 
-        const reportStarted=Date.now();
+        const reportStarted=Date.now(),reportScope=managementOwnerKey();
         isSubmitting = true;
         const releaseSaveButtons=iiLockSaveButtons(e.target,'⏳ Отправка…');
 
@@ -13929,7 +13924,7 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
             const targetUrl = cityConf.reportsScriptUrl;
             if (!isConfiguredCityUrl(targetUrl)) throw new Error("Не настроен URL скрипта отчетов для города.");
             const stockCheck = await vsBeforeReport(type,targetUrl);
-            if(stockCheck.receipt){if(stockCheck.receipt.telegram==='queued')kickReportDelivery(targetUrl,stockCheck.requestId);retHubState.loadedAt=0;invalidateEquipmentSnapshots();showVerifiedReportResult(type,currentUser.city,stockCheck.receipt,stockCheck.requestId,stockCheck.previousReportSaved===true);return;}
+            if(stockCheck.receipt){if(stockCheck.receipt.telegram==='queued'||stockCheck.receipt.stockPending)kickReportDelivery(targetUrl,stockCheck.requestId);retHubState.loadedAt=0;invalidateEquipmentSnapshots();showVerifiedReportResult(type,currentUser.city,stockCheck.receipt,stockCheck.requestId,stockCheck.previousReportSaved===true);return;}
             const requestId = stockCheck.requestId;iiReportMeasure_(requestId,'start',{started:reportStarted});
 
             let payload;
@@ -13937,7 +13932,7 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
                 const built = buildPprReportRow();
                 payload = {
                     action:"report", actorLogin:currentUser.dwLogin, actorPassword:currentUser.password, reportType:type, rowValues:built.row, maxCol:built.maxCol,
-                    city:currentUser.city, requestId:requestId,
+                    city:currentUser.city, district:currentUser.district, requestId:requestId,
                     
                     authorizedUser:document.getElementById('tr-pprInstaller1').value,
                     secondInstaller:document.getElementById('tr-pprInstaller2').value,
@@ -13949,7 +13944,7 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
                 const built = buildStandardReportRow(type,v);
                 payload = {
                     action:"report", actorLogin:currentUser.dwLogin, actorPassword:currentUser.password, reportType:type, rowValues:built.row, maxCol:built.maxCol,
-                    city:currentUser.city, requestId:requestId,
+                    city:currentUser.city, district:currentUser.district, requestId:requestId,
                     
                     authorizedUser:v.installer, photos:await filesToTelegramPhotos(photosList,10)
                 };
@@ -13960,8 +13955,9 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
             if(document.getElementById('tr-reportType').value!==type||payloadFingerprint!==stockCheck.fingerprint)throw new Error('Форма изменилась во время проверки или подготовки фотографий. Данные сохранены. Нажмите «Завершить отчёт» ещё раз, чтобы проверить актуальные поля.');
             if(pendingBeforeSend&&(pendingBeforeSend.id!==requestId||pendingBeforeSend.fingerprint!==payloadFingerprint))throw new Error('Данные изменились во время подготовки. Предыдущая попытка сохранена; повторное завершение автоматически проверит её состояние.');
             sessionStorage.setItem(vsPendingKey(),JSON.stringify({id:requestId,fingerprint:payloadFingerprint,stage:'sending'}));
-            const receipt = await sendReportForReceipt(targetUrl,payload);
-            if(receipt.telegram==='queued')kickReportDelivery(targetUrl,requestId);
+            if(reportScope!==managementOwnerKey())throw new Error('Сеанс изменился во время подготовки отчёта');
+            const receipt = await sendReportForReceipt(targetUrl,payload,{started:reportStarted});
+            if(receipt.telegram==='queued'||receipt.stockPending)kickReportDelivery(targetUrl,requestId);
             vsPendingClear();
             retHubState.loadedAt=0;invalidateEquipmentSnapshots();
             if (receipt.reportType !== type || !Number.isInteger(Number(receipt.rowNumber))) {
@@ -13978,7 +13974,7 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
             if(error.confirmed)vsPendingClear();if(error.inventoryCancelled)return;
             console.error(error);
             const safeMessage = String(error.message || error).replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
-            showBeelineModal(error.photoPreparation?'Не удалось подготовить фото':error.previousReportSaved?'Предыдущий отчёт уже записан':'Не удалось подтвердить отчёт', safeMessage, error.previousReportSaved?'✅':'❌');
+            showBeelineModal(error.photoPreparation?'Не удалось подготовить фото':error.previousReportSaved?'Предыдущий отчёт уже записан':error.reportPending?'Проверяем сохранение отчёта':'Не удалось подтвердить отчёт', safeMessage, error.previousReportSaved?'✅':error.reportPending?'⏳':'❌');
         } finally {
             isSubmitting=false;
             releaseSaveButtons();
@@ -16217,7 +16213,7 @@ function ctField(field,record,article){
   if(input.tagName==='INPUT'){input.type=field.type==='date'?'date':'text';if(field.type==='number')input.inputMode='decimal';}
   input.value=field.type==='date'?ctNormalizeDate(draft.values[field.col]):draft.values[field.col];input.setAttribute('aria-label',field.label);if(['Номер заявки','Логин'].includes(field.label)&&!(field.col==='H'&&['Роутеры','Приставки'].includes(record.sheet)))input.inputMode='numeric';const update=()=>{if(ctPart==='returns'&&field.col==='D')input.value=deviceInputSerial(input.value);if(ctPart==='returns'&&field.col==='E')input.value=deviceInputMac(input.value);changed(input.value);};input.addEventListener('input',update);input.addEventListener('change',update);wrapper.append(input);
  }
- if(record.readonly?.includes(field.col)){input.disabled=true;input.title=ctPart==='returns'&&!record.returnEditable?'Возврат ещё не оформлен':'Поле вычисляется формулой в таблице';}
+ if(record.readonly?.includes(field.col)){input.disabled=true;input.title=ctPart==='returns'&&!record.returnEditable?(record.returnState==='reinstalled'?'Оборудование повторно установлено. Сдача не требуется.':'Возврат ещё не оформлен'):'Поле вычисляется формулой в таблице';}
  return wrapper;
 }
 // Обрабатывает Draft — модуль городской таблицы.
@@ -16402,7 +16398,7 @@ function openReturnsTable(){return ctOpenEditor('returns','returns','screen-admi
 function ctrFilterFields(){const choices=(ctState.sheets[0]?.schema.fields||[]).filter(f=>f.type==='returnChoice');return [['Статус','returnStatus','K'],['Оформление','returnState'],...choices.map(f=>[f.label,'returnChoice',f.col]),['Дата возврата','date','A'],['Модель','returnModelMulti','H'],['ФИО монтажника','returnStaffMulti','C']];}
 function ctrFilter(label,type,col){
  const wrap=ctNode('div','ct-field'),dropdown=ctNode('div','custom-dropdown ct-select ctr-filter'),button=ctNode('button','dropdown-select-btn'),list=ctNode('div','dropdown-list');button.type='button';button.setAttribute('aria-label',label);button.setAttribute('aria-expanded','false');button.setAttribute('aria-haspopup','listbox');list.setAttribute('role','listbox');
- const options=type==='returnChoice'?[['','Все значения'],...(ctState.sheets[0]?.schema.fields.find(f=>f.col===col)?.options||[]).map(value=>[value,value])]:type==='returnStatus'?[['','Все статусы'],['Рефарб','Рефарб'],['Брак','Брак'],['Утилизация','Утилизация']]:[['','Все возвраты'],['pending','⏳ Ожидает сдачи'],['confirmed','✅ Возврат оформлен']];
+ const options=type==='returnChoice'?[['','Все значения'],...(ctState.sheets[0]?.schema.fields.find(f=>f.col===col)?.options||[]).map(value=>[value,value])]:type==='returnStatus'?[['','Все статусы'],['Рефарб','Рефарб'],['Брак','Брак'],['Утилизация','Утилизация'],['Повторно установлено','Повторно установлено']]:[['','Все возвраты'],['pending','⏳ Ожидает сдачи'],['confirmed','✅ Возврат оформлен'],['reinstalled','🔁 Повторно установлено']];
  const active=options.find(o=>o[0]===(ctFilters[label]||''))||options[0];button.append(ctNode('span','',active[1]),ctNode('span','dropdown-arrow','▼'));
  button.onclick=event=>{event.stopPropagation();const open=!dropdown.classList.contains('open');ctCloseDropdowns();setDropdownOpen(dropdown,open);};
  for(const [value,title]of options){const item=ctNode('div','dropdown-item',title);item.tabIndex=0;item.setAttribute('role','option');item.setAttribute('aria-selected',String(value===(ctFilters[label]||'')));item.onclick=event=>{event.stopPropagation();ctFilters[label]=value;ctState.limit=50;ctCloseDropdowns();ctBuildFilters();ctRender();};item.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();item.onclick(event);}};list.append(item);}dropdown.append(button,list);wrap.append(ctNode('span','',label),dropdown);return wrap;
@@ -16413,19 +16409,19 @@ function ctrArticle(record,schema){
  const icon=/rasse001|zxv10b860h/.test(String(draft.values.H||record.returnModel||'').toLowerCase().replace(/[^a-z0-9]/g,''))?'📺':'🛜';
  const heading=ctNode('strong','ctr-title',icon+' '+iiReturnModel(draft.values.H||record.returnModel||'Оборудование'));
  const meta=ctNode('span','ctr-meta');for(const [label,col]of [['Серийный номер','D'],['MAC адрес','E'],['Ответственный','C'],['Дата возврата','A']]){if(!draft.values[col]&&col==='E')continue;let value=draft.values[col]||'—';if(col==='A')value=value.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3.$2.$1');const line=ctNode('span');line.append(document.createTextNode(label+': '),ctNode('b','',value));meta.append(line);}
- const badges=ctNode('span','ctr-badges'),state=record.returnState==='confirmed'?'✅ Возврат оформлен':record.returnState==='pending'?'⏳ Ожидает сдачи':record.returnState==='confirming'?'⏳ Оформляется':'⚠️ Требует проверки';badges.append(ctNode('span','ctr-badge',state));const equipmentStatus=ctNode('b','ctr-equipment-status',draft.values.K||'—');equipmentStatus.dataset.status=draft.values.K||'';badges.append(equipmentStatus);
- const arrow=ctNode('span','dropdown-arrow','▼');summary.append(heading,meta,badges,arrow);summary.onclick=()=>{if(!body.dataset.mounted){const grid=ctNode('div','ctr-fields'),packaging=ctNode('div','ctr-packaging-fields');for(const f of schema.fields){const target=f.col==='L'||f.type==='returnChoice'?packaging:grid;target.append(ctField(f,record,article));}if(packaging.children.length)grid.append(packaging);body.append(grid);if(!record.returnEditable)body.append(ctNode('p','ctr-note',record.returnState==='pending'?'Возврат ещё не оформлен. Исправления — через отчёт демонтажа.':'Запись доступна только для просмотра до завершения оформления.'));body.dataset.mounted='1';if(typeof mountAppCalendars==='function')mountAppCalendars();}body.hidden=!body.hidden;summary.setAttribute('aria-expanded',String(!body.hidden));ctCloseDropdowns();};
+ const badges=ctNode('span','ctr-badges'),state=record.returnState==='confirmed'?'✅ Возврат оформлен':record.returnState==='pending'?'⏳ Ожидает сдачи':record.returnState==='confirming'?'⏳ Оформляется':record.returnState==='reinstalled'?'🔁 Повторно установлено':'⚠️ Требует проверки';badges.append(ctNode('span','ctr-badge',state));const equipmentStatus=ctNode('b','ctr-equipment-status',draft.values.K||'—');equipmentStatus.dataset.status=draft.values.K||'';if(record.returnState!=='reinstalled')badges.append(equipmentStatus);
+ const arrow=ctNode('span','dropdown-arrow','▼');summary.append(heading,meta,badges,arrow);summary.onclick=()=>{if(!body.dataset.mounted){const grid=ctNode('div','ctr-fields'),packaging=ctNode('div','ctr-packaging-fields');for(const f of schema.fields){const target=f.col==='L'||f.type==='returnChoice'?packaging:grid;target.append(ctField(f,record,article));}if(packaging.children.length)grid.append(packaging);body.append(grid);if(!record.returnEditable)body.append(ctNode('p','ctr-note',record.returnState==='pending'?'Возврат ещё не оформлен. Исправления — через отчёт демонтажа.':record.returnState==='reinstalled'?'Оборудование установлено повторно. Сдача по этому предвозврату не требуется.':'Запись доступна только для просмотра до завершения оформления.'));body.dataset.mounted='1';if(typeof mountAppCalendars==='function')mountAppCalendars();}body.hidden=!body.hidden;summary.setAttribute('aria-expanded',String(!body.hidden));ctCloseDropdowns();};
  save.type='button';save.dataset.ctSave='true';save.onclick=()=>ctMutate('save',[record]);footer.append(status,save);article.append(summary,body,footer);ctUpdateDraft(article,record);return article;
 }
 function ctrRender(){
  ctCloseDropdowns();document.getElementById('cityTableTabs').replaceChildren();document.getElementById('cityTableCounts').replaceChildren();const root=document.getElementById('cityTableRows'),modelsOpen=root.querySelector('.ii-return-counts')?.open===true;root.replaceChildren();root.classList.add('ctr-grid');
- const query=document.getElementById('cityTableSearch').value.trim().toLowerCase(),all=ctAllRecords(),rows=all.filter(r=>{const d=ctDraft(r).values;return (!ctFilters['Серийный номер']||String(d.D||'').toLowerCase().includes(ctFilters['Серийный номер'].toLowerCase()))&&(!ctFilters['MAC адрес']||String(d.E||'').replace(/[:-]/g,'').toLowerCase().includes(ctFilters['MAC адрес'].replace(/[:-]/g,'').toLowerCase()))&&(!query||[...Object.values(d),r.returnModel,iiReturnModel(d.H||r.returnModel)].some(v=>String(v||'').toLowerCase().includes(query)))&&(!ctFilters['Статус']||d.K===ctFilters['Статус'])&&(!ctFilters['Оформление']||r.returnState===ctFilters['Оформление'])&&ctrFilterFields().filter(([,type])=>type==='returnChoice').every(([label,,col])=>!ctFilters[label]||d[col]===ctFilters[label])&&[['Модель','H'],['ФИО монтажника','C']].every(([key,col])=>!ctFilters[key]?.length||ctFilters[key].includes(key==='Модель'?iiReturnModel(d.H||r.returnModel||''):String(d[col]||'')))&&(!ctFilters['Дата возврата']||ctNormalizeDate(d.A||'')===ctFilters['Дата возврата']);});
+ const query=document.getElementById('cityTableSearch').value.trim().toLowerCase(),all=ctAllRecords(),history=ctFilters['Оформление']==='reinstalled'||ctFilters['Статус']==='Повторно установлено',visible=all.filter(r=>history?r.returnState==='reinstalled':r.returnState!=='reinstalled'),rows=visible.filter(r=>{const d=ctDraft(r).values;return (!ctFilters['Серийный номер']||String(d.D||'').toLowerCase().includes(ctFilters['Серийный номер'].toLowerCase()))&&(!ctFilters['MAC адрес']||String(d.E||'').replace(/[:-]/g,'').toLowerCase().includes(ctFilters['MAC адрес'].replace(/[:-]/g,'').toLowerCase()))&&(!query||[...Object.values(d),r.returnModel,iiReturnModel(d.H||r.returnModel)].some(v=>String(v||'').toLowerCase().includes(query)))&&(!ctFilters['Статус']||d.K===ctFilters['Статус'])&&(!ctFilters['Оформление']||r.returnState===ctFilters['Оформление'])&&ctrFilterFields().filter(([,type])=>type==='returnChoice').every(([label,,col])=>!ctFilters[label]||d[col]===ctFilters[label])&&[['Модель','H'],['ФИО монтажника','C']].every(([key,col])=>!ctFilters[key]?.length||ctFilters[key].includes(key==='Модель'?iiReturnModel(d.H||r.returnModel||''):String(d[col]||'')))&&(!ctFilters['Дата возврата']||ctNormalizeDate(d.A||'')===ctFilters['Дата возврата']);});
  rows.sort((a,b)=>(a.returnState==='pending'?0:1)-(b.returnState==='pending'?0:1)||ctNormalizeDate(b.values.A||'').localeCompare(ctNormalizeDate(a.values.A||''))||b.row-a.row);
- const models=new Map();for(const r of all){const model=iiReturnModel(ctDraft(r).values.H||r.returnModel||'Без модели');models.set(model,(models.get(model)||0)+1);}const counts=ctNode('details','rf-model-summary ii-return-counts'),heading=ctNode('summary');counts.open=modelsOpen;heading.append(ctNode('span','','Количество по моделям'),rfDisclosure());counts.append(heading);for(const [model,count] of [...models].sort((a,b)=>a[0].localeCompare(b[0],'ru'))){const p=ctNode('div','rf-model-item');p.append(ctNode('span','',model),ctNode('strong','',String(count)));counts.append(p);}root.append(counts);
+ const models=new Map();for(const r of visible){const model=iiReturnModel(ctDraft(r).values.H||r.returnModel||'Без модели');models.set(model,(models.get(model)||0)+1);}const counts=ctNode('details','rf-model-summary ii-return-counts'),heading=ctNode('summary');counts.open=modelsOpen;heading.append(ctNode('span','','Количество по моделям'),rfDisclosure());counts.append(heading);for(const [model,count] of [...models].sort((a,b)=>a[0].localeCompare(b[0],'ru'))){const p=ctNode('div','rf-model-item');p.append(ctNode('span','',model),ctNode('strong','',String(count)));counts.append(p);}root.append(counts);
  const schema=ctState.sheets[0]?.schema;for(const r of rows.slice(0,ctState.limit))root.append(ctrArticle(r,schema));
  if(!rows.length&&ctState.loaded)root.append(ctNode('p','ctr-empty','Возвратов по выбранным фильтрам нет'));
  if(rows.length>ctState.limit){const more=ctNode('button','btn main-btn ctr-more','Показать ещё');more.type='button';more.onclick=()=>{ctState.limit+=50;ctrRender();};root.append(more);}
- ctSetMessage(`Всего: ${all.length} · Ожидает сдачи: ${all.filter(r=>r.returnState==='pending').length} · Найдено: ${rows.length} · Показано: ${Math.min(rows.length,ctState.limit)}`);
+ ctSetMessage(`${history?'Повторно установлено':'Всего'}: ${visible.length} · Ожидает сдачи: ${visible.filter(r=>r.returnState==='pending').length} · Найдено: ${rows.length} · Показано: ${Math.min(rows.length,ctState.limit)}`);
 }
 
 let ctNewIssue=null,scannerIssueId='';
@@ -16510,6 +16506,14 @@ function arrangeSalarySections(container){
 </script>
 <script id="mobileNextScript">let ctCountsOwner='',ctCountsVersion=0,ctCountsCache=null,ctCountsAt=0,ctCountsPending=null;
 // Получает количества — модуль городской таблицы.
+function iiCtPeriod(){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Qyzylorda',year:'numeric',month:'2-digit'}).formatToParts(new Date());return parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;}
+function iiCtRecordPeriod(record){const col=['Роутеры','Приставки'].includes(record.sheet)?'G':/^ППР /.test(record.sheet)?'F':'E',value=String(ctDraft(record).values[col]||'').trim();let m;if((m=/^(\d{4})-(\d{2})-\d{2}/.exec(value)))return m[1]+'-'+m[2];if((m=/^\d{2}[./](\d{2})[./](\d{4})/.exec(value)))return m[2]+'-'+m[1];return '';}
+function iiCtMonthCounts(sheets){
+ const period=iiCtPeriod(),result={period,total:0,sheets:{},recordsTotal:0,recordsSheets:{},submittedTotal:0,openAll:0,pastDueTotal:0,undatedOpen:0,equipmentKinds:{service:0,inclusion:0},repeatKinds:{inclusion:0,move:0,remote:0,zero:0,service:0}};
+ for(const sheet of sheets){let open=0,total=0;for(const record of (sheet.rows||[]).filter(ctActRecordVisible)){const month=iiCtRecordPeriod(record),due=ctActOpen(record);if(due){result.openAll++;if(month&&month<period)result.pastDueTotal++;if(!month)result.undatedOpen++;}if(month!==period)continue;total++;if(due)open++;if(['Роутеры','Приставки'].includes(record.sheet))result.equipmentKinds[ctEquipmentKind(record)]++;const kind=puServiceKind(record,sheet.schema);if(kind)result.repeatKinds[kind]++;}result.sheets[sheet.name]=open;result.recordsSheets[sheet.name]=total;result.total+=open;result.recordsTotal+=total;}
+ result.submittedTotal=result.recordsTotal-result.total;return result;
+}
+
 function ctCountsFromSheets(sheets){
  const result={total:0,sheets:{},recordsTotal:0,recordsSheets:{},submittedTotal:0};
  for(const sheet of sheets){const rows=(sheet.rows||[]).filter(ctActRecordVisible),open=rows.filter(ctActOpen).length;result.sheets[sheet.name]=open;result.recordsSheets[sheet.name]=rows.length;result.total+=open;result.recordsTotal+=rows.length;}
@@ -16520,13 +16524,14 @@ function ctRenderActCounts(counts,loading=false){
  const root=document.getElementById('cityTableCounts');root.replaceChildren();root.dataset.ctCounts='acts';
  const current=ctState.loaded&&ctState.owner===managementOwnerKey()?ctCountsFromSheets(ctState.sheets):null;
  for(const [key,label] of CT_SECTIONS){
-  const entry=key===ctState.group&&current?current:counts?.[key],card=ctNode('div','ct-act-count'),title=ctNode('span','ct-act-count-label',label.replace(/\s*FTTB\/GPON/g,'')+' · всего');card.dataset.ctCountGroup=key;
+  const candidate=key===ctState.group&&current?current:counts?.[key],entry=candidate?.period===iiCtPeriod()?candidate:null,card=ctNode('div','ct-act-count'),title=ctNode('span','ct-act-count-label',label.replace(/\s*FTTB\/GPON/g,'')+' · '+iiCtPeriod().split('-').reverse().join('.'));card.dataset.ctCountGroup=key;
   const available=entry&&Number.isFinite(Number(entry.recordsTotal)),openAvailable=entry&&Number.isFinite(Number(entry.total)),total=available?Number(entry.recordsTotal):null,open=openAvailable?Number(entry.total):null;
   const sheets=entry?.recordsSheets&&typeof entry.recordsSheets==='object'?entry.recordsSheets:{},split={FTTB:0,GPON:0};
   for(const [name,value] of Object.entries(sheets)){const kind=String(name).trim().toUpperCase().match(/(FTTB|GPON)$/)?.[1];if(kind&&Number.isFinite(Number(value)))split[kind]+=Number(value);}
   const breakdown=available?(key==='equipment'?Object.entries(sheets).map(([name,value])=>name+': '+value).join(' · '):'FTTB: '+split.FTTB+' · GPON: '+split.GPON):loading?'Загрузка…':'Обновите сервер для общего количества';
   card.append(title,ctNode('strong','ct-act-count-value',available?String(total):'—'),ctNode('small','ct-act-count-status',openAvailable?'Не сдано: '+open+(available?' · Сдано: '+(total-open):''):'Не сдано: — · Сдано: —'),ctNode('small','ct-act-count-detail',breakdown));
   if(key==='ppr')card.querySelector('.ct-act-count-status')?.remove();
+  else if(entry){card.append(ctNode('small','ct-act-count-status','Долг прошлых месяцев: '+entry.pastDueTotal));if(entry.undatedOpen)card.append(ctNode('small','ct-act-count-status','Акты без даты: '+entry.undatedOpen));}
   if(key==='equipment'){
    const kinds=entry?.equipmentKinds,kindRow=ctNode('div','ct-equipment-kinds');
    for(const [kind,caption] of [['service','Сервисные'],['inclusion','На включениях']]){
@@ -16534,14 +16539,14 @@ function ctRenderActCounts(counts,loading=false){
    }
    card.append(kindRow);
   }
-  card.title='Все записи раздела без фильтров'+(available?' · Всего: '+total+' · Не сдано: '+open+' · Сдано: '+(total-open):'');root.append(card);
+  card.title='Заявки за '+iiCtPeriod().split('-').reverse().join('.')+' без фильтров; старые несданные акты остаются в списке'+(available?' · Всего: '+total+' · Не сдано: '+open+' · Сдано: '+(total-open):'');root.append(card);
  }
 }
 async function ctLoadCounts(force=false){
  if(ctPart==='returns')return;
  if(ctPart==='stock'){ctRenderStockCounts();return;}
  const owner=managementOwnerKey();
- if(!force&&ctCountsOwner===owner&&ctCountsCache&&Date.now()-ctCountsAt<15000){ctRenderActCounts(ctCountsCache);return;}
+ if(!force&&ctCountsOwner===owner&&ctCountsCache&&Object.values(ctCountsCache).every(v=>v.period===iiCtPeriod())&&Date.now()-ctCountsAt<15000){ctRenderActCounts(ctCountsCache);return;}
  if(!force&&ctCountsPending?.owner===owner)return ctCountsPending.promise;
  const version=++ctCountsVersion,root=document.getElementById('cityTableCounts');
  if(ctCountsOwner!==owner||!ctCountsCache)ctRenderActCounts(null,true);
@@ -18741,9 +18746,11 @@ ctArticle=function(record,schema){const article=puArticle(record,schema),kind=pu
 async function puDeleteReportsChecked(records){if(ctDirty()){showBeelineModal('Удаление','Сначала сохраните или отмените изменения полей.','⚠️');return;}if(ctState.busy)return;const owner=managementOwnerKey(),group=ctState.group,items=records.map(r=>({sheet:r.sheet,row:r.row,version:r.version}));ctSetBusy(true);puDeleteProgress('Проверяем возможность удаления…');try{const preview=await ctRequest('deletePreview',{group,items});if(owner!==managementOwnerKey())return;const lines=preview.plans.map(p=>p.sheet+'\n'+p.summary.join('\n'));if(preview.blocked.length)lines.push('Недоступны:\n'+preview.blocked.map(r=>r.sheet+': '+r.message).join('\n'));if(!preview.plans.length){showBeelineModal('Удаление недоступно',lines.join('\n\n'),'⚠️');return;}const requestId=ctRequestId();ctConfirm('Удалить отчёты: '+preview.plans.length+'?',lines.join('\n\n')+'\n\nПосле возврата ТМЦ будут удалены строки отчёта. Сообщения Telegram удаляются, если это допускает Telegram (до 48 часов).',async()=>{if(owner!==managementOwnerKey()||group!==ctState.group)return;ctSetBusy(true);puDeleteProgress('Удаляем отчёт и возвращаем ТМЦ…');try{let result;try{result=await ctRequest('deleteReports',{group,items,requestId},90000);}catch(error){result=await ctRequest('deleteStatus',{group,requestId},45000);if(result.status!=='success')throw error;}ctActSelection.clear();ctInvalidateGroups(Object.keys(CITY_GROUPS_PLACEHOLDER));invalidateEquipmentSnapshots();ctSetBusy(false);await ctLoad();await ctLoadCounts(true);const messages=result.results.map(r=>r.status==='deleted'?'✅ '+r.sheet+(r.telegram?.status==='deleted'?' · Telegram удалён':' · Telegram: '+(r.telegram?.message||r.telegram?.status||'проверить')):'⚠️ '+(r.sheet||r.id)+': '+r.message);showBeelineModal('Результат удаления',messages.join('\n'),'📋');result.results.filter(r=>r.status==='deleted'&&r.telegram?.status==='warning').forEach(r=>puTelegramRetryButton(r.id,document.getElementById('cityTableEditor')));}catch(e){showBeelineModal('Удаление','Результат не подтверждён: '+e.message+'. Не создавайте новый отчёт. Обновите список; журнал сохранён для завершения операции.','⚠️');}finally{ctSetBusy(false);}});}catch(e){showBeelineModal('Удаление',e.message,'⚠️');}finally{ctSetBusy(false);}}
 const CITY_GROUPS_PLACEHOLDER={inclusion:1,move:1,service:1,equipment:1,dismantle:1,returns:1,stockCable:1,stockRouters:1,stockStbs:1};
 const puCounts=ctCountsFromSheets;
-ctCountsFromSheets=function(sheets){const result=puCounts(sheets);result.repeatKinds={inclusion:0,move:0,remote:0,zero:0,service:0};for(const sheet of sheets)for(const record of sheet.rows||[]){const kind=puServiceKind(record,sheet.schema);if(kind)result.repeatKinds[kind]++;}return result;};
+ctCountsFromSheets=iiCtMonthCounts;
+let iiCtSeenPeriod=iiCtPeriod();
+setInterval(()=>{const period=iiCtPeriod();if(iiCtSeenPeriod!==period){iiCtSeenPeriod=period;ctCountsCache=null;ctCountsAt=0;if(ctPart==='acts'&&document.getElementById('cityTableCounts')?.offsetParent!==null){ctRenderActCounts(null);ctLoadCounts(true);}}},60000);
 const puCountCards=ctRenderActCounts;
-ctRenderActCounts=function(counts,loading=false){puCountCards(counts,loading);const card=document.querySelector('[data-ct-count-group=service]');if(!card)return;const row=ctNode('div','pu-repeat-counts'),stats=ctState.group==='service'&&ctState.loaded?ctCountsFromSheets(ctState.sheets).repeatKinds:counts?.service?.repeatKinds;for(const [key,label]of PU_REPEAT_CHOICES.slice(1)){const item=ctNode('div','pu-count-item'),b=puButton('',()=>{const value=ctFilters['Повторы']===key?'':key;ctFilters['Повторы']=value;ctBuildFilters();ctRender();},'pu-repeat-circle');b.disabled=ctState.group!=='service'||ctState.busy;b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(ctState.group==='service'&&ctFilters['Повторы']===key));b.dataset.puTone=key;item.append(b,ctNode('output','pu-count-value',stats?String(stats[key]||0):'—'));row.append(item);}card.append(row);};
+ctRenderActCounts=function(counts,loading=false){puCountCards(counts,loading);const card=document.querySelector('[data-ct-count-group=service]');if(!card)return;const row=ctNode('div','pu-repeat-counts'),stats=ctState.group==='service'&&ctState.loaded?ctCountsFromSheets(ctState.sheets).repeatKinds:(counts?.service?.period===iiCtPeriod()?counts.service.repeatKinds:null);for(const [key,label]of PU_REPEAT_CHOICES.slice(1)){const item=ctNode('div','pu-count-item'),b=puButton('',()=>{const value=ctFilters['Повторы']===key?'':key;ctFilters['Повторы']=value;ctBuildFilters();ctRender();},'pu-repeat-circle');b.disabled=ctState.group!=='service'||ctState.busy;b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(ctState.group==='service'&&ctFilters['Повторы']===key));b.dataset.puTone=key;item.append(b,ctNode('output','pu-count-value',stats?String(stats[key]||0):'—'));row.append(item);}card.append(row);};
 const puReturns=ctrRender;
 ctrRender=function(){puReturns();puTableLayout();};
 const puReturnArticle=ctrArticle;
