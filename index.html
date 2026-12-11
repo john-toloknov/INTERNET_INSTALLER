@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- INTERNET INSTALLER · UI-2026-12-12.2 -->
+<!-- INTERNET INSTALLER · TMC-2026-12-12.3 -->
 <html lang="ru">
 <head>
     <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
@@ -6722,17 +6722,17 @@ html[data-app-layout=mobile] .tmr-management-actions{display:grid;grid-template-
 </style>
 
 <style id="themesPeriodStyle">
-html[data-app-layout] #screen-admin-themes .admin-themes-toolbar{display:grid;grid-template-columns:minmax(140px,200px) minmax(150px,180px) minmax(100px,140px);justify-content:start;align-items:center;gap:12px}
+html[data-app-layout] #screen-admin-themes .admin-themes-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:start;align-items:center;gap:12px;max-width:600px}
 html[data-app-layout] #screen-admin-themes .admin-themes-actions{display:contents}
 #screen-admin-themes .admin-themes-period{display:block;min-width:0;width:100%;margin:0}
 #screen-admin-themes .admin-themes-period>.admin-period,#screen-admin-themes .admin-themes-period .app-date-trigger{box-sizing:border-box;width:100%;min-width:0;height:44px!important;min-height:44px!important;margin:0;padding:8px 10px;font-size:12px;line-height:20px}
 #screen-admin-themes .admin-themes-period .app-date-trigger{gap:4px;white-space:nowrap}
 #screen-admin-themes .admin-themes-period .app-date-label{min-width:0;white-space:nowrap}
 #screen-admin-themes .admin-themes-period .app-date-chevron{font-size:12px;flex:none}
-html[data-app-layout=mobile] #screen-admin-themes .admin-themes-toolbar{grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,.8fr)}
+html[data-app-layout=mobile] #screen-admin-themes .admin-themes-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
 html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{padding:6px 4px!important;font-size:11px!important;line-height:16px!important;white-space:normal}
-html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{padding:6px;font-size:11px}
-@media(max-width:360px){html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{font-size:10px!important}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{font-size:10px;padding:6px 4px}}
+html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{padding:6px 4px;font-size:11px;gap:2px}
+@media(max-width:360px){html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{font-size:10px!important}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{font-size:10px;padding:6px 4px}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-chevron{font-size:8px}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-label{white-space:normal;line-height:14px;text-align:left}}
 </style>
 </head>
 <body>
