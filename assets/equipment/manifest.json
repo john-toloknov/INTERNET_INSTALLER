@@ -1,0 +1,429 @@
+[
+  {
+    "source": "Archer C24.jpg",
+    "url": "./assets/equipment/item-01.jpg",
+    "name": "Archer C24",
+    "aliases": [
+      "Archer C24",
+      "TP-Link Archer C24"
+    ]
+  },
+  {
+    "source": "AX3000 (Ultimate Black).jpg",
+    "url": "./assets/equipment/item-02.jpg",
+    "name": "AX3000 (Ultimate Black)",
+    "aliases": [
+      "AX3000 (Ultimate Black)"
+    ]
+  },
+  {
+    "source": "D-Link Dir 615.jpg",
+    "url": "./assets/equipment/item-03.jpg",
+    "name": "D-Link Dir 615",
+    "aliases": [
+      "D-Link Dir 615"
+    ]
+  },
+  {
+    "source": "Fast-коннектор FTTH-SCAPC.jpg",
+    "url": "./assets/equipment/item-04.jpg",
+    "name": "Fast-коннектор FTTH-SCAPC",
+    "aliases": [
+      "Fast-коннектор FTTH-SCAPC",
+      "fast",
+      "Fast-коннектор FTTH",
+      "Fast-коннектор FTTH-SC/APC"
+    ]
+  },
+  {
+    "source": "G12-B.jpg",
+    "url": "./assets/equipment/item-05.jpg",
+    "name": "G12-B",
+    "aliases": [
+      "G12-B",
+      "AC1200 - G12-B"
+    ]
+  },
+  {
+    "source": "GPON AX3000.jpg",
+    "url": "./assets/equipment/item-06.jpg",
+    "name": "GPON AX3000",
+    "aliases": [
+      "GPON AX3000",
+      "DGP X3000TR (GPON)"
+    ]
+  },
+  {
+    "source": "IPTV ZXV10 B860H.jpg",
+    "url": "./assets/equipment/item-07.jpg",
+    "name": "IPTV ZXV10 B860H",
+    "aliases": [
+      "IPTV ZXV10 B860H",
+      "Приставка IPTV ZXV10 B860H",
+      "Приставка IPTV ZXV10 B860H|||"
+    ]
+  },
+  {
+    "source": "OptiXstar GPON SCAPC.jpg",
+    "url": "./assets/equipment/item-08.jpg",
+    "name": "OptiXstar GPON SCAPC",
+    "aliases": [
+      "OptiXstar GPON SCAPC",
+      "OptiXstar HG8145X6-10 (GPON)",
+      "OptiXstar HG8145X6-10"
+    ]
+  },
+  {
+    "source": "RASSE 001.jpg",
+    "url": "./assets/equipment/item-09.jpg",
+    "name": "RASSE 001",
+    "aliases": [
+      "RASSE 001",
+      "RASSE-001"
+    ]
+  },
+  {
+    "source": "SOC_SCAPC_30mm.jpg",
+    "url": "./assets/equipment/item-10.jpg",
+    "name": "SOC_SCAPC_30mm",
+    "aliases": [
+      "SOC_SCAPC_30mm",
+      "soc",
+      "Коннектор SOC SC/APC",
+      "Коннектор SOC SC/APC 3.0mm"
+    ]
+  },
+  {
+    "source": "TP Link EC225-G5 (AC-1300).jpg",
+    "url": "./assets/equipment/item-11.jpg",
+    "name": "TP Link EC225-G5 (AC-1300)",
+    "aliases": [
+      "TP Link EC225-G5 (AC-1300)"
+    ]
+  },
+  {
+    "source": "TP-Link Archer C20.jpg",
+    "url": "./assets/equipment/item-12.jpg",
+    "name": "TP-Link Archer C20",
+    "aliases": [
+      "TP-Link Archer C20"
+    ]
+  },
+  {
+    "source": "TP-Link HC220-G5 (Ultimate White).jpg",
+    "url": "./assets/equipment/item-13.jpg",
+    "name": "TP-Link HC220-G5 (Ultimate White)",
+    "aliases": [
+      "TP-Link HC220-G5 (Ultimate White)"
+    ]
+  },
+  {
+    "source": "UY2.jpg",
+    "url": "./assets/equipment/item-14.jpg",
+    "name": "UY2",
+    "aliases": [
+      "UY2",
+      "uy2",
+      "U2Y"
+    ]
+  },
+  {
+    "source": "Wi-Fi TURBO.jpg",
+    "url": "./assets/equipment/item-15.jpg",
+    "name": "Wi-Fi TURBO",
+    "aliases": [
+      "Wi-Fi TURBO",
+      "TURBO"
+    ]
+  },
+  {
+    "source": "Wi-fi система TP-LINK Deco M4 2-pack.jpg",
+    "url": "./assets/equipment/item-16.jpg",
+    "name": "Wi-fi система TP-LINK Deco M4 2-pack",
+    "aliases": [
+      "Wi-fi система TP-LINK Deco M4 2-pack",
+      "TP-Link DEKO M4 (Ultimate)"
+    ]
+  },
+  {
+    "source": "ZXHN H3601P V7 (ZTE Router).jpg",
+    "url": "./assets/equipment/item-17.jpg",
+    "name": "ZXHN H3601P V7 (ZTE Router)",
+    "aliases": [
+      "ZXHN H3601P V7 (ZTE Router)"
+    ]
+  },
+  {
+    "source": "Адаптер.jpg",
+    "url": "./assets/equipment/item-18.jpg",
+    "name": "Адаптер",
+    "aliases": [
+      "Адаптер",
+      "adapter"
+    ]
+  },
+  {
+    "source": "Внешний угол.jpg",
+    "url": "./assets/equipment/item-19.jpg",
+    "name": "Внешний угол",
+    "aliases": [
+      "Внешний угол",
+      "extCorner",
+      "Внешний угол кабельного канала"
+    ]
+  },
+  {
+    "source": "Внутренний угол.jpg",
+    "url": "./assets/equipment/item-20.jpg",
+    "name": "Внутренний угол",
+    "aliases": [
+      "Внутренний угол",
+      "intCorner",
+      "Внутренний угол кабельного канала"
+    ]
+  },
+  {
+    "source": "Дюбель-гвозди 6×40.jpg",
+    "url": "./assets/equipment/item-21.jpg",
+    "name": "Дюбель-гвозди 6×40",
+    "aliases": [
+      "Дюбель-гвозди 6×40",
+      "dowels",
+      "Дюбель-гвозди 6*40",
+      "Дюбель гвозди 6*40"
+    ]
+  },
+  {
+    "source": "Изолента.jpg",
+    "url": "./assets/equipment/item-22.jpg",
+    "name": "Изолента",
+    "aliases": [
+      "Изолента",
+      "tape"
+    ]
+  },
+  {
+    "source": "Кабель F-UTP 2х2Хawg24-1 PE1 Cat. 5e.jpg",
+    "url": "./assets/equipment/item-23.jpg",
+    "name": "Кабель F-UTP 2х2Хawg24-1 PE1 Cat. 5e",
+    "aliases": [
+      "Кабель F-UTP 2х2Хawg24-1 PE1 Cat. 5e",
+      "Кабель F/UTP 2х2Хawg24-1 PE1 Cat. 5e"
+    ]
+  },
+  {
+    "source": "Кабель FTP 10х2х0,52 (Серийный кабель).jpg",
+    "url": "./assets/equipment/item-24.jpg",
+    "name": "Кабель FTP 10х2х0,52 (Серийный кабель)",
+    "aliases": [
+      "Кабель FTP 10х2х0,52 (Серийный кабель)",
+      "Кабель FTP 10х2х0,52 (Серийный кабель)",
+      "Кабель FTP 10х2х0,52 (Серийнный кабель)"
+    ]
+  },
+  {
+    "source": "Кабель U-UTP 2х2хAWG 24-1 PVC Cat.5e (0,503).jpg",
+    "url": "./assets/equipment/item-25.jpg",
+    "name": "Кабель U-UTP 2х2хAWG 24-1 PVC Cat.5e (0,503)",
+    "aliases": [
+      "Кабель U-UTP 2х2хAWG 24-1 PVC Cat.5e (0,503)",
+      "Кабель U/UTP 2х2хAWG 24-1 PVC Cat.5e (0,503)"
+    ]
+  },
+  {
+    "source": "Кабель U-UTP 4x2xAWG24-1 PVC Cat.5e (0.523).jpg",
+    "url": "./assets/equipment/item-26.png",
+    "name": "Кабель U-UTP 4x2xAWG24-1 PVC Cat.5e (0.523)",
+    "aliases": [
+      "Кабель U-UTP 4x2xAWG24-1 PVC Cat.5e (0.523)",
+      "Кабель U/UTP 4x2xAWG24-1 PVC Cat.5e (0.523)"
+    ]
+  },
+  {
+    "source": "Кабель канал 10-15 (в метрах).jpg",
+    "url": "./assets/equipment/item-27.jpg",
+    "name": "Кабель канал 10-15 (в метрах)",
+    "aliases": [
+      "Кабель канал 10-15 (в метрах)",
+      "cc1015",
+      "Кабель-канал 10/15",
+      "Кабель канал 10/15 (в метрах)",
+      "Кабель канал 10-15 (в метрах)"
+    ]
+  },
+  {
+    "source": "Кабель канал 20-10 (в метрах).jpg",
+    "url": "./assets/equipment/item-28.jpg",
+    "name": "Кабель канал 20-10 (в метрах)",
+    "aliases": [
+      "Кабель канал 20-10 (в метрах)",
+      "cc2010",
+      "Кабель-канал 20/10",
+      "Кабель канал 20/10 (в метрах)",
+      "Кабель канал 20-10 (в метрах)"
+    ]
+  },
+  {
+    "source": "Кабель канал 40-25 (в метрах).jpg",
+    "url": "./assets/equipment/item-29.jpg",
+    "name": "Кабель канал 40-25 (в метрах)",
+    "aliases": [
+      "Кабель канал 40-25 (в метрах)",
+      "cc4025",
+      "Кабель-канал 40/25",
+      "Кабель канал 40/25 (в метрах)",
+      "Кабель канал 40-25 (в метрах)"
+    ]
+  },
+  {
+    "source": "Кабель канал 60-40 (в метрах).jpg",
+    "url": "./assets/equipment/item-30.jpg",
+    "name": "Кабель канал 60-40 (в метрах)",
+    "aliases": [
+      "Кабель канал 60-40 (в метрах)",
+      "cc6040",
+      "Кабель-канал 60/40",
+      "Кабель канал 60/40 (в метрах)",
+      "Кабель канал 60-40 (в метрах)"
+    ]
+  },
+  {
+    "source": "Кабельная клипса FTTH.jpg",
+    "url": "./assets/equipment/item-31.jpg",
+    "name": "Кабельная клипса FTTH",
+    "aliases": [
+      "Кабельная клипса FTTH",
+      "ftthClip",
+      "Клипса FTTH",
+      "Кабельная клипса для FTTH"
+    ]
+  },
+  {
+    "source": "Кабельный настенный ввод FTTH.jpg",
+    "url": "./assets/equipment/item-32.jpg",
+    "name": "Кабельный настенный ввод FTTH",
+    "aliases": [
+      "Кабельный настенный ввод FTTH",
+      "wallIn",
+      "Настенный ввод FTTH"
+    ]
+  },
+  {
+    "source": "Клипсы.jpg",
+    "url": "./assets/equipment/item-33.jpg",
+    "name": "Клипсы",
+    "aliases": [
+      "Клипсы",
+      "clips"
+    ]
+  },
+  {
+    "source": "Коннектора.jpg",
+    "url": "./assets/equipment/item-34.jpg",
+    "name": "Коннектора",
+    "aliases": [
+      "Коннектора",
+      "connectors",
+      "Коннекторы"
+    ]
+  },
+  {
+    "source": "Маршрутизатор беспроводной 840 TP-Link.jpg",
+    "url": "./assets/equipment/item-35.jpg",
+    "name": "Маршрутизатор беспроводной 840 TP-Link",
+    "aliases": [
+      "Маршрутизатор беспроводной 840 TP-Link",
+      "TP-Link WR840N"
+    ]
+  },
+  {
+    "source": "Оптическая гильза КДЗС 60мм.jpg",
+    "url": "./assets/equipment/item-36.jpg",
+    "name": "Оптическая гильза КДЗС 60мм",
+    "aliases": [
+      "Оптическая гильза КДЗС 60мм",
+      "kdzs",
+      "Гильза КДЗС 60мм"
+    ]
+  },
+  {
+    "source": "Оптические патчкорды.jpg",
+    "url": "./assets/equipment/item-37.jpg",
+    "name": "Оптические патчкорды",
+    "aliases": [
+      "Оптические патчкорды",
+      "optMeters",
+      "optCount",
+      "Оптические патчкорды (в метрах)"
+    ]
+  },
+  {
+    "source": "Поворотный угол FTTH.jpg",
+    "url": "./assets/equipment/item-38.jpg",
+    "name": "Поворотный угол FTTH",
+    "aliases": [
+      "Поворотный угол FTTH",
+      "turnCorner",
+      "Поворотный угол кабельного канала FTTH"
+    ]
+  },
+  {
+    "source": "Термоусадка большая.jpg",
+    "url": "./assets/equipment/item-39.jpg",
+    "name": "Термоусадка большая",
+    "aliases": [
+      "Термоусадка большая",
+      "heatShrinkLarge",
+      "Термоусадка с клеем"
+    ]
+  },
+  {
+    "source": "Термоусадка малая.jpg",
+    "url": "./assets/equipment/item-40.jpg",
+    "name": "Термоусадка малая",
+    "aliases": [
+      "Термоусадка малая",
+      "heatShrinkSmall",
+      "Термоусадка с припоем"
+    ]
+  },
+  {
+    "source": "Хомуты.jpg",
+    "url": "./assets/equipment/item-41.jpg",
+    "name": "Хомуты",
+    "aliases": [
+      "Хомуты",
+      "ties"
+    ]
+  },
+  {
+    "source": "exx222.webp",
+    "url": "./assets/equipment/item-42.webp",
+    "name": "exx222",
+    "aliases": [
+      "exx222",
+      "TP-Link EX222 (AX-1800)"
+    ]
+  },
+  {
+    "source": "basic f10.webp",
+    "url": "./assets/equipment/item-43.webp",
+    "name": "basic f10",
+    "aliases": [
+      "basic f10",
+      "Basic (Модель F1O-D)",
+      "Basic (Модель F10-D)"
+    ]
+  },
+  {
+    "source": "хвостовик.webp",
+    "url": "./assets/equipment/item-44.webp",
+    "name": "хвостовик",
+    "aliases": [
+      "хвостовик",
+      "tail",
+      "Хвостовик FTTH",
+      "Хвостовик поворотный FTTH"
+    ]
+  }
+]
