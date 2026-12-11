@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- INTERNET INSTALLER · FEATURES-2026-12-11.1 -->
+<!-- INTERNET INSTALLER · FIXES-2026-12-12.1 -->
 <html lang="ru">
 <head>
     <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
@@ -6720,6 +6720,8 @@ html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar
 html[data-app-layout=mobile] .tmr-management-actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);width:100%}html[data-app-layout=mobile] .tmr-management-actions>.btn{width:100%!important;min-width:0;padding:8px 6px!important;font-size:12px!important;white-space:normal}html[data-app-layout=mobile] .ii-tmr-create-fields{grid-template-columns:minmax(0,1fr)}html[data-app-layout=mobile] .ii-tmr-add-devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}html[data-app-layout=mobile] .ii-tmr-add-devices>.btn{width:100%!important;padding:4px 6px!important;font-size:12px!important;line-height:16px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
 @media(min-width:1000px) and (max-width:1199px){html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar{grid-template-columns:minmax(160px,1fr) 140px 160px 140px!important}html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-management-actions{grid-column:1/-1;grid-row:2}}
 </style>
+
+<style id="themesPeriodStyle">#screen-admin-themes .admin-themes-toolbar{align-items:flex-end!important}#screen-admin-themes .admin-themes-period{display:flex;flex-direction:column;gap:7px;flex:0 1 240px;min-width:0;margin:0}#screen-admin-themes .admin-themes-period>span{font-size:12px;color:var(--text-muted);padding-left:8px}#screen-admin-themes .admin-themes-period>.admin-period{box-sizing:border-box;width:100%;height:44px;min-height:44px;margin:0}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period{flex:1 1 100%;width:100%;max-width:100%}</style>
 </head>
 <body>
 
@@ -8168,7 +8170,7 @@ html[data-app-layout=mobile] .tmr-management-actions{display:grid;grid-template-
  </div></div>
 <div id="screen-admin-themes" class="app-screen uniform-screen admin-tools-screen">
  <h2>📈 Построить график</h2><div class="card">
- <div class="admin-themes-toolbar"><p>Текущий месяц из таблицы «Подсчет часов»</p>
+ <div class="admin-themes-toolbar"><label class="admin-themes-period" for="adminThemesMonth"><span>Месяц графика</span><input id="adminThemesMonth" type="month" class="admin-period" aria-label="Месяц графика тематик сервиса"></label>
  <div class="admin-themes-actions">
  <button type="button" class="btn main-btn" onclick="adminToolsStart('themesBuild')">📈 Построить график</button>
  <button type="button" class="btn danger-btn" onclick="adminToolsConfirmClear('themes')">🗑️ Очистить</button>
@@ -15840,7 +15842,7 @@ async function adminToolsRequest(operation,fields={},timeout=35000){
  try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminTools',compactChart:true,city:user.city,actorLogin:user.dwLogin,actorPassword:user.password,operation,...fields}),credentials:'omit',redirect:'follow',mode:'cors',cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const result=await response.json();if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(result.status!=='success')throw new Error(result.message||'Ошибка операции');return result;}finally{clearTimeout(timer);}
 }
 // Выполняет управление инструменты кнопки.
-function adminToolsButtons(busy){adminToolsBusy=busy;const root=document.getElementById('adminArchiveResult'),month=document.getElementById('adminArchiveMonth')?.value,matched=!!root?.dataset.archivePeriod&&root.dataset.archivePeriod===month;document.querySelectorAll('#screen-admin-archive .admin-archive-toolbar button,#adminArchiveResult button,#screen-admin-themes button:not(.common-nav-row button)').forEach(b=>b.disabled=busy||b.dataset.archiveDownloading==='true'||b.dataset.archiveReady==='false'||b.dataset.archiveReady==='true'&&!matched);}
+function adminToolsButtons(busy){adminToolsBusy=busy;const themesMonth=document.getElementById('adminThemesMonth');if(themesMonth)themesMonth.disabled=busy;const root=document.getElementById('adminArchiveResult'),month=document.getElementById('adminArchiveMonth')?.value,matched=!!root?.dataset.archivePeriod&&root.dataset.archivePeriod===month;document.querySelectorAll('#screen-admin-archive .admin-archive-toolbar button,#adminArchiveResult button,#screen-admin-themes button:not(.common-nav-row button)').forEach(b=>b.disabled=busy||b.dataset.archiveDownloading==='true'||b.dataset.archiveReady==='false'||b.dataset.archiveReady==='true'&&!matched);}
 // Выполняет управление инструменты установка состояние.
 function adminToolsSetState(text,loading=false){const node=adminToolsNode('State');if(node){if(loading){node.innerHTML=liveLoading('Выполняем…');const label=document.createElement('p');label.textContent=text;node.append(label);}else node.textContent=text;}}
 // Показывает управление инструменты.
@@ -15848,7 +15850,7 @@ async function openAdminTools(kind){
  if(!managementAllowed())return;adminToolsStopPoll();adminToolsKind=kind;adminToolsOwner=managementOwnerKey();switchScreen('screen-admin-'+kind);
  if(kind==='archive'&&!document.getElementById('adminArchiveMonth').value){const now=new Date();now.setDate(1);now.setMonth(now.getMonth()-1);document.getElementById('adminArchiveMonth').value=appDateIso(now).slice(0,7);}
  adminToolsSetState('Загружаем '+(kind==='archive'?'архив':'график')+'…',true);const version=adminToolsVersion;
- try{const result=await adminToolsRequest('view',{kind});if(version!==adminToolsVersion)return;adminToolsRender(result.result);adminToolsSetState('');
+ try{const result=await adminToolsRequest('view',{kind});if(version!==adminToolsVersion)return;adminToolsRender(result.result);if(kind==='themes'){const field=document.getElementById('adminThemesMonth'),active=result.job&&['queued','running'].includes(result.job.state)&&result.job.operation==='themesBuild';if(active&&result.job.period)field.value=result.job.period;else if(!field.value)field.value=result.result.defaultPeriod||result.result.period||'';if(typeof mountAppCalendars==='function')mountAppCalendars();field.dispatchEvent(new Event('change',{bubbles:true}));}adminToolsSetState('');
   if(result.job&&['queued','running'].includes(result.job.state)){adminToolsJob=result.job;adminToolsButtons(true);adminToolsWatch();}else adminToolsButtons(false);
  }catch(error){if(version===adminToolsVersion)adminToolsSetState(error.message);}
 }
@@ -15859,7 +15861,7 @@ function adminToolsConfirmClear(kind){
 }
 // Выполняет управление инструменты запуск.
 async function adminToolsStart(task,confirmed=false){
- if(adminToolsBusy||!managementAllowed())return;const period=task==='archiveBuild'?document.getElementById('adminArchiveMonth').value:'';if(task==='archiveBuild'&&!period){showBeelineModal('Выберите месяц','Укажите месяц архивации.','⚠️');return;}
+ if(adminToolsBusy||!managementAllowed())return;const monthly=task==='archiveBuild'||task==='themesBuild',period=monthly?document.getElementById(task==='themesBuild'?'adminThemesMonth':'adminArchiveMonth').value:'';if(monthly&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)){showBeelineModal('Выберите месяц',task==='themesBuild'?'Укажите месяц построения графика.':'Укажите месяц архивации.','⚠️');return;}
  const fingerprint=managementOwnerKey()+'|'+task+'|'+period;const id=adminToolsRequests[fingerprint]||(adminToolsRequests[fingerprint]='at_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)));
  const version=adminToolsVersion;adminToolsButtons(true);adminToolsSetState('Запускаем операцию…',true);
  try{const result=await adminToolsRequest('begin',{task,period,confirmed,requestId:id});if(result.job.state==='queued')adminToolsRequest('run',{requestId:id},240000).catch(()=>{});
@@ -15897,7 +15899,7 @@ function adminToolsRender(result){
  }else{
   if(!result.totals){root.append(adminToolsText('p','График ещё не построен или очищен.'));return;}
   const t=result.totals;
-  if(!t.total){root.append(adminToolsText('p','За выбранный в таблице месяц нет сервисных отчётов. График появится после добавления данных.','admin-no-data'));return;}
+  if(!t.total){root.append(adminToolsText('p','За выбранный месяц нет сервисных отчётов. Выберите другой месяц или добавьте отчёты за этот период.','admin-no-data'));return;}
   root.append(renderAdminCompactChart(result));
   result.items.forEach(item=>{const row=document.createElement('details');row.className='admin-theme-row';row.append(adminToolsText('summary',item.theme+' · '+item.total+' ('+(t.total?100*item.total/t.total:0).toFixed(1)+'%)'));const categories=[['technical','#cc0000','Технический'],['commercial','#3366cc','Коммерческий'],['other','#777777','Не идёт в учёт']].filter(([key])=>Number(item[key])>0),sum=categories.reduce((n,[key])=>n+Number(item[key]),0);let start=0;const marks=categories.map(([key,color])=>{const end=start+100*Number(item[key])/sum,mark=color+' '+start+'% '+end+'%';start=end;return mark;});row.style.setProperty('--theme-category-mark',marks.length?'linear-gradient(to bottom,'+marks.join(',')+')':'#777777');row.dataset.categories=categories.map(([key])=>key).join(' ');row.querySelector('summary').title=categories.map(([,color,label])=>label).join(' · ');row.append(adminToolsText('p',item.workers||'Нет разбивки по сотрудникам'));root.append(row);});
  }
@@ -17183,7 +17185,13 @@ async function tmrApi(operation,fields={}){
  }finally{clearTimeout(timer);}
 }
 // Сохраняет занятость — модуль заявок ТМЦ.
-function tmrSetBusy(value){tmrUi.busy=value;tmrScreen(tmrUi.manager).querySelectorAll('button,input').forEach(n=>{if(value){n.dataset.tmrDisabled=String(n.disabled);n.disabled=true;}else if(n.dataset.tmrDisabled!==undefined){n.disabled=n.dataset.tmrDisabled==='true';delete n.dataset.tmrDisabled;}});}
+function tmrSetBusy(value){
+ tmrUi.busy=value;const root=tmrScreen(tmrUi.manager);
+ root.querySelectorAll('button,input').forEach(n=>{if(value){if(n.dataset.tmrDisabled===undefined)n.dataset.tmrDisabled=String(n.disabled);n.disabled=true;}else if(n.dataset.tmrDisabled!==undefined){n.disabled=n.dataset.tmrDisabled==='true';delete n.dataset.tmrDisabled;}});
+ // Rendering a response can create this button after the initial lock snapshot.
+ // Its availability follows the completed request, not employee request days.
+ if(tmrUi.manager)iiTmrCreateToolbar_(root);
+}
 // Выполняет кабель выбор — модуль заявок ТМЦ.
 function tmrCablePicker(options,selected,disabled){const wrap=ctNode('div','custom-dropdown tmr-cable'),button=ctNode('button','dropdown-select-btn'),label=ctNode('span'),arrow=ctNode('span','dropdown-arrow','▼'),list=ctNode('div','dropdown-list');button.type='button';button.disabled=disabled;button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');list.setAttribute('role','listbox');list.setAttribute('aria-multiselectable','true');const values=new Set(selected||[]);function sync(){label.textContent=values.size?[...values].join(' · '):'Выберите наименования кабеля';list.querySelectorAll('[data-value]').forEach(b=>{const on=values.has(b.dataset.value);b.setAttribute('aria-selected',String(on));b.firstChild.textContent=on?'☑':'☐';});}for(const name of [...new Set([...options,...selected])]){const item=ctNode('div','dropdown-item');item.tabIndex=0;item.onkeydown=e=>{if(e.target===item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();}};item.dataset.value=name;item.setAttribute('role','option');item.append(ctNode('span'),ctNode('span','',name));const info=iiAssetInfo_(name);item.append(info);item.onclick=e=>{e.stopPropagation();values.has(name)?values.delete(name):values.add(name);sync();};list.append(item);}button.append(label,arrow);button.onclick=e=>{e.stopPropagation();const open=!wrap.classList.contains('open');document.querySelectorAll('.custom-dropdown.open').forEach(n=>setDropdownOpen(n,false));setDropdownOpen(wrap,open);button.setAttribute('aria-expanded',String(open));};wrap.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(wrap,false);button.focus();}};wrap.append(button,list);wrap.tmrValues=()=>[...values];sync();return wrap;}
 // Выполняет поле — модуль заявок ТМЦ.
