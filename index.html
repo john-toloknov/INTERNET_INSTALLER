@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- INTERNET INSTALLER · TMC-2026-12-12.3 -->
+<!-- INTERNET INSTALLER · PDF-MOBILE-2026-12-12.4 -->
 <html lang="ru">
 <head>
     <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
@@ -6734,6 +6734,22 @@ html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{pad
 html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{padding:6px 4px;font-size:11px;gap:2px}
 @media(max-width:360px){html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{font-size:10px!important}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{font-size:10px;padding:6px 4px}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-chevron{font-size:8px}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-label{white-space:normal;line-height:14px;text-align:left}}
 </style>
+<style id="mobilePdfPreviewStyle">
+.ii-pdf-mobile-host,.ii-pdf-mobile{width:100%;min-width:0;box-sizing:border-box}
+.ii-pdf-mobile{display:grid;gap:12px}
+.ii-pdf-navigation,.ii-pdf-zoom{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;min-width:0}
+#beelineModal .ii-pdf-mobile .btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:6px!important;line-height:18px;font-size:18px;border-radius:10px}
+#beelineModal .ii-pdf-mobile .ii-pdf-fit{font-size:11px;white-space:normal}
+.ii-pdf-counter{display:block;min-width:0;text-align:center;font-size:13px;color:var(--text-main)}
+.ii-pdf-stage{position:relative;width:100%;min-width:0;height:50vh;height:50dvh;max-height:640px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;border:1px solid var(--card-border);border-radius:10px;background:var(--ui-bg-111111,#111)}
+.ii-pdf-sheet{width:max-content;min-width:100%;box-sizing:border-box;padding:12px}
+.ii-pdf-canvas{display:block;max-width:none!important;margin:0 auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.ii-pdf-canvas[hidden],.ii-pdf-status[hidden]{display:none!important}
+.ii-pdf-status{margin:0!important;font-size:12px;line-height:1.5;color:var(--text-muted);white-space:normal}
+.ii-pdf-failed .ii-pdf-stage{display:none}
+#beelineModal:has(.ii-pdf-mobile-host) .admin-file-actions{gap:12px}
+#beelineModal:has(.ii-pdf-mobile-host) .admin-file-actions a{min-width:0;min-height:44px;font-size:12px;line-height:16px;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 
@@ -8909,6 +8925,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
     function showBeelineModal(title, text, icon = '⚙️', buttonsHtml = null) {
         delete document.getElementById('beelineModal').dataset.reportConfirmation;
         if(typeof rpViewerDispose==='function')rpViewerDispose();
+        if(typeof adminPdfPreviewStop_==='function')adminPdfPreviewStop_();
         document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm');
         document.getElementById('beelineModal').dataset.modalLoading='false';
         document.getElementById('beelineModalTitle').textContent = title;
@@ -8947,6 +8964,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
     // Очищает Beeline модальное окно.
     function closeBeelineModal() {
         if(typeof rpViewerDispose==='function')rpViewerDispose();
+        if(typeof adminPdfPreviewStop_==='function')adminPdfPreviewStop_();
         document.querySelectorAll('#beelineModal .custom-dropdown.open').forEach(dropdown => setDropdownOpen(dropdown, false));
         document.getElementById('beelineModal').style.display = 'none';
         document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm');
@@ -15842,7 +15860,7 @@ function initializeAppCalendars(){if(document.getElementById('appCalendar'))retu
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initializeAppCalendars);else initializeAppCalendars();
 
 let adminToolsJob=null,adminToolsTimer=null,adminToolsBusy=false,adminToolsOwner='',adminToolsKind='',adminToolsVersion=0;
-const adminToolsRequests={};let adminPdfUrl='';
+const adminToolsRequests={};let adminPdfUrl='',adminPdfPreviewDispose=null,adminPdfMobileModule=null;
 // Выполняет управление инструменты элемент.
 function adminToolsNode(suffix){return document.getElementById('admin'+(adminToolsKind==='archive'?'Archive':'Themes')+suffix);}
 // Выполняет управление инструменты Stop опрос состояния.
@@ -15916,13 +15934,23 @@ function adminToolsRender(result){
   result.items.forEach(item=>{const row=document.createElement('details');row.className='admin-theme-row';row.append(adminToolsText('summary',item.theme+' · '+item.total+' ('+(t.total?100*item.total/t.total:0).toFixed(1)+'%)'));const categories=[['technical','#cc0000','Технический'],['commercial','#3366cc','Коммерческий'],['other','#777777','Не идёт в учёт']].filter(([key])=>Number(item[key])>0),sum=categories.reduce((n,[key])=>n+Number(item[key]),0);let start=0;const marks=categories.map(([key,color])=>{const end=start+100*Number(item[key])/sum,mark=color+' '+start+'% '+end+'%';start=end;return mark;});row.style.setProperty('--theme-category-mark',marks.length?'linear-gradient(to bottom,'+marks.join(',')+')':'#777777');row.dataset.categories=categories.map(([key])=>key).join(' ');row.querySelector('summary').title=categories.map(([,color,label])=>label).join(' · ');row.append(adminToolsText('p',item.workers||'Нет разбивки по сотрудникам'));root.append(row);});
  }
 }
+// PDF.js используется только на мобильных устройствах, независимо от ширины окна ПК.
+function adminPdfMobileDevice_(){return navigator.userAgentData?.mobile===true||navigator.userAgentData?.platform==='Android'||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;}
+function adminPdfPreviewStop_(){if(adminPdfPreviewDispose){const dispose=adminPdfPreviewDispose;adminPdfPreviewDispose=null;dispose();}}
+function adminPdfMobilePreview_(host,bytes){
+ const owner=managementOwnerKey();let closed=false,viewer=null;adminPdfPreviewStop_();
+ const active=()=>!closed&&host.isConnected&&owner===managementOwnerKey()&&document.getElementById('beelineModal').style.display!=='none';
+ adminPdfPreviewDispose=()=>{closed=true;viewer?.destroy();};host.textContent='⏳ Открываем PDF…';
+ if(!adminPdfMobileModule)adminPdfMobileModule=import(new URL('./assets/js/mobile-pdf-viewer.mjs?v=2026-12-12.4',document.baseURI).href).catch(error=>{adminPdfMobileModule=null;throw error;});
+ adminPdfMobileModule.then(module=>{if(active())viewer=module.createMobilePdfPreview(host,bytes,{isActive:active});}).catch(()=>{if(active())host.textContent='Предпросмотр недоступен. Используйте «Открыть отдельно» или «Скачать PDF» ниже.';});
+}
 // Выполняет управление инструменты PDF.
 async function adminToolsPdf(name,download,button,format='pdf'){
  if(button.disabled||button.dataset.fileBusy||adminToolsBusy)return;button.dataset.archiveDownloading='true';const owner=managementOwnerKey(),version=adminToolsVersion,label=button.textContent,period=document.getElementById('adminArchiveMonth')?.value;
  iiFileBusy_(button,true,format==='xlsx'?'Готовим Excel…':'Готовим PDF…');
  try{const result=await adminToolsRequest(format==='xlsx'?'excel':'pdf',format==='xlsx'?{period}:{sheet:name},120000);if(owner!==managementOwnerKey()||version!==adminToolsVersion||format==='xlsx'&&period!==document.getElementById('adminArchiveMonth')?.value)return;const f=result.file,bytes=Uint8Array.from(atob(f.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
   if(download){const a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-  else{if(adminPdfUrl)URL.revokeObjectURL(adminPdfUrl);adminPdfUrl=url;const body=document.createElement('div'),links=document.createElement('div');links.className='admin-file-actions';const open=document.createElement('a');open.href=url;open.target='_blank';open.rel='noopener';open.textContent='📄 Открыть отдельно';const save=document.createElement('a');save.href=url;save.download=f.name;save.textContent='📥 Скачать PDF';links.append(open,save);const frame=document.createElement('iframe');frame.src=url;frame.className='admin-pdf-viewer';frame.title=f.name;body.className='admin-pdf-content';body.append(frame,links);const actions=document.createElement('div'),back=document.createElement('button');back.type='button';back.className='btn danger-btn';back.textContent='🔙 Назад';back.onclick=closeBeelineModal;actions.append(back);showBeelineModalNode(f.name,body,'📄',actions);}
+  else{if(adminPdfUrl)URL.revokeObjectURL(adminPdfUrl);adminPdfUrl=url;const body=document.createElement('div'),links=document.createElement('div');links.className='admin-file-actions';const open=document.createElement('a');open.href=url;open.target='_blank';open.rel='noopener';open.textContent='📄 Открыть отдельно';const save=document.createElement('a');save.href=url;save.download=f.name;save.textContent='📥 Скачать PDF';links.append(open,save);const mobile=adminPdfMobileDevice_(),frame=document.createElement(mobile?'div':'iframe');if(mobile)frame.className='ii-pdf-mobile-host';else{frame.src=url;frame.className='admin-pdf-viewer';frame.title=f.name;}body.className='admin-pdf-content';body.append(frame,links);const actions=document.createElement('div'),back=document.createElement('button');back.type='button';back.className='btn danger-btn';back.textContent='🔙 Назад';back.onclick=closeBeelineModal;actions.append(back);showBeelineModalNode(f.name,body,'📄',actions);if(mobile)adminPdfMobilePreview_(frame,bytes);}
  }catch(error){if(owner===managementOwnerKey()&&version===adminToolsVersion)showBeelineModal(format==='xlsx'?'Excel недоступен':'PDF недоступен',error.message,'⚠️');}finally{delete button.dataset.archiveDownloading;iiFileBusy_(button,false);adminToolsButtons(adminToolsBusy);}
 }
 
