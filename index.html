@@ -4,6 +4,84 @@
 <head>
     <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
     <meta charset="UTF-8">
+<style id="androidStartupStyle">
+html[data-ii-startup] body{overflow:hidden!important}
+html[data-ii-startup] .app-screen,html[data-ii-startup] .view-header,html[data-ii-startup] .view-sidebar{visibility:hidden!important}
+html[data-ii-startup] body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#121212 url('./assets/brand/internet-installer-logo.svg') center/min(120px,28vmin) auto no-repeat;pointer-events:all}
+#iiStartupDialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:#121212;overflow:hidden;outline:none}
+#iiStartupDialog::backdrop{background:#121212}
+#iiStartupCanvas{display:block;width:100%;height:100%;background:#121212}
+.ii-startup-status{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+</style>
+<script id="androidStartupBoot">
+(()=>{
+ 'use strict';
+ const url=new URL(location.href),isApp=url.searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer);
+ if(!isApp)return;
+ const fullIntro=url.searchParams.get('iiAppIntro')==='1';
+ let remembered=false;try{remembered=!!localStorage.getItem('beeline_remembered_login')&&!!localStorage.getItem('beeline_remembered_pass');}catch(_){}
+ if(!fullIntro&&!remembered)return;
+ const root=document.documentElement;root.dataset.iiStartup='pending';
+ if(fullIntro){url.searchParams.delete('iiAppIntro');try{history.replaceState(history.state,'',url.href);}catch(_){}}
+ const logo=new Image(),texture=new Image();logo.src='./assets/brand/internet-installer-logo.svg';texture.src='./assets/effects/cracks.webp';
+ logo.addEventListener('load',()=>{if(canvas&&!finished)try{const elapsed=performance.now()-started;render(elapsed<duration?elapsed:0,elapsed<duration);}catch(_){}});
+ const duration=fullIntro?3500:0,glassStart=1500,pulsePeriod=900;
+ let authReady=false,started=null,dialog=null,canvas=null,context=null,tinted=null,layer=null,layerContext=null,frame=null,deadline=null,finished=false;
+ const controller={active:true,fullIntro,authDone(){authReady=true;finishIfReady();},get authPending(){return !authReady;},get startedAt(){return started;},get elapsed(){return started===null?0:performance.now()-started;}};
+ window.iiAppStartup=controller;
+ function dismiss(){
+  if(finished)return;finished=true;controller.active=false;cancelAnimationFrame(frame);clearTimeout(deadline);
+  if(dialog?.open)dialog.close();dialog?.remove();delete root.dataset.iiStartup;
+  window.dispatchEvent(new Event('ii-startup-finished'));
+ }
+ function finishIfReady(){
+  if(finished||started===null||!authReady||performance.now()-started<duration)return;
+  dismiss();
+ }
+ const keys=[0,.15,.35,.55,.8,1],xs=[0,-1.7,1.9,-1.2,1,0],ys=[0,.7,-.8,-.6,.8,0],angles=[0,-.3,.3,-.2,.2,0];
+ function interpolate(values,p){for(let i=1;i<keys.length;i++)if(p<=keys[i])return values[i-1]+(values[i]-values[i-1])*(p-keys[i-1])/(keys[i]-keys[i-1]);return values[values.length-1];}
+ function prepareTexture(){
+  if(tinted||!texture.complete||!texture.naturalWidth)return;
+  tinted=document.createElement('canvas');tinted.width=texture.naturalWidth;tinted.height=texture.naturalHeight;
+  const tint=tinted.getContext('2d');tint.drawImage(texture,0,0);tint.globalCompositeOperation='source-in';tint.fillStyle='#b7ff55';tint.fillRect(0,0,tinted.width,tinted.height);
+ }
+ function render(elapsed,animate=true){
+  const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
+  const scale=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(width*scale)||canvas.height!==Math.round(height*scale)){canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);}
+  context.setTransform(scale,0,0,scale,0,0);context.globalAlpha=1;context.globalCompositeOperation='source-over';context.fillStyle='#121212';context.fillRect(0,0,width,height);
+  const cx=width/2,cy=height/2,radius=Math.hypot(cx,cy)+80,motion=animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(fullIntro&&elapsed>=glassStart&&texture.complete&&texture.naturalWidth){
+   prepareTexture();const time=elapsed-glassStart,reveal=motion?1-Math.pow(1-Math.min(1,time/1100),3):1;
+   const fit=Math.max(width/texture.naturalWidth,height/texture.naturalHeight),tw=texture.naturalWidth*fit,th=texture.naturalHeight*fit,x=cx-tw/2,y=cy-th/2;
+   context.save();context.beginPath();context.arc(cx,cy,radius*reveal,0,Math.PI*2);context.clip();context.globalAlpha=230/255;context.drawImage(texture,x,y,tw,th);context.globalAlpha=1;
+   if(layer.width!==canvas.width||layer.height!==canvas.height){layer.width=canvas.width;layer.height=canvas.height;}
+   function maskedTexture(mask,opacity=1){
+    layerContext.setTransform(scale,0,0,scale,0,0);layerContext.globalCompositeOperation='source-over';layerContext.clearRect(0,0,width,height);layerContext.globalAlpha=opacity;layerContext.drawImage(tinted,x,y,tw,th);layerContext.globalAlpha=1;layerContext.globalCompositeOperation='destination-in';layerContext.fillStyle=mask;layerContext.fillRect(0,0,width,height);context.drawImage(layer,0,0,width,height);
+   }
+   layerContext.setTransform(scale,0,0,scale,0,0);
+   const glow=layerContext.createRadialGradient(cx,cy,0,cx,cy,radius*.35);glow.addColorStop(0,'rgba(255,255,255,.9)');glow.addColorStop(.42,'rgba(255,255,255,.5)');glow.addColorStop(1,'rgba(255,255,255,0)');maskedTexture(glow);
+   if(motion){const p=(time%pulsePeriod)/pulsePeriod,r=radius*p,band=Math.max(65,Math.min(width,height)*.12)/2,outer=r+band,inner=Math.max(0,r-band),peak=inner+(outer-inner)*.45,mask=layerContext.createRadialGradient(cx,cy,0,cx,cy,outer);mask.addColorStop(0,'transparent');mask.addColorStop(inner/outer,'transparent');mask.addColorStop(peak/outer,'white');mask.addColorStop(1,'transparent');maskedTexture(mask,Math.max(0,Math.min(1,p/.12,(1-p)/.25)));}
+   context.restore();
+  }
+  if(logo.complete&&logo.naturalWidth){const size=Math.min(120,Math.min(width,height)*.28);context.save();if(motion&&fullIntro&&elapsed<glassStart){const p=(elapsed%140)/140;context.translate(interpolate(xs,p),interpolate(ys,p));context.translate(cx,cy);context.rotate(interpolate(angles,p)*Math.PI/180);context.translate(-cx,-cy);}context.drawImage(logo,cx-size/2,cy-size/2,size,size);context.restore();}
+ }
+ function tick(){
+  if(finished)return;const elapsed=performance.now()-started;
+  try{render(elapsed<duration?elapsed:0,elapsed<duration);}catch(error){console.warn('Не удалось отрисовать заставку',error);}
+  finishIfReady();if(!finished&&elapsed<duration)frame=requestAnimationFrame(tick);
+ }
+ function start(){
+  if(finished)return;dialog=document.createElement('dialog');dialog.id='iiStartupDialog';dialog.setAttribute('aria-label','INTERNET INSTALLER. Запуск приложения.');
+  canvas=document.createElement('canvas');canvas.id='iiStartupCanvas';canvas.setAttribute('aria-hidden','true');context=canvas.getContext('2d');
+  layer=document.createElement('canvas');layerContext=layer.getContext('2d');dialog.append(canvas);document.body.append(dialog);
+  dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+  try{dialog.showModal();}catch(_){dialog.setAttribute('open','');}
+  started=performance.now();deadline=setTimeout(finishIfReady,duration);tick();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+
 <script id="appThemeBoot">
 try{document.documentElement.dataset.appTheme=localStorage.getItem('beeline_color_theme')==='light'?'light':'original';}catch(_){document.documentElement.dataset.appTheme='original';}
 </script>
@@ -4872,6 +4950,16 @@ html[data-app-layout=mobile] .view-header .view-brand{font-size:clamp(16px,4.7vw
 .view-preference-toggle>button[aria-checked=true]{background:var(--accent);color:#142006;box-shadow:0 2px 6px #0002}
 .view-preference-toggle>button:focus-visible{outline:2px solid var(--accent-ink,var(--accent));outline-offset:3px}
 #appAppearanceDialog .app-settings-note{margin:0;padding:0 20px 20px;font-size:12px;line-height:1.5;color:var(--text-secondary);text-align:left}
+#appAppearanceDialog .app-android-download{display:grid;gap:12px;margin:0 20px 20px;padding:16px;border:1px solid var(--card-border);border-radius:16px;background:var(--surface-dark);text-align:left}
+#appAppearanceDialog .app-android-download[hidden]{display:none!important}
+#appAppearanceDialog .app-android-heading{display:flex;align-items:center;gap:12px;min-width:0}
+#appAppearanceDialog .app-android-icon{flex:none;font-size:30px;line-height:1}
+#appAppearanceDialog .app-android-heading h3{margin:0;color:var(--text-main);font-size:15px;line-height:1.35;font-weight:700}
+#appAppearanceDialog .app-android-version{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--text-secondary)}
+#appAppearanceDialog .app-android-description{margin:0;font-size:13px;line-height:1.5;color:var(--text-secondary)}
+#appAppearanceDialog .app-android-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--accent);color:#142006;font-size:15px;font-weight:700;line-height:1.4;text-decoration:none;box-sizing:border-box}
+#appAppearanceDialog .app-android-button svg{width:20px;height:20px;flex:none}
+#appAppearanceDialog .app-android-button:focus-visible{outline:2px solid var(--text-main);outline-offset:3px}
 @media(max-width:360px){#appAppearanceDialog .app-settings-controls{padding:16px}#appAppearanceDialog .view-preference-field{padding:12px;gap:8px}#appAppearanceDialog .view-preference-label{font-size:13px}}
 
 /* Приглушённая светлая тема: серые уровни вместо сплошного белого. */
@@ -5234,9 +5322,13 @@ function openTmcSection(key){
   const gamesButton=document.getElementById('entertainmentBtn');
   if(gamesButton){gamesButton.textContent='🎮';gamesButton.className='app-settings-game';gamesButton.setAttribute('aria-label','Развлечения');gamesButton.title='Развлечения';gamesButton.onclick=()=>{if(typeof currentUser==='undefined'||!currentUser)return;dialog.close();window.closeAppMenu?.();void openEntertainment();};heading.append(title,gamesButton,close);}else heading.append(title,close);
   const note=document.createElement('p');note.id='appAppearanceNote';note.className='app-settings-note';note.textContent='Изменения применяются сразу и сохраняются на этом устройстве.';
-  dialog.append(heading,controls,note);document.body.append(dialog);
+  // ANDROID-SETTINGS-2026-12-13.1: installation is offered only in the Android website.
+  const androidCard=document.createElement('section');androidCard.className='app-android-download';androidCard.setAttribute('aria-labelledby','appAndroidDownloadTitle');
+  androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">Версия 1.0.4 · APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
+  function updateAndroidDownload(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;androidCard.hidden=!android||native;}
+  updateAndroidDownload();dialog.append(heading,controls,note,androidCard);document.body.append(dialog);
   let previousOverflow='',backdropPress=false;
-  settings.onclick=()=>{if(dialog.open)return;document.getElementById('appViewMode')?.updateValue(root.dataset.appLayout);document.getElementById('appColorTheme')?.updateValue(theme);previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';settings.setAttribute('aria-expanded','true');};
+  settings.onclick=()=>{if(dialog.open)return;document.getElementById('appViewMode')?.updateValue(root.dataset.appLayout);document.getElementById('appColorTheme')?.updateValue(theme);updateAndroidDownload();previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';settings.setAttribute('aria-expanded','true');};
   close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;settings.setAttribute('aria-expanded','false');settings.focus({preventScroll:true});});
   dialog.addEventListener('pointerdown',event=>{const rect=dialog.getBoundingClientRect();backdropPress=event.target===dialog&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom);});
@@ -8795,16 +8887,17 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
     let recoveryEmailTarget = '';
 
     window.addEventListener('DOMContentLoaded', async () => {
-        initCitiesDropdowns();
-        void requestAuthJson({action:'getDistricts'},8000).then(r=>{if(r.status==='ok'&&r.routingVersion===DISTRICT_ROUTING_VERSION)initCitiesDropdowns();}).catch(()=>{});
-
-        if (new URL(location.href).searchParams.get('telegramRegistration')) {
-            currentUser=null;
-            void acRegistrationFromBot();
-        } else if (!await restoreRememberedAuth()) checkAuthSession();
-        handleSearchAccess();
-        window.dispatchEvent(new Event('scroll'));
-        // Камера теперь инициализируется только при открытии экрана ТМЦ
+        try {
+            initCitiesDropdowns();
+            void requestAuthJson({action:'getDistricts'},8000).then(r=>{if(r.status==='ok'&&r.routingVersion===DISTRICT_ROUTING_VERSION)initCitiesDropdowns();}).catch(()=>{});
+            if (new URL(location.href).searchParams.get('telegramRegistration')) {
+                currentUser=null;
+                void acRegistrationFromBot();
+            } else if (!await restoreRememberedAuth()) checkAuthSession();
+            handleSearchAccess();
+            window.dispatchEvent(new Event('scroll'));
+            // Камера теперь инициализируется только при открытии экрана ТМЦ
+        } finally { window.iiAppStartup?.authDone(); }
     });
 
     let usersLoadPromise = null;
@@ -9705,7 +9798,7 @@ function engineerSchedulePresentation(){
         if (!password) return false;
         paResetPayrollCache();currentUser = null;
         document.getElementById('loginPass').value = password;
-        switchScreen('screen-login');
+        if(!window.iiAppStartup?.active)switchScreen('screen-login');
         return await handleLogin({preventDefault(){}}, true);
     }
 
@@ -18959,7 +19052,7 @@ async function egLaunch(mode,matchId='',options={}){
   if(config.mode==='net-host'&&config.format==='coop'&&config.saved){const meta=egState.localSaves.find(s=>s.matchId===matchId&&s.savedId===config.saved.id);if(!meta)throw Error('На этом устройстве сохранение не найдено. Вернитесь в карточку и начните заново.');const local=await IIGameProgress.read(owner,meta.key,{game:config.game,matchId,savedId:config.saved.id,release:config.release,romSha256:config.romSha256});if(local.meta.hash!==config.saved.hash)throw Error('Сохранение не совпало с этим прохождением.');config.resumeState=local.state;}
   else if(options.resumeKey){const local=await IIGameProgress.read(owner,options.resumeKey,{game:config.game,mode:config.mode,release:config.release,romSha256:config.romSha256});config.resumeState=local.state;}
   if(epoch!==egLaunchEpoch||owner!==egOwner()||!egGame)return;
-  const nonce=crypto.randomUUID(),frame=egNode('iframe');frame.title=config.title||EG_GAMES[egState.game||'umk3'].title;frame.allow='autoplay; fullscreen; gamepad';frame.className='eg-game-frame';const url=new URL('./games/umk3/player.html',location.href);url.searchParams.set('embed',nonce);url.searchParams.set('v','20261127-games-v7');frame.src=url.href;
+  const nonce=crypto.randomUUID(),frame=egNode('iframe');frame.title=config.title||EG_GAMES[egState.game||'umk3'].title;frame.allow='autoplay; fullscreen; gamepad';frame.className='eg-game-frame';const url=new URL('./games/umk3/player.html',location.href);url.searchParams.set('embed',nonce);url.searchParams.set('v','20261213-controls-v8');frame.src=url.href;
   egGame={owner,epoch,frame,nonce,config,matchId,started:false,saved:false,saving:false};root.replaceChildren();root.append(frame);egMessage('');frame.onload=()=>{if(egGame?.frame===frame){frame.contentWindow.postMessage({type:'umk3-start',nonce,config},location.origin);egAlignLandscapeGame();}};
  }catch(error){if(epoch===egLaunchEpoch){egGame=null;egRender();egMessage(error.message,true);egStartPoll();}}
 }

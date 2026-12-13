@@ -1,5 +1,5 @@
 'use strict';
-const PLAYER_BUILD='20261127-games-v7';
+const PLAYER_BUILD='20261213-controls-v8';
 const PLAYER_GAMES={"umk3": {"release": "umk3-md-original-v1", "logo": "umk3.png", "kind": "versus", "formats": ["versus"]}, "rr3": {"release": "rr3-md-v1", "logo": "rr3-logo-877bb161.png", "kind": "versus", "formats": ["versus"]}, "rock": {"release": "rock-md-v1", "logo": "rock-art-dcee2879.jpg", "kind": "versus", "formats": ["versus"]}, "ga3": {"release": "ga3-md-v1", "logo": "ga3-art-1481b64c.png", "kind": "coop", "formats": ["coop"]}, "sor3": {"release": "sor3-md-v1", "logo": "sor3-art-921147f2.jpg", "kind": "coop", "formats": ["coop"]}, "tmnt": {"release": "tmnt-md-v1", "logo": "tmnt-art-62349549.jpg", "kind": "coop", "formats": ["coop"]}, "btd": {"release": "btd-md-v1", "logo": "btd-art-f116182f.jpg", "kind": "coop", "formats": ["coop"]}, "wwf": {"release": "wwf-md-v1", "logo": "wwf-art-03850f15.png", "kind": "mixed", "formats": ["versus", "coop"]}, "comix": {"release": "comix-md-v1", "logo": "comix-art-257e7ff3.jpg", "kind": "solo", "formats": []}, "robo3": {"release": "robo3-md-v1", "logo": "robo3-art-89809996.jpg", "kind": "solo", "formats": []}};
 const U={started:false,ready:false,closed:false,mode:'solo',mask:[0,0],keys:[0,0],held:new Set(),pulses:[0,0],touch:0,touchResets:[],stick:0,pads:[0,0],objects:[],pause:false,controller:new AbortController(),nonce:new URLSearchParams(location.search).get('embed')||'',romKey:null,relay:null};
 // RetroArch requests an optional screen wake lock. Iframes/background tabs can
@@ -32,14 +32,14 @@ function saveAndExit(){
  try{
   release();U.wasPaused=U.pause;EJS_emulator.gameManager.toggleMainLoop(0);const state=EJS_emulator.gameManager.getState();
   if(!state?.byteLength||state.byteLength>8*1024*1024)throw Error('Движок не создал корректное сохранение.');
-  U.saving=true;U.savePayload={saveId:crypto.randomUUID().replace(/-/g,''),state:state.slice().buffer};$('saveExitBtn').disabled=true;$('saveExitBtn').textContent='⏳ Сохраняем…';status('Записываем сохранение в этом браузере…');notify('umk3-save',U.savePayload);
+  U.saving=true;U.savePayload={saveId:crypto.randomUUID().replace(/-/g,''),state:state.slice().buffer};$('saveExitBtn').disabled=true;$('saveExitBtn').textContent='Сохр…';status('Записываем сохранение в этом браузере…');notify('umk3-save',U.savePayload);
  }catch(error){U.saving=false;if(!U.wasPaused&&!U.netWaiting)EJS_emulator.gameManager.toggleMainLoop(1);status(error.message||'Не удалось сохранить игру',true);}
 }
 function saveReply(data){
  if(!U.saving||data.saveId!==U.savePayload?.saveId)return;
- if(data.pending){U.saveRetry=true;$('saveExitBtn').disabled=false;$('saveExitBtn').textContent='Проверить сохранение';status(data.message||'Подтверждение не получено. Нажмите «Проверить сохранение».',true);return;}
+ if(data.pending){U.saveRetry=true;$('saveExitBtn').disabled=false;$('saveExitBtn').textContent='Проверить';status(data.message||'Подтверждение не получено. Нажмите «Проверить».',true);return;}
  if(data.ok){U.saving=false;U.savePayload=null;closeGame();return;}
- U.saving=false;U.savePayload=null;$('saveExitBtn').disabled=false;$('saveExitBtn').textContent='💾 Сохранить и выйти';if(!U.wasPaused&&!U.netWaiting)EJS_emulator.gameManager.toggleMainLoop(1);status(data.message||'Сохранение не записано. Игра остаётся открытой.',true);
+ U.saving=false;U.savePayload=null;$('saveExitBtn').disabled=false;$('saveExitBtn').textContent='Сохранить';if(!U.wasPaused&&!U.netWaiting)EJS_emulator.gameManager.toggleMainLoop(1);status(data.message||'Сохранение не записано. Игра остаётся открытой.',true);
 }
 $('saveExitBtn').onclick=saveAndExit;
 function keyboard(event,down){
@@ -75,7 +75,7 @@ for(const b of document.querySelectorAll('[data-pad]')){
 }
 $('startBtn').onclick=()=>pulse(0,3);$('p2Btn').onclick=()=>pulse(1,3);
 $('fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)$('app').requestFullscreen?.().catch(()=>status('Полный экран недоступен',true));else void document.exitFullscreen();};
-$('pauseBtn').onclick=()=>{if(!U.ready||U.saving||U.mode.startsWith('net-'))return;release();U.pause=!U.pause;EJS_emulator.gameManager.toggleMainLoop(U.pause?0:1);$('pauseBtn').textContent=U.pause?'▶ Продолжить':'⏸ Пауза';};
+$('pauseBtn').onclick=()=>{if(!U.ready||U.saving||U.mode.startsWith('net-'))return;release();U.pause=!U.pause;EJS_emulator.gameManager.toggleMainLoop(U.pause?0:1);$('pauseBtn').textContent=U.pause?'Играть':'Пауза';};
 $('closeBtn').onclick=closeGame;
 function gamepads(){
  if(U.closed)return;const pads=navigator.getGamepads?.()||[];
