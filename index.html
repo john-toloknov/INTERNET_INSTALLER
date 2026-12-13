@@ -5324,7 +5324,7 @@ function openTmcSection(key){
   const note=document.createElement('p');note.id='appAppearanceNote';note.className='app-settings-note';note.textContent='Изменения применяются сразу и сохраняются на этом устройстве.';
   // ANDROID-SETTINGS-2026-12-13.1: installation is offered only in the Android website.
   const androidCard=document.createElement('section');androidCard.className='app-android-download';androidCard.setAttribute('aria-labelledby','appAndroidDownloadTitle');
-  androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">Версия 1.0.4 · APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
+  androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">Версия 1.0.5 · APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk?v=9" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
   function updateAndroidDownload(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;androidCard.hidden=!android||native;}
   updateAndroidDownload();dialog.append(heading,controls,note,androidCard);document.body.append(dialog);
   let previousOverflow='',backdropPress=false;
@@ -5482,6 +5482,99 @@ function openTmcSection(key){
 })();
 
 </script>
+
+<style id="androidUpdateStyle">
+#iiUpdateDialog{width:min(400px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:24px;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 24px 80px #0006;font-family:inherit;box-sizing:border-box;text-align:left}
+#iiUpdateDialog::backdrop{background:rgba(10,14,18,.65)}
+#iiUpdateDialog h2{margin:0 0 12px;font-size:22px;color:var(--text-main);text-align:left}
+#iiUpdateDialog p{margin:0 0 20px;font-size:14px;line-height:1.5;color:var(--text-secondary)}
+#iiUpdateDialog .ii-update-actions{display:flex;gap:12px}
+#iiUpdateDialog button{flex:1;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--card-border);border-radius:12px;font:inherit;font-size:14px;cursor:pointer;background:var(--surface-dark);color:var(--text-main)}
+#iiUpdateDialog #iiUpdateInstall{background:#b7ef4d;border-color:#b7ef4d;color:#101110;font-weight:700}
+#iiUpdateDialog button:focus-visible{outline:2px solid #a4d83d;outline-offset:3px}
+#appAppearanceDialog #iiUpdateCheck:disabled{opacity:.65;cursor:wait}
+</style>
+<script id="androidUpdateScript">
+// ANDROID-IN-APP-UPDATES-2026-12-13.1
+(()=>{
+ 'use strict';
+ const query=new URL(location.href).searchParams,installed=Number(query.get('iiAppVersionCode'));
+ if(query.get('iiAndroidApp')!=='1'||!Number.isSafeInteger(installed)||installed<8)return;
+ const apkUrl='https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk';
+ const metadataUrl='https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/update.json';
+ const installIntent='intent://update#Intent;scheme=internet-installer;package=io.github.johntoloknov.internetinstaller;end';
+ let available=null,inflight=null,lastChecked=0,dialog=null,checkButton=null,status=null,pendingManual=false;
+ let dismissed=0;try{dismissed=Number(sessionStorage.getItem('ii.update.dismissed'))||0;}catch(_){}
+ function remember(){if(available){dismissed=available.versionCode;try{sessionStorage.setItem('ii.update.dismissed',String(dismissed));}catch(_){}}}
+ function safeScreen(){return document.getElementById('screen-main')?.classList.contains('active')||(pendingManual&&document.getElementById('screen-login')?.classList.contains('active'));}
+ function eligible(){return document.visibilityState==='visible'&&!document.documentElement.hasAttribute('data-ii-startup')&&safeScreen()&&!document.querySelector('dialog[open]');}
+ function maybeOffer(){
+  if(!available||dialog?.open||!eligible()||(!pendingManual&&dismissed===available.versionCode))return;
+  pendingManual=false;
+  if(!dialog){
+   dialog=document.createElement('dialog');dialog.id='iiUpdateDialog';dialog.setAttribute('aria-labelledby','iiUpdateTitle');dialog.setAttribute('aria-describedby','iiUpdateText');
+   const title=document.createElement('h2');title.id='iiUpdateTitle';title.textContent='Есть обновление';
+   const text=document.createElement('p');text.id='iiUpdateText';
+   const actions=document.createElement('div');actions.className='ii-update-actions';
+   const later=document.createElement('button');later.type='button';later.textContent='Позже';later.autofocus=true;later.onclick=()=>{remember();dialog.close();};
+   const install=document.createElement('button');install.type='button';install.id='iiUpdateInstall';install.textContent='Обновить';
+   install.onclick=()=>{remember();dialog.close();location.assign(installIntent);};
+   actions.append(later,install);dialog.append(title,text,actions);document.body.append(dialog);
+   dialog.addEventListener('cancel',remember);
+  }
+  document.getElementById('iiUpdateText').textContent='Доступна версия '+available.versionName+'. Приложение скачает обновление и откроет установку Android. Ваши данные сохранятся.';
+  dialog.showModal();
+ }
+ function valid(data){return data&&data.schema===1&&Number.isSafeInteger(data.versionCode)&&data.versionCode>0&&data.versionCode<=2147483647&&typeof data.versionName==='string'&&/^[0-9][0-9A-Za-z.+_-]{0,63}$/.test(data.versionName)&&data.apkUrl===apkUrl&&/^[a-f0-9]{64}$/i.test(data.sha256)&&Number.isSafeInteger(data.sizeBytes)&&data.sizeBytes>0&&data.sizeBytes<=30*1024*1024;}
+ async function check(manual=false){
+  if(inflight)return inflight;
+  if(!manual&&Date.now()-lastChecked<15*60*1000){maybeOffer();return;}
+  if(checkButton)checkButton.disabled=true;
+  if(manual&&status)status.textContent='Проверяем обновления…';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  inflight=(async()=>{
+   try{
+    const response=await fetch(metadataUrl+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:controller.signal});
+    if(!response.ok)throw new Error('Update server unavailable');
+    const raw=await response.text();if(raw.length>32768)throw new Error('Update metadata too large');
+    const data=JSON.parse(raw);if(!valid(data))throw new Error('Invalid update metadata');
+    available=data.versionCode>installed?data:null;lastChecked=Date.now();
+    if(status)status.textContent=available?'Доступна версия '+data.versionName+'.':'Установлена актуальная версия.';
+    if(manual&&available){
+     pendingManual=true;
+     if(safeScreen())document.getElementById('appAppearanceDialog')?.close();
+     else if(status)status.textContent='Доступна версия '+data.versionName+'. Для обновления вернитесь в главное меню.';
+    }
+    maybeOffer();
+   }catch(_){lastChecked=Date.now();if(manual&&status)status.textContent='Не удалось проверить обновления. Попробуйте позже.';}
+   finally{clearTimeout(timer);inflight=null;if(checkButton)checkButton.disabled=false;}
+  })();
+  return inflight;
+ }
+ function initialize(){
+  const settings=document.getElementById('appAppearanceDialog');
+  if(settings){
+   const card=document.createElement('section');card.id='iiNativeUpdateCard';card.className='app-android-download';card.setAttribute('aria-labelledby','iiNativeUpdateTitle');
+   const title=document.createElement('h3');title.id='iiNativeUpdateTitle';title.textContent='INTERNET INSTALLER';title.style.margin='0';title.style.fontSize='15px';
+   const version=document.createElement('p');version.className='app-android-version';version.textContent='Версия '+(query.get('iiAppVersion')||String(installed)).slice(0,64);
+   status=document.createElement('p');status.className='app-android-description';status.setAttribute('role','status');status.textContent='Обновления устанавливаются из приложения.';
+   checkButton=document.createElement('button');checkButton.id='iiUpdateCheck';checkButton.type='button';checkButton.className='app-android-button';checkButton.textContent='Проверить обновления';checkButton.onclick=()=>void check(true);
+   card.append(title,version,status,checkButton);settings.append(card);
+   settings.addEventListener('close',()=>queueMicrotask(maybeOffer));
+  }
+  const main=document.getElementById('screen-main');if(main)new MutationObserver(()=>maybeOffer()).observe(main,{attributes:true,attributeFilter:['class','style']});
+  new MutationObserver(()=>maybeOffer()).observe(document.documentElement,{attributes:true,attributeFilter:['data-ii-startup']});
+  document.addEventListener('close',()=>queueMicrotask(maybeOffer),true);
+  window.addEventListener('ii-startup-finished',maybeOffer);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void check();});
+  window.addEventListener('online',()=>{lastChecked=0;void check();});
+  setInterval(()=>{if(document.visibilityState==='visible')void check();},15*60*1000);
+  void check();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();
+})();
+</script>
+
 
 <script id="homeBrandEffects">
 (function(){
