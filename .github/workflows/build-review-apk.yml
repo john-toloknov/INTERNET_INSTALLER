@@ -1,0 +1,59 @@
+name: Build review APK
+
+on:
+  push:
+    branches:
+      - build/1.0.8-auto-push
+    paths:
+      - ".github/workflows/build-review-apk.yml"
+      - "INTERNET_INSTALLER_android_build.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Unpack Android project
+        run: unzip -q INTERNET_INSTALLER_android_build.zip -d .
+
+      - name: Build signed APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          II_ANDROID_KEYSTORE: ${{ runner.temp }}/internet-installer-release.p12
+          II_ANDROID_PASSWORD_FILE: ${{ runner.temp }}/keystore-password.txt
+        run: |
+          set -euo pipefail
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$II_ANDROID_KEYSTORE"
+          printf '%s' "$ANDROID_KEYSTORE_PASSWORD" > "$II_ANDROID_PASSWORD_FILE"
+          unset ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD
+          cd android
+          chmod +x ./gradlew
+          ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=13 -PiiVersionName=1.0.8-auto-push
+
+      - name: Upload APK for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: INTERNET_INSTALLER-1.0.8-auto-push-review
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
