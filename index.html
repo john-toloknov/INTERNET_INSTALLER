@@ -7033,6 +7033,56 @@ html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date
 #pprReportsPanel .pr-status:has(.pr-pdf-cancel){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #pprReportsPanel .pr-status>.pr-pdf-cancel{box-sizing:border-box;min-height:36px;min-width:0;width:auto;margin:0;padding:6px 12px;font-size:12px;line-height:20px;white-space:nowrap}
 </style>
+
+<style id="notificationHeaderAlignment">
+/* Bell and settings share one right-side control row on mobile and desktop. */
+html[data-app-layout] .view-header{
+  grid-template-columns:44px minmax(0,1fr) 96px!important;
+  grid-template-rows:48px!important;
+  align-items:center!important;
+  align-content:center!important;
+  min-height:56px!important;
+  padding:4px 0!important;
+  column-gap:8px!important;
+  overflow:visible!important;
+}
+html[data-app-layout] .view-header .view-brand{
+  grid-column:2!important;
+  grid-row:1!important;
+  min-width:0!important;
+  max-width:100%!important;
+  justify-self:center!important;
+  align-self:center!important;
+}
+html[data-app-layout] .view-header>.app-settings-button{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  align-self:center!important;
+  position:relative!important;
+  z-index:1;
+}
+html[data-app-layout] .view-header>.app-notifications-button{
+  position:absolute!important;
+  right:52px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:1;
+}
+html[data-app-layout=mobile] .view-header{
+  grid-template-columns:minmax(0,1fr) 96px!important;
+  grid-template-rows:48px!important;
+  min-height:56px!important;
+}
+html[data-app-layout=mobile] .view-header .view-brand{grid-column:1!important}
+html[data-app-layout=mobile] .view-header>.menu-toggle{display:none!important}
+@media(max-width:360px){
+  html[data-app-layout] .view-header{grid-template-columns:minmax(0,1fr) 96px!important}
+  html[data-app-layout] .view-header .view-brand{font-size:clamp(12px,4.2vw,16px)!important}
+}
+body[data-view-auth=true] .view-header>.app-notifications-button{display:none!important}
+</style>
+
 </head>
 <body>
 
