@@ -1,9 +1,9 @@
-name: Build review APK
+name: Build WebView push review APK
 
 on:
   push:
     branches:
-      - build/1.0.8-auto-push
+      - build/1.0.8-webview-push
     paths:
       - ".github/workflows/build-review-apk.yml"
       - "INTERNET_INSTALLER_android_build.zip"
@@ -50,12 +50,12 @@ jobs:
           unset ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD
           cd android
           chmod +x ./gradlew
-          ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=13 -PiiVersionName=1.0.8-auto-push
+          ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=14 -PiiVersionName=1.0.8-webview-push
 
       - name: Upload APK for review
         uses: actions/upload-artifact@v4
         with:
-          name: INTERNET_INSTALLER-1.0.8-auto-push-review
+          name: INTERNET_INSTALLER-1.0.8-webview-push-review
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
