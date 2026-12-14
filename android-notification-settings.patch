@@ -22,7 +22,7 @@
              android:theme="@style/TaskRootTheme"
 --- /dev/null
 +++ b/android/app/src/main/assets/notification-settings.js
-@@ -0,0 +1,555 @@
+@@ -0,0 +1,786 @@
 +(() => {
 +  if (window.iiNotificationSettingsReady) return;
 +  window.iiNotificationSettingsReady = true;
@@ -146,26 +146,84 @@
 +#iiChannelResult button { min-height:40px; padding:6px 18px; border:0; border-radius:12px; background:var(--accent); color:#142006 }
 +#iiNotificationsDialog .ii-notifications-empty[hidden], #appAppearanceDialog .view-preference-field[hidden] { display:none }
 +#iiNotificationsDialog .ii-personal-inbox { display:grid; gap:8px; text-align:left; padding:0 16px 16px }
-+#iiNotificationsDialog .ii-personal-inbox details {
-+  border:1px solid var(--card-border); border-radius:12px; min-width:0; white-space:normal
++#iiNotificationsDialog .ii-inbox-card {
++  position:relative; overflow:hidden; min-width:0; border:1px solid var(--card-border);
++  border-radius:12px; background:var(--card-bg); white-space:normal
 +}
-+#iiNotificationsDialog .ii-personal-inbox summary {
-+  display:grid; grid-template-columns:minmax(0,1fr) 12px;
-+  align-items:center; gap:12px; min-height:42px; padding:9px 14px;
-+  list-style:none; border-radius:11px; cursor:pointer; overflow-wrap:anywhere;
-+  background:var(--accent,#b4ec51); color:#152006; font-weight:700; text-align:left
++#iiNotificationsDialog .ii-inbox-card [hidden] { display:none }
++#iiNotificationsDialog .ii-inbox-card details { position:relative; padding:0; border:0 }
++#iiNotificationsDialog .ii-inbox-card summary {
++  position:relative; box-sizing:border-box; display:grid;
++  grid-template-columns:minmax(0,1fr) 12px; align-items:center;
++  gap:10px; min-height:38px; padding:7px 12px; border-radius:11px;
++  list-style:none; cursor:pointer; overflow-wrap:anywhere; touch-action:pan-y; user-select:none;
++  font-weight:700; line-height:1.25; text-align:left; color:#152006;
++  background:var(--ii-inbox-row-fill,#BAEB49);
++  transform:translateX(var(--ii-inbox-swipe-x,0px));
++  transition:transform .22s ease,background-color .22s ease
 +}
-+#iiNotificationsDialog .ii-personal-inbox summary::-webkit-details-marker { display:none }
-+#iiNotificationsDialog .ii-personal-inbox summary::marker { content:'' }
-+#iiNotificationsDialog .ii-personal-inbox summary::after {
-+  content:''; justify-self:end; width:8px; height:8px; margin-top:-4px;
-+  border-bottom:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg)
++#iiNotificationsDialog .ii-inbox-card[data-dragging] summary { transition:none }
++#iiNotificationsDialog .ii-inbox-card summary::-webkit-details-marker { display:none }
++#iiNotificationsDialog .ii-inbox-card summary::marker { content:'' }
++#iiNotificationsDialog .ii-inbox-card summary::after { content:none }
++#iiNotificationsDialog .ii-inbox-card .dropdown-arrow {
++  display:inline-flex; align-items:center; justify-content:center; justify-self:end;
++  width:12px; height:12px; font-size:12px; font-weight:800; line-height:1; margin:0;
++  color:inherit; transform-origin:center; transition:transform .25s ease
 +}
-+#iiNotificationsDialog .ii-personal-inbox details[open] summary::after {
-+  margin-top:4px; transform:rotate(225deg)
++#iiNotificationsDialog .ii-inbox-card details[open] .dropdown-arrow { transform:rotate(180deg) }
++#iiNotificationsDialog .ii-inbox-card summary:focus-visible {
++  outline:2px solid currentColor; outline-offset:-4px
 +}
-+#iiNotificationsDialog .ii-personal-inbox summary:focus-visible {
-+  outline:2px solid var(--text-main); outline-offset:2px
++#iiNotificationsDialog .ii-inbox-reveal {
++  position:absolute; inset:0 0 auto; min-height:38px; box-sizing:border-box;
++  display:flex; align-items:center; justify-content:flex-end; padding:4px 14px;
++  background:#E53935; color:#14070a; pointer-events:none
++}
++#iiNotificationsDialog .ii-inbox-reveal .ii-inbox-bin {
++  opacity:var(--ii-inbox-trash-opacity,0);
++  transform:translateX(var(--ii-inbox-trash-offset,12px)) scale(var(--ii-inbox-trash-scale,.65));
++  transition:opacity .2s ease,transform .2s ease
++}
++#iiNotificationsDialog .ii-inbox-card[data-dragging] .ii-inbox-bin { transition:none }
++#iiNotificationsDialog .ii-inbox-bin {
++  position:relative; display:block; width:22px; height:23px; flex:0 0 22px
++}
++#iiNotificationsDialog .ii-inbox-bin-lid {
++  position:absolute; left:2px; top:5px; width:18px; height:2px;
++  border-radius:1px; background:currentColor; transform-origin:left center;
++  transform:rotate(var(--ii-inbox-lid,0deg))
++}
++#iiNotificationsDialog .ii-inbox-bin-lid::before {
++  content:''; position:absolute; inset:-3px 6px auto; height:4px;
++  border:2px solid currentColor; border-bottom:0; border-radius:2px 2px 0 0
++}
++#iiNotificationsDialog .ii-inbox-bin::after {
++  content:''; position:absolute; inset:9px 4px 2px; box-sizing:border-box;
++  border:2px solid currentColor; border-top:0; border-radius:0 0 3px 3px
++}
++#iiNotificationsDialog .ii-inbox-pending {
++  position:relative; display:grid; grid-template-columns:22px minmax(0,1fr) auto;
++  align-items:center; box-sizing:border-box; min-height:38px; gap:9px; padding:4px 6px 5px 10px;
++  background:#E53935; color:#14070a
++}
++#iiNotificationsDialog .ii-inbox-pending .ii-inbox-bin { animation:iiInboxBinPulse .85s ease-in-out infinite }
++#iiNotificationsDialog .ii-inbox-pending .ii-inbox-bin-lid {
++  animation:iiInboxBinLid .85s ease-in-out infinite alternate
++}
++#iiNotificationsDialog .ii-inbox-card[data-delete-state="sending"] .ii-inbox-pending .ii-inbox-bin,
++#iiNotificationsDialog .ii-inbox-card[data-delete-state="sending"] .ii-inbox-pending .ii-inbox-bin-lid {
++  animation:none
++}
++@keyframes iiInboxBinPulse { 50% { transform:scale(1.13) } }
++@keyframes iiInboxBinLid { to { transform:rotate(-32deg) translateY(-1px) } }
++#iiNotificationsDialog .ii-inbox-pending-status { font-size:13px; font-weight:700; line-height:1.2 }
++#iiNotificationsDialog .ii-inbox-progress {
++  position:absolute; inset:auto 0 0; height:3px; background:#24111580; transform-origin:left center
++}
++#iiNotificationsDialog .ii-inbox-pending button.ii-inbox-undo {
++  background:var(--card-bg); color:var(--text-main); border:0; border-radius:8px; padding:4px 9px;
++  min-height:30px; width:auto; margin:0; font-size:12px; font-weight:700; box-shadow:none
 +}
 +#iiNotificationsDialog .ii-personal-inbox p {
 +  margin:0; padding:10px 12px 0; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere
@@ -173,22 +231,22 @@
 +#iiNotificationsDialog .ii-inbox-row-footer {
 +  display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 12px 10px
 +}
++#iiNotificationsDialog p.ii-inbox-delete-error {
++  padding:8px 12px 10px; color:var(--danger-text,#fb8a85); font-size:13px
++}
 +#iiNotificationsDialog .ii-inbox-row-footer time { color:var(--text-secondary); font-size:12px }
-+#iiNotificationsDialog button.ii-inbox-delete, .ii-inbox-confirm button.ii-inbox-delete {
++#iiNotificationsDialog button.ii-inbox-delete {
 +  background:#ffdedb; color:#871813; border:1px solid #c53b32; border-radius:10px;
 +  padding:6px 12px; min-height:40px; width:auto; font-size:13px; box-shadow:none
 +}
-+#iiNotificationsDialog .ii-inbox-delete:disabled { opacity:.65 }
-+.ii-inbox-confirm {
-+  width:min(360px,calc(100% - 36px)); padding:20px; border:1px solid var(--card-border);
-+  border-radius:18px; background:var(--card-bg); color:var(--text-main)
++#iiNotificationsDialog .ii-inbox-sr {
++  position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap
 +}
-+.ii-inbox-confirm::backdrop { background:#0008 }
-+.ii-inbox-confirm h2 { margin:0 0 8px; font-size:18px }
-+.ii-inbox-confirm p { margin:0 0 14px; font-size:14px; overflow-wrap:anywhere }
-+.ii-inbox-actions { display:flex; justify-content:flex-end; gap:8px }
-+.ii-inbox-actions button { min-height:40px; width:auto }
 +#iiNotificationsDialog .ii-inbox-retry[hidden] { display:none }
++@media (prefers-reduced-motion: reduce) {
++  #iiNotificationsDialog .ii-inbox-card *,
++  #iiNotificationsDialog .ii-inbox-card *::before { animation:none!important; transition:none!important }
++}
 +`;
 +  document.head.append(style);
 +  function showResult(message, title = 'Личные уведомления') {
@@ -356,8 +414,7 @@
 +      inbox = {
 +        owner, entries: canRestore ? saved.entries : null,
 +        checkedAt: canRestore ? saved.checkedAt : 0,
-+        attemptedAt: 0, revision: 0, error: false, controller: null, refreshAgain: false,
-+        deleting: new Set()
++        attemptedAt: 0, revision: 0, error: false, controller: null, refreshAgain: false
 +      };
 +    }
 +    renderInbox();
@@ -405,55 +462,204 @@
 +    }
 +  }
 +
-+  function confirmInboxDeletion(title, onDelete) {
-+    const confirmation = element('dialog', 'ii-inbox-confirm');
-+    const heading = element('h2', '', 'Удалить уведомление?');
-+    heading.id = 'iiInboxConfirmTitle';
-+    confirmation.setAttribute('aria-labelledby', heading.id);
-+    const actions = element('div', 'ii-inbox-actions');
-+    const cancel = element('button', '', 'Отмена');
-+    cancel.type = 'button';
-+    cancel.autofocus = true;
-+    cancel.onclick = () => confirmation.close();
-+    const remove = element('button', 'ii-inbox-delete', 'Удалить');
-+    remove.type = 'button';
-+    remove.onclick = () => {
-+      confirmation.close();
-+      void onDelete();
-+    };
-+    actions.append(cancel, remove);
-+    confirmation.append(heading, element('p', '', title), actions);
-+    confirmation.addEventListener('close', () => confirmation.remove(), { once: true });
-+    document.body.append(confirmation);
-+    confirmation.showModal();
++  const inboxUndoMs = 5000;
++  const inboxReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
++
++  function inboxBin() {
++    const bin = element('span', 'ii-inbox-bin');
++    bin.setAttribute('aria-hidden', 'true');
++    bin.append(element('span', 'ii-inbox-bin-lid'));
++    return bin;
 +  }
 +
-+  async function deleteInboxEntry(id, title) {
-+    const user = account();
-+    const session = selectInbox(user);
-+    if (!session || session.deleting.has(id)) return;
-+    confirmInboxDeletion(title, async () => {
-+      if (inbox !== session || account()?.key !== user.key || session.deleting.has(id)) return;
-+      session.deleting.add(id);
-+      renderInbox();
-+      const controller = new AbortController();
-+      const timeout = setTimeout(() => controller.abort(), 15_000);
-+      try {
-+        await request(user, 'dismiss', { notificationId: id }, controller.signal);
-+        if (inbox !== session || account()?.key !== user.key) return;
-+        // A read started before deletion can still contain this record.
-+        session.revision++;
-+        session.entries = (session.entries || []).filter(entry => String(entry.id) !== id);
-+        if (session.controller) session.refreshAgain = true;
-+        persistInbox(session);
-+      } catch (_) {
-+        if (inbox === session) showResult('Не удалось подтвердить удаление. Проверьте интернет и попробуйте ещё раз.', 'Уведомления');
-+      } finally {
-+        clearTimeout(timeout);
-+        session.deleting.delete(id);
-+        if (inbox === session) renderInbox();
-+      }
++  function bindInboxSwipe(card, summary, startDelete) {
++    let pointer = null;
++    let suppressClick = false;
++
++    function resetSwipe() {
++      card.removeAttribute('data-dragging');
++      card.style.removeProperty('--ii-inbox-swipe-x');
++      card.style.removeProperty('--ii-inbox-row-fill');
++      card.style.removeProperty('--ii-inbox-trash-opacity');
++      card.style.removeProperty('--ii-inbox-trash-offset');
++      card.style.removeProperty('--ii-inbox-trash-scale');
++      card.style.removeProperty('--ii-inbox-lid');
++    }
++
++    summary.addEventListener('pointerdown', event => {
++      if (pointer || !event.isPrimary || event.button !== 0 || card.dataset.deleteState) return;
++      suppressClick = false;
++      pointer = {
++        id: event.pointerId, x: event.clientX, y: event.clientY,
++        threshold: Math.min(116, Math.max(68, summary.clientWidth * .32)),
++        distance: 0, dragging: false
++      };
 +    });
++
++    summary.addEventListener('pointermove', event => {
++      if (!pointer || pointer.id !== event.pointerId) return;
++      const left = pointer.x - event.clientX;
++      const vertical = Math.abs(event.clientY - pointer.y);
++      if (!pointer.dragging) {
++        if (Math.max(Math.abs(left), vertical) < 9) return;
++        if (left < 9 || vertical > left * .8) { pointer = null; return; }
++        pointer.dragging = true;
++        suppressClick = true;
++        summary.setPointerCapture(event.pointerId);
++        card.setAttribute('data-dragging', '');
++      }
++
++      pointer.distance = Math.max(0, left);
++      const progress = Math.min(1, pointer.distance / pointer.threshold);
++      const red = Math.round(186 + (229 - 186) * progress);
++      const green = Math.round(235 + (57 - 235) * progress);
++      const blue = Math.round(73 + (53 - 73) * progress);
++      card.style.setProperty('--ii-inbox-row-fill', 'rgb(' + red + ',' + green + ',' + blue + ')');
++      card.style.setProperty('--ii-inbox-swipe-x', -Math.min(pointer.distance, pointer.threshold + 24) + 'px');
++      card.style.setProperty('--ii-inbox-trash-opacity', String(progress));
++      card.style.setProperty('--ii-inbox-trash-offset', 12 * (1 - progress) + 'px');
++      card.style.setProperty('--ii-inbox-trash-scale', String(.65 + progress * .35));
++      card.style.setProperty('--ii-inbox-lid', -25 * progress + 'deg');
++    });
++
++    function finish(event) {
++      if (!pointer || pointer.id !== event.pointerId) return;
++      const active = pointer;
++      pointer = null;
++      resetSwipe();
++      if (event.type === 'pointerup' && active.dragging
++        && active.x - event.clientX >= active.threshold) startDelete();
++    }
++
++    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
++      summary.addEventListener(name, finish);
++    }
++    summary.addEventListener('pointerleave', event => {
++      if (pointer && !pointer.dragging && event.pointerType === 'mouse') finish(event);
++    });
++    summary.addEventListener('click', event => {
++      if (suppressClick && event.detail !== 0) {
++        event.preventDefault();
++        event.stopPropagation();
++        suppressClick = false;
++      }
++    }, true);
++  }
++
++  async function collapseInboxCard(card, spacing) {
++    if (inboxReducedMotion.matches || !card.isConnected) return;
++    const height = card.getBoundingClientRect().height;
++    const collapse = card.animate([
++      { height: height + 'px', opacity: 1, marginBottom: '0px' },
++      { height: '0px', opacity: 0, marginBottom: -spacing + 'px' }
++    ], { duration: 220, easing: 'ease-in', fill: 'forwards' });
++    await collapse.finished.catch(() => {});
++  }
++
++  async function onDeleteConfirm(id, user, session, collapse) {
++    const controller = new AbortController();
++    const timeout = setTimeout(() => controller.abort(), 15_000);
++    try {
++      await request(user, 'dismiss', { notificationId: id }, controller.signal);
++      if (inbox !== session || account()?.key !== user.key) return;
++      // A read started before deletion can still contain this record.
++      session.revision++;
++      session.entries = (session.entries || []).filter(entry => String(entry.id) !== id);
++      if (session.controller) session.refreshAgain = true;
++      persistInbox(session);
++      await collapse();
++      return true;
++    } finally {
++      clearTimeout(timeout);
++    }
++  }
++
++  function setupInboxDeletion(dialog, row, id) {
++    const { card, details, summary, pending, undo, countdown, progress, remove, live, error } = row;
++    let timer;
++    let ticks;
++    let animation;
++
++    function stopTimer() {
++      clearTimeout(timer);
++      clearInterval(ticks);
++      animation?.cancel();
++      animation = null;
++    }
++
++    function restore() {
++      stopTimer();
++      const focused = pending.contains(document.activeElement);
++      delete card.dataset.deleteState;
++      details.hidden = false;
++      pending.hidden = true;
++      undo.hidden = false;
++      progress.hidden = false;
++      if (focused && dialog.open) summary.focus({ preventScroll: true });
++    }
++
++    undo.onclick = () => {
++      if (card.dataset.deleteState !== 'waiting') return;
++      restore();
++      live.textContent = 'Удаление отменено.';
++    };
++
++    function startDelete() {
++      const user = account();
++      const session = selectInbox(user);
++      if (!session || card.dataset.deleteState || !card.isConnected) return;
++      card.dataset.deleteState = 'waiting';
++      error.hidden = true;
++      details.hidden = true;
++      pending.hidden = false;
++      live.textContent = 'Уведомление будет удалено через 5 секунд.';
++      undo.focus({ preventScroll: true });
++      const deadline = Date.now() + inboxUndoMs;
++      function updateCountdown() {
++        countdown.textContent = 'Удаление через ' + Math.max(1, Math.ceil((deadline - Date.now()) / 1000)) + ' с';
++      }
++      updateCountdown();
++      ticks = setInterval(updateCountdown, 250);
++      if (!inboxReducedMotion.matches) {
++        animation = progress.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
++          { duration: inboxUndoMs, easing: 'linear', fill: 'forwards' });
++      }
++      timer = setTimeout(async () => {
++        if (inbox !== session || account()?.key !== user.key || !card.isConnected) { restore(); return; }
++        stopTimer();
++        card.dataset.deleteState = 'sending';
++        countdown.textContent = 'Удаляем…';
++        if (document.activeElement === undo && dialog.open) pending.focus({ preventScroll: true });
++        undo.hidden = true;
++        progress.hidden = true;
++        try {
++          const removed = await onDeleteConfirm(id, user, session, async () => {
++            card.dataset.deleteState = 'collapsing';
++            await collapseInboxCard(card, 8);
++          });
++          if (inbox !== session || !card.isConnected) return;
++          if (!removed) { restore(); return; }
++          live.textContent = 'Уведомление удалено.';
++          const focused = card.contains(document.activeElement);
++          const neighbor = card.nextElementSibling || card.previousElementSibling;
++          delete card.dataset.deleteState;
++          renderInbox();
++          if (focused && dialog.open) {
++            const target = neighbor?.querySelector('summary:not([hidden])') || dialog.querySelector('.ii-notifications-close');
++            target?.focus({ preventScroll: true });
++          }
++        } catch (_) {
++          if (inbox !== session || !card.isConnected) return;
++          restore();
++          error.hidden = false;
++          error.textContent = 'Не удалось подтвердить удаление. Попробуйте снова.';
++        }
++      }, inboxUndoMs);
++    }
++
++    remove.onclick = startDelete;
++    bindInboxSwipe(card, summary, startDelete);
++    return stopTimer;
 +  }
 +
 +  function mountInbox() {
@@ -468,7 +674,9 @@
 +    retry.hidden = true;
 +    retry.onclick = () => void refreshInbox(true);
 +    empty.append(retry);
-+    dialog.append(list);
++    const live = element('span', 'ii-inbox-sr');
++    live.setAttribute('role', 'status');
++    dialog.append(list, live);
 +    const rows = new Map();
 +    let displayedOwner = null;
 +    const formatDate = new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' });
@@ -477,14 +685,17 @@
 +      const owner = inbox?.owner || null;
 +      if (owner !== displayedOwner) {
 +        displayedOwner = owner;
++        for (const row of rows.values()) row.dispose();
 +        rows.clear();
 +        list.replaceChildren();
++        live.textContent = '';
 +      }
 +      const entries = inbox?.entries || [];
 +      const nextIds = new Set(entries.map(notice => String(notice.id)));
 +      for (const [id, row] of rows) {
-+        if (!nextIds.has(id)) {
-+          row.details.remove();
++        if (!nextIds.has(id) && row.card.dataset.deleteState !== 'collapsing') {
++          row.dispose();
++          row.card.remove();
 +          rows.delete(id);
 +        }
 +      }
@@ -493,19 +704,39 @@
 +        const id = String(notice.id);
 +        let row = rows.get(id);
 +        if (!row) {
++          const card = element('div', 'ii-inbox-card');
++          const reveal = element('div', 'ii-inbox-reveal');
++          reveal.setAttribute('aria-hidden', 'true');
++          reveal.append(inboxBin());
 +          const details = element('details');
 +          const summary = element('summary');
 +          const title = element('span');
++          const arrow = element('span', 'dropdown-arrow', '▼');
++          arrow.setAttribute('aria-hidden', 'true');
 +          const body = element('p');
 +          const footer = element('div', 'ii-inbox-row-footer');
 +          const time = element('time');
 +          const remove = element('button', 'ii-inbox-delete', 'Удалить');
 +          remove.type = 'button';
-+          remove.onclick = () => void deleteInboxEntry(id, title.textContent);
-+          summary.append(title);
++          const pending = element('div', 'ii-inbox-pending');
++          pending.hidden = true;
++          pending.tabIndex = -1;
++          const undo = element('button', 'ii-inbox-undo', 'Отмена');
++          undo.type = 'button';
++          const countdown = element('span', 'ii-inbox-pending-status');
++          countdown.setAttribute('aria-hidden', 'true');
++          const progress = element('span', 'ii-inbox-progress');
++          progress.setAttribute('aria-hidden', 'true');
++          pending.append(inboxBin(), countdown, undo, progress);
++          summary.append(title, arrow);
 +          footer.append(time, remove);
 +          details.append(summary, body, footer);
-+          row = { details, title, body, time, remove, notice: null };
++          const error = element('p', 'ii-inbox-delete-error');
++          error.hidden = true;
++          error.setAttribute('role', 'alert');
++          card.append(reveal, details, pending, error);
++          row = { card, details, summary, title, body, time, remove, pending, undo, countdown, progress, live, error, notice: null };
++          row.dispose = setupInboxDeletion(dialog, row, id);
 +          rows.set(id, row);
 +        }
 +        if (!row.notice || row.notice.title !== notice.title || row.notice.body !== notice.body
@@ -525,13 +756,13 @@
 +          const date = new Date(Number(notice.created_at) * 1000);
 +          row.time.textContent = Number.isNaN(date.getTime()) ? '' : formatDate.format(date);
 +        }
-+        const deleting = inbox.deleting.has(id);
-+        row.remove.disabled = deleting;
-+        row.remove.textContent = deleting ? 'Удаляем…' : 'Удалить';
-+        if (row.details !== position) list.insertBefore(row.details, position);
-+        position = row.details.nextSibling;
++        while (position?.dataset.deleteState === 'collapsing' && position !== row.card) {
++          position = position.nextSibling;
++        }
++        if (row.card !== position) list.insertBefore(row.card, position);
++        position = row.card.nextSibling;
 +      }
-+      empty.hidden = entries.length > 0;
++      empty.hidden = rows.size > 0;
 +      retry.hidden = !inbox?.error;
 +      if (empty.hidden) return;
 +      if (!inbox) {
