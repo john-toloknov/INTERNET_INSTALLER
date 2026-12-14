@@ -22,7 +22,7 @@
              android:theme="@style/TaskRootTheme"
 --- /dev/null
 +++ b/android/app/src/main/assets/notification-settings.js
-@@ -0,0 +1,333 @@
+@@ -0,0 +1,553 @@
 +(() => {
 +  if (window.iiNotificationSettingsReady) return;
 +  window.iiNotificationSettingsReady = true;
@@ -49,10 +49,10 @@
 +      actorLogin: user.dwLogin, actorPassword: user.password
 +    };
 +  }
-+  async function request(user, operation, fields = {}) {
++  async function request(user, operation, fields = {}, signal) {
 +    const { endpoint, key, ...identity } = user;
 +    const response = await fetch(endpoint, {
-+      method: 'POST', headers,
++      method: 'POST', headers, signal,
 +      body: JSON.stringify({ action: 'personalNotificationSettings', operation, ...identity, ...fields })
 +    });
 +    const result = await response.json();
@@ -170,9 +170,25 @@
 +#iiNotificationsDialog .ii-personal-inbox p {
 +  margin:0; padding:10px 12px 0; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere
 +}
-+#iiNotificationsDialog .ii-personal-inbox time {
-+  display:block; padding:6px 12px 10px; color:var(--text-secondary); font-size:12px
++#iiNotificationsDialog .ii-inbox-row-footer {
++  display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 12px 10px
 +}
++#iiNotificationsDialog .ii-inbox-row-footer time { color:var(--text-secondary); font-size:12px }
++#iiNotificationsDialog button.ii-inbox-delete, .ii-inbox-confirm button.ii-inbox-delete {
++  background:#ffdedb; color:#871813; border:1px solid #c53b32; border-radius:10px;
++  padding:6px 12px; min-height:40px; width:auto; font-size:13px; box-shadow:none
++}
++#iiNotificationsDialog .ii-inbox-delete:disabled { opacity:.65 }
++.ii-inbox-confirm {
++  width:min(360px,calc(100% - 36px)); padding:20px; border:1px solid var(--card-border);
++  border-radius:18px; background:var(--card-bg); color:var(--text-main)
++}
++.ii-inbox-confirm::backdrop { background:#0008 }
++.ii-inbox-confirm h2 { margin:0 0 8px; font-size:18px }
++.ii-inbox-confirm p { margin:0 0 14px; font-size:14px; overflow-wrap:anywhere }
++.ii-inbox-actions { display:flex; justify-content:flex-end; gap:8px }
++.ii-inbox-actions button { min-height:40px; width:auto }
++#iiNotificationsDialog .ii-inbox-retry[hidden] { display:none }
 +`;
 +  document.head.append(style);
 +  function showResult(message, title = 'Личные уведомления') {
@@ -304,29 +320,195 @@
 +    card.replaceChildren(copy, button);
 +  }
 +
++  const inboxCacheKey = 'ii-personal-inbox-v2';
++  const inboxRefreshAge = 45_000;
++  let inbox = null;
++  let renderInbox = () => {};
++
++  function clearInboxCache() {
++    try { localStorage.removeItem(inboxCacheKey); } catch (_) {}
++  }
++
++  function persistInbox(session) {
++    try {
++      const data = JSON.stringify({
++        owner: session.owner, entries: session.entries, checkedAt: session.checkedAt
++      });
++      if (data.length <= 500_000) localStorage.setItem(inboxCacheKey, data);
++      else clearInboxCache();
++    } catch (_) { clearInboxCache(); }
++  }
++
++  function selectInbox(user) {
++    const owner = user && JSON.stringify([user.endpoint, user.key]);
++    if ((inbox?.owner || null) === owner) return inbox;
++    if (inbox) {
++      inbox.controller?.abort();
++      clearInboxCache();
++    }
++    inbox = null;
++    if (owner) {
++      let saved;
++      try { saved = JSON.parse(localStorage.getItem(inboxCacheKey)); } catch (_) {}
++      if (saved && saved.owner !== owner) clearInboxCache();
++      const canRestore = saved?.owner === owner && Array.isArray(saved.entries)
++        && Date.now() - saved.checkedAt < 86_400_000;
++      inbox = {
++        owner, entries: canRestore ? saved.entries : null,
++        checkedAt: canRestore ? saved.checkedAt : 0,
++        attemptedAt: 0, revision: 0, error: false, controller: null, refreshAgain: false,
++        deleting: new Set()
++      };
++    }
++    renderInbox();
++    return inbox;
++  }
++
++  async function refreshInbox(force = false) {
++    const user = account();
++    const session = selectInbox(user);
++    if (!session || document.hidden) return;
++    if (session.controller) {
++      if (force) session.refreshAgain = true;
++      return;
++    }
++    const now = Date.now();
++    if (!force && (now - session.checkedAt < inboxRefreshAge || now - session.attemptedAt < 5000)) return;
++    session.attemptedAt = now;
++    session.error = false;
++    const revision = session.revision;
++    const controller = new AbortController();
++    session.controller = controller;
++    const timeout = setTimeout(() => controller.abort(), 15_000);
++    renderInbox();
++    try {
++      const result = await request(user, 'inbox', {}, controller.signal);
++      if (inbox !== session || account()?.key !== user.key || revision !== session.revision) return;
++      if (!Array.isArray(result.notifications)) throw new Error('Не удалось загрузить уведомления.');
++      session.entries = result.notifications;
++      session.checkedAt = Date.now();
++      persistInbox(session);
++    } catch (_) {
++      if (inbox === session && !session.entries) session.error = true;
++    } finally {
++      clearTimeout(timeout);
++      session.controller = null;
++      if (inbox === session) {
++        renderInbox();
++        if (session.refreshAgain) {
++          session.refreshAgain = false;
++          void refreshInbox(true);
++        }
++      }
++    }
++  }
++
++  function confirmInboxDeletion(title, onDelete) {
++    const confirmation = element('dialog', 'ii-inbox-confirm');
++    const heading = element('h2', '', 'Удалить уведомление?');
++    heading.id = 'iiInboxConfirmTitle';
++    confirmation.setAttribute('aria-labelledby', heading.id);
++    const actions = element('div', 'ii-inbox-actions');
++    const cancel = element('button', '', 'Отмена');
++    cancel.type = 'button';
++    cancel.autofocus = true;
++    cancel.onclick = () => confirmation.close();
++    const remove = element('button', 'ii-inbox-delete', 'Удалить');
++    remove.type = 'button';
++    remove.onclick = () => {
++      confirmation.close();
++      void onDelete();
++    };
++    actions.append(cancel, remove);
++    confirmation.append(heading, element('p', '', title), actions);
++    confirmation.addEventListener('close', () => confirmation.remove(), { once: true });
++    document.body.append(confirmation);
++    confirmation.showModal();
++  }
++
++  async function deleteInboxEntry(id, title) {
++    const user = account();
++    const session = selectInbox(user);
++    if (!session || session.deleting.has(id)) return;
++    confirmInboxDeletion(title, async () => {
++      if (inbox !== session || account()?.key !== user.key || session.deleting.has(id)) return;
++      session.deleting.add(id);
++      renderInbox();
++      const controller = new AbortController();
++      const timeout = setTimeout(() => controller.abort(), 15_000);
++      try {
++        await request(user, 'dismiss', { notificationId: id }, controller.signal);
++        if (inbox !== session || account()?.key !== user.key) return;
++        // A read started before deletion can still contain this record.
++        session.revision++;
++        session.entries = (session.entries || []).filter(entry => String(entry.id) !== id);
++        if (session.controller) session.refreshAgain = true;
++        persistInbox(session);
++      } catch (_) {
++        if (inbox === session) showResult('Не удалось подтвердить удаление. Проверьте интернет и попробуйте ещё раз.', 'Уведомления');
++      } finally {
++        clearTimeout(timeout);
++        session.deleting.delete(id);
++        if (inbox === session) renderInbox();
++      }
++    });
++  }
++
 +  function mountInbox() {
 +    const dialog = document.getElementById('iiNotificationsDialog');
 +    const empty = dialog?.querySelector('.ii-notifications-empty');
 +    if (!empty || dialog.querySelector('.ii-personal-inbox')) return;
 +    const list = element('div', 'ii-personal-inbox');
++    const status = empty.querySelector('strong');
++    const message = empty.querySelector('p');
++    const retry = element('button', 'ii-inbox-retry', 'Повторить');
++    retry.type = 'button';
++    retry.hidden = true;
++    retry.onclick = () => void refreshInbox(true);
++    empty.append(retry);
 +    dialog.append(list);
-+    async function refresh() {
-+      const user = account();
-+      list.replaceChildren();
-+      empty.hidden = false;
-+      const status = empty.querySelector('strong');
-+      const message = empty.querySelector('p');
-+      status.textContent = 'Уведомления';
-+      message.textContent = user ? 'Загружаем…' : 'Войдите в приложение, чтобы увидеть уведомления.';
-+      if (!user) return;
-+      try {
-+        const result = await request(user, 'inbox');
-+        if (!dialog.open || account()?.key !== user.key) return;
-+        status.textContent = 'Уведомлений пока нет';
-+        message.textContent = 'Здесь появятся новые личные уведомления.';
-+        empty.hidden = result.notifications.length > 0;
-+        for (const notice of result.notifications) {
-+          const row = element('details');
++    const rows = new Map();
++    let displayedOwner = null;
++    const formatDate = new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' });
++
++    renderInbox = () => {
++      const owner = inbox?.owner || null;
++      if (owner !== displayedOwner) {
++        displayedOwner = owner;
++        rows.clear();
++        list.replaceChildren();
++      }
++      const entries = inbox?.entries || [];
++      const nextIds = new Set(entries.map(notice => String(notice.id)));
++      for (const [id, row] of rows) {
++        if (!nextIds.has(id)) {
++          row.details.remove();
++          rows.delete(id);
++        }
++      }
++      let position = list.firstChild;
++      for (const notice of entries) {
++        const id = String(notice.id);
++        let row = rows.get(id);
++        if (!row) {
++          const details = element('details');
++          const summary = element('summary');
++          const title = element('span');
++          const body = element('p');
++          const footer = element('div', 'ii-inbox-row-footer');
++          const time = element('time');
++          const remove = element('button', 'ii-inbox-delete', 'Удалить');
++          remove.type = 'button';
++          remove.onclick = () => void deleteInboxEntry(id, title.textContent);
++          summary.append(title);
++          footer.append(time, remove);
++          details.append(summary, body, footer);
++          row = { details, title, body, time, remove, notice: null };
++          rows.set(id, row);
++        }
++        if (!row.notice || row.notice.title !== notice.title || row.notice.body !== notice.body
++          || row.notice.created_at !== notice.created_at) {
++          row.notice = notice;
 +          const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
 +          const lines = String(notice.body || '').trim().split(/\r?\n/);
 +          if (brand.test(lines[0]?.trim())) lines.shift();
@@ -336,29 +518,67 @@
 +            const characters = Array.from(firstLine);
 +            title = characters.length > 76 ? characters.slice(0, 75).join('') + '…' : firstLine;
 +          }
-+          const summary = element('summary');
-+          summary.append(element('span', '', title));
-+          row.append(summary, element('p', '', lines.join('\n').trim()));
++          row.title.textContent = title;
++          row.body.textContent = lines.join('\n').trim();
 +          const date = new Date(Number(notice.created_at) * 1000);
-+          if (!Number.isNaN(date.getTime())) row.append(element('time', '', new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' }).format(date)));
-+          list.append(row);
++          row.time.textContent = Number.isNaN(date.getTime()) ? '' : formatDate.format(date);
 +        }
-+      } catch (_) {
-+        status.textContent = 'Не удалось загрузить уведомления';
-+        message.textContent = 'Закройте список и попробуйте открыть его ещё раз.';
++        const deleting = inbox.deleting.has(id);
++        row.remove.disabled = deleting;
++        row.remove.textContent = deleting ? 'Удаляем…' : 'Удалить';
++        if (row.details !== position) list.insertBefore(row.details, position);
++        position = row.details.nextSibling;
 +      }
-+    }
-+    new MutationObserver(() => { if (dialog.open) void refresh(); })
-+      .observe(dialog, { attributes: true, attributeFilter: ['open'] });
-+    if (dialog.open) void refresh();
++      empty.hidden = entries.length > 0;
++      retry.hidden = !inbox?.error;
++      if (empty.hidden) return;
++      if (!inbox) {
++        status.textContent = 'Уведомления';
++        message.textContent = 'Войдите в приложение, чтобы увидеть уведомления.';
++      } else if (inbox.entries) {
++        status.textContent = 'Уведомлений пока нет';
++        message.textContent = 'Здесь появятся новые личные уведомления.';
++      } else if (inbox.error) {
++        status.textContent = 'Не удалось загрузить уведомления';
++        message.textContent = 'Проверьте подключение к интернету.';
++      } else {
++        status.textContent = 'Уведомления';
++        message.textContent = 'Загружаем…';
++      }
++    };
++    new MutationObserver(() => {
++      if (dialog.open) {
++        selectInbox(account());
++        renderInbox();
++        void refreshInbox();
++      }
++    }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
++    renderInbox();
 +  }
++
 +  function mount() { mountSettings(); mountUpdate(); mountInbox(); }
 +  mount();
 +  new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
++
++  const syncInbox = () => void refreshInbox();
++  const main = document.getElementById('screen-main');
++  if (main) new MutationObserver(syncInbox).observe(main, {
++    attributes: true, attributeFilter: ['class', 'style', 'hidden']
++  });
++  window.iiInboxReceivedPush = () => void refreshInbox(true);
++  window.iiInboxResumed = () => {
++    const staleAfterPause = inbox && !inbox.controller && Date.now() - inbox.attemptedAt >= 7000;
++    void refreshInbox(Boolean(staleAfterPause));
++  };
++  document.addEventListener('visibilitychange', syncInbox);
++  window.addEventListener('pageshow', syncInbox);
++  window.addEventListener('online', syncInbox);
++  setInterval(syncInbox, inboxRefreshAge);
++  syncInbox();
 +})();
 --- /dev/null
 +++ b/android/app/src/main/java/io/github/johntoloknov/internetinstaller/InstallerPushService.java
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,49 @@
 +package io.github.johntoloknov.internetinstaller;
 +
 +import android.app.Notification;
@@ -372,6 +592,7 @@
 +import com.google.firebase.messaging.RemoteMessage;
 +
 +public final class InstallerPushService extends FirebaseMessagingService {
++    static final String INBOX_CHANGED = "io.github.johntoloknov.internetinstaller.INBOX_CHANGED";
 +    private static final String CHANNEL = "ii_personal_notifications";
 +
 +    static void createChannel(Context context) {
@@ -386,6 +607,7 @@
 +    public void onMessageReceived(RemoteMessage message) {
 +        RemoteMessage.Notification content = message.getNotification();
 +        if (content == null) return;
++        sendBroadcast(new Intent(INBOX_CHANGED).setPackage(getPackageName()));
 +        NotificationManager manager = getSystemService(NotificationManager.class);
 +        if (!manager.areNotificationsEnabled()) return;
 +        createChannel(this);
@@ -408,8 +630,11 @@
 +}
 --- a/android/app/src/main/java/io/github/johntoloknov/internetinstaller/LauncherActivity.java
 +++ b/android/app/src/main/java/io/github/johntoloknov/internetinstaller/LauncherActivity.java
-@@ -10,11 +10,16 @@
+@@ -8,13 +8,28 @@
+ import android.webkit.*;
+ import android.widget.*;
  import androidx.core.view.*;
++import androidx.core.content.ContextCompat;
  import java.io.*;
  import org.json.*;
 +import com.google.firebase.messaging.FirebaseMessaging;
@@ -422,10 +647,19 @@
 +    private boolean notificationRequested;
 +    private boolean tokenRequestInProgress;
 +    private String settingsScript;
++    private boolean appInForeground;
++    private boolean inboxUpdatePending;
++    private final BroadcastReceiver inboxUpdates = new BroadcastReceiver() {
++        @Override
++        public void onReceive(Context context, Intent intent) {
++            inboxUpdatePending = true;
++            if (appInForeground) refreshInboxView();
++        }
++    };
      WebView web;
      FrameLayout root;
      View splash, full;
-@@ -53,9 +58,60 @@
+@@ -53,9 +68,67 @@
          return original;
      }
      void note(String s){ Toast.makeText(this,s,Toast.LENGTH_LONG).show(); }
@@ -452,6 +686,13 @@
 +        if (isFinishing() || isDestroyed() || !trusted()) return;
 +        web.evaluateJavascript("window.iiReceiveNotificationDevice?.(" + JSONObject.quote(status)
 +            + "," + JSONObject.quote(token) + ")", null);
++    }
++
++    private void refreshInboxView() {
++        if (isFinishing() || isDestroyed() || !trusted()) return;
++        String handler = inboxUpdatePending ? "iiInboxReceivedPush" : "iiInboxResumed";
++        inboxUpdatePending = false;
++        web.evaluateJavascript("window." + handler + "?.()", null);
 +    }
 +
 +    private void refreshNotificationDevice(boolean allowPrompt) {
@@ -489,13 +730,15 @@
      boolean trusted(){return web.getUrl()!=null && internal(Uri.parse(web.getUrl()));}
      void route(Uri u){
          String scheme=u.getScheme();
-@@ -83,12 +139,13 @@
+@@ -83,12 +156,15 @@
      }
      protected void onCreate(Bundle state){
          super.onCreate(state);
 +        loadNotificationSettings();
          root=new FrameLayout(this);root.setBackgroundColor(BrandSplashView.BACKGROUND);setContentView(root);
          web=new WebView(this);web.setBackgroundColor(BrandSplashView.BACKGROUND);root.addView(web,-1,-1);
++        ContextCompat.registerReceiver(this, inboxUpdates,
++            new IntentFilter(InstallerPushService.INBOX_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
          BrandSplashView logo=new BrandSplashView(this,android.os.SystemClock.uptimeMillis());
          logo.setLogoOnly(true);root.addView(logo,-1,-1);splash=logo;
          ViewCompat.setOnApplyWindowInsetsListener(root,(v,i)->{
@@ -504,33 +747,52 @@
              v.setPadding(k.left,k.top,k.right,k.bottom);return i;});
          WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
          s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-@@ -103,7 +160,10 @@
+@@ -103,7 +179,13 @@
                  if(internal(Uri.parse(url)))splash.setVisibility(View.GONE);
              }
              public void onPageFinished(WebView w,String url){
 -                if(trusted() && internal(Uri.parse(url)))w.evaluateJavascript(EXPORT_SCRIPT,null);
 +                if (trusted() && internal(Uri.parse(url))) {
 +                    w.evaluateJavascript(EXPORT_SCRIPT, null);
-+                    if (settingsScript != null) w.evaluateJavascript(settingsScript, null);
++                    if (settingsScript != null) {
++                        w.evaluateJavascript(settingsScript, null);
++                        if (inboxUpdatePending && appInForeground) refreshInboxView();
++                    }
 +                }
              }
              public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame())offline();}
              public void onReceivedHttpError(WebView w,WebResourceRequest r,WebResourceResponse e){if(r.isForMainFrame())offline();}
-@@ -131,7 +191,12 @@
+@@ -131,9 +213,26 @@
      }
      void exitFull(){if(full!=null){root.removeView(full);full=null;fullCallback.onCustomViewHidden();bars();}}
      public void onBackPressed(){if(full!=null)exitFull();else if(web.canGoBack())web.goBack();else moveTaskToBack(true);}
 -    protected void onResume(){super.onResume();web.onResume();bars();}
+-    protected void onPause(){web.onPause();CookieManager.getInstance().flush();super.onPause();}
+-    protected void onDestroy(){root.removeAllViews();web.destroy();super.onDestroy();}
 +    protected void onResume() {
 +        super.onResume();
++        appInForeground = true;
 +        web.onResume();
 +        bars();
++        refreshInboxView();
 +        if (notificationRequested) refreshNotificationDevice(false);
 +    }
-     protected void onPause(){web.onPause();CookieManager.getInstance().flush();super.onPause();}
-     protected void onDestroy(){root.removeAllViews();web.destroy();super.onDestroy();}
++    protected void onPause() {
++        appInForeground = false;
++        web.onPause();
++        CookieManager.getInstance().flush();
++        super.onPause();
++    }
++    protected void onDestroy() {
++        unregisterReceiver(inboxUpdates);
++        root.removeAllViews();
++        web.destroy();
++        super.onDestroy();
++    }
      class Chrome extends WebChromeClient {
-@@ -156,6 +221,11 @@
+         public void onShowCustomView(View v,CustomViewCallback cb){
+             if(full!=null){cb.onCustomViewHidden();return;}full=v;fullCallback=cb;root.addView(v,-1,-1);bars();
+@@ -156,6 +255,11 @@
              return true;
          }
          public boolean onJsPrompt(WebView w,String url,String msg,String def,JsPromptResult result){
@@ -542,7 +804,7 @@
              if(!msg.startsWith("ii-save:")||!internal(Uri.parse(url))||!trusted())return false;
              result.confirm("");
              if(export!=null){note("Сначала завершите сохранение");return true;}
-@@ -183,6 +253,7 @@
+@@ -183,6 +287,7 @@
      public void onRequestPermissionsResult(int code,String[] names,int[] results){
          super.onRequestPermissionsResult(code,names,results);
          if(code==7)answerCamera(results.length>0&&results[0]==0);
