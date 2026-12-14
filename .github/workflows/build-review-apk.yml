@@ -43,7 +43,8 @@ jobs:
           from pathlib import Path
           p = Path("android/app/src/main/java/io/github/johntoloknov/internetinstaller/LauncherActivity.java")
           s = p.read_text()
-          s = s.replace("c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);\\n        c.hide(WindowInsetsCompat.Type.systemBars());", "c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);\\n        c.show(WindowInsetsCompat.Type.systemBars());")
+          s = s.replace("WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE", "WindowInsetsControllerCompat.BEHAVIOR_DEFAULT")
+          s = s.replace("c.hide(WindowInsetsCompat.Type.systemBars());", "c.show(WindowInsetsCompat.Type.systemBars());")
           if "c.hide(WindowInsetsCompat.Type.systemBars())" in s:
               raise SystemExit("Immersive mode call was not replaced")
           p.write_text(s)
