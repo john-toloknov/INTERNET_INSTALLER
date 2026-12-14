@@ -4932,8 +4932,19 @@ html[data-app-theme=light] :is(.view-header,.view-sidebar,.view-sidebar-user){bo
 html[data-app-layout] .view-header{grid-template-columns:44px minmax(0,1fr) 44px!important;grid-template-rows:auto!important;min-height:64px!important;column-gap:12px!important;overflow:visible}
 html[data-app-layout] .view-header .view-brand{grid-column:2;grid-row:1;min-width:0;max-width:100%;justify-self:center;text-align:center;font-size:clamp(16px,1.7vw,28px)!important;white-space:normal;overflow-wrap:normal;word-break:normal}
 html[data-app-layout] .view-header>.app-settings-button{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:10px;border:1px solid var(--card-border);border-radius:14px;background:var(--surface-dark);color:var(--accent-ink,var(--accent));cursor:pointer;box-sizing:border-box;touch-action:manipulation;box-shadow:none}
-.app-settings-button>span{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:24px;line-height:1;flex:none}
-.app-settings-button:focus-visible{outline:2px solid var(--accent-ink,var(--accent));outline-offset:3px}
+.app-settings-button>span,.app-notifications-button>span{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:24px;line-height:1;flex:none}
+.app-settings-button:focus-visible,.app-notifications-button:focus-visible{outline:2px solid var(--accent-ink,var(--accent));outline-offset:3px}
+html[data-app-layout] .view-header>.app-notifications-button{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:8px;border:1px solid var(--card-border);border-radius:14px;background:var(--surface-dark);color:var(--accent-ink,var(--accent));cursor:pointer;box-sizing:border-box;touch-action:manipulation;box-shadow:none}
+body[data-view-auth=true] .view-header>.app-notifications-button{display:none}
+#iiNotificationsDialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 24px 80px #0006;box-sizing:border-box;overflow:auto;font-family:inherit;overscroll-behavior:contain;color-scheme:inherit}
+#iiNotificationsDialog::backdrop{background:rgba(10,14,18,.6)}
+#iiNotificationsDialog .ii-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-bottom:1px solid var(--card-border)}
+#iiNotificationsDialog h2{margin:0;font-size:20px;line-height:1.3;color:var(--text-main)}
+#iiNotificationsDialog .ii-notifications-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--danger,#e4454f);border-radius:12px;background:transparent;color:var(--danger,#e4454f);font:inherit;font-size:28px;line-height:1;cursor:pointer}
+#iiNotificationsDialog .ii-notifications-empty{display:grid;justify-items:center;gap:8px;padding:36px 24px 40px;text-align:center}
+#iiNotificationsDialog .ii-notifications-icon{font-size:34px;line-height:1}
+#iiNotificationsDialog .ii-notifications-empty strong{font-size:16px;color:var(--text-main)}
+#iiNotificationsDialog .ii-notifications-empty p{margin:0;font-size:13px;line-height:1.5;color:var(--text-secondary)}
 html[data-app-layout=mobile] .view-header{column-gap:8px!important;padding:6px 0 12px!important}
 html[data-app-layout=mobile] .view-header .view-brand{font-size:clamp(16px,4.7vw,24px)!important;line-height:1.15}
 #appAppearanceDialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 24px 80px #0006;box-sizing:border-box;overflow:auto;font-family:inherit;overscroll-behavior:contain;color-scheme:inherit}
@@ -5313,6 +5324,18 @@ function openTmcSection(key){
    preferencePicker('appViewMode','Адаптация экрана',[['desktop','🖥️','Компьютер'],['mobile','📱','Телефон']],root.dataset.appLayout,value=>{preference=value;try{localStorage.setItem(key,preference);}catch(_){}applyLayout();}),
    preferencePicker('appColorTheme','Тема',[['original','🌙','Оригинальная тёмная тема'],['light','☀️','Светлая тема']],theme,applyTheme)
   );
+  const notifications=document.createElement('button');notifications.type='button';notifications.className='app-notifications-button';notifications.setAttribute('aria-label','Уведомления');notifications.title='Уведомления';notifications.setAttribute('aria-haspopup','dialog');notifications.setAttribute('aria-controls','iiNotificationsDialog');notifications.setAttribute('aria-expanded','false');notifications.innerHTML='<span aria-hidden="true">🔔</span>';
+  const notificationsDialog=document.createElement('dialog');notificationsDialog.id='iiNotificationsDialog';notificationsDialog.setAttribute('aria-labelledby','iiNotificationsTitle');
+  const notificationsHeading=document.createElement('div');notificationsHeading.className='ii-notifications-heading';
+  const notificationsTitle=document.createElement('h2');notificationsTitle.id='iiNotificationsTitle';notificationsTitle.textContent='Уведомления';
+  const notificationsClose=document.createElement('button');notificationsClose.type='button';notificationsClose.className='ii-notifications-close';notificationsClose.textContent='×';notificationsClose.setAttribute('aria-label','Закрыть уведомления');
+  notificationsHeading.append(notificationsTitle,notificationsClose);
+  const notificationsEmpty=document.createElement('div');notificationsEmpty.className='ii-notifications-empty';notificationsEmpty.setAttribute('role','status');
+  notificationsEmpty.innerHTML='<span class="ii-notifications-icon" aria-hidden="true">🔔</span><strong>Уведомлений пока нет</strong><p>Когда появятся новые личные уведомления, они будут здесь.</p>';
+  notificationsDialog.append(notificationsHeading,notificationsEmpty);document.body.append(notificationsDialog);
+  notifications.onclick=()=>{if(!notificationsDialog.open)notificationsDialog.showModal();notifications.setAttribute('aria-expanded','true');};
+  notificationsClose.onclick=()=>notificationsDialog.close();
+  notificationsDialog.addEventListener('close',()=>{notifications.setAttribute('aria-expanded','false');notifications.focus({preventScroll:true});});
   const settings=document.createElement('button');settings.type='button';settings.className='app-settings-button';settings.setAttribute('aria-label','Настройки экрана и темы');settings.title='Настройки экрана и темы';settings.setAttribute('aria-haspopup','dialog');settings.setAttribute('aria-controls','appAppearanceDialog');settings.setAttribute('aria-expanded','false');
   settings.innerHTML='<span aria-hidden="true">⚙️</span>';
   const dialog=document.createElement('dialog');dialog.id='appAppearanceDialog';dialog.setAttribute('aria-labelledby','appAppearanceTitle');dialog.setAttribute('aria-describedby','appAppearanceNote');
@@ -5322,18 +5345,22 @@ function openTmcSection(key){
   const gamesButton=document.getElementById('entertainmentBtn');
   if(gamesButton){gamesButton.textContent='🎮';gamesButton.className='app-settings-game';gamesButton.setAttribute('aria-label','Развлечения');gamesButton.title='Развлечения';gamesButton.onclick=()=>{if(typeof currentUser==='undefined'||!currentUser)return;dialog.close();window.closeAppMenu?.();void openEntertainment();};heading.append(title,gamesButton,close);}else heading.append(title,close);
   const note=document.createElement('p');note.id='appAppearanceNote';note.className='app-settings-note';note.textContent='Изменения применяются сразу и сохраняются на этом устройстве.';
+  const pushCard=document.createElement('section');pushCard.className='app-android-download';pushCard.setAttribute('aria-labelledby','appPushTitle');
+  pushCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">🔔</span><div><h3 id="appPushTitle">Личные уведомления</h3><p class="app-android-version">Подключение телефона</p></div></div><p class="app-android-description">Нажмите один раз. Приложение получит токен и привяжет его к вашей учётной записи и участку автоматически.</p>';
+  const pushButton=document.createElement('button');pushButton.type='button';pushButton.className='app-android-button';pushButton.textContent='Подключить телефон';pushButton.onclick=()=>{dialog.close();window.iiStartAndroidPushRegistration?.();};pushCard.append(pushButton);
+  function updateAndroidPushCard(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;pushCard.hidden=!android||!native;}
   // ANDROID-SETTINGS-2026-12-13.1: installation is offered only in the Android website.
   const androidCard=document.createElement('section');androidCard.className='app-android-download';androidCard.setAttribute('aria-labelledby','appAndroidDownloadTitle');
   androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">Версия 1.0.5 · APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk?v=9" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
   function updateAndroidDownload(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;androidCard.hidden=!android||native;}
-  updateAndroidDownload();dialog.append(heading,controls,note,androidCard);document.body.append(dialog);
+  updateAndroidDownload();updateAndroidPushCard();dialog.append(heading,controls,note,pushCard,androidCard);document.body.append(dialog);
   let previousOverflow='',backdropPress=false;
-  settings.onclick=()=>{if(dialog.open)return;document.getElementById('appViewMode')?.updateValue(root.dataset.appLayout);document.getElementById('appColorTheme')?.updateValue(theme);updateAndroidDownload();previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';settings.setAttribute('aria-expanded','true');};
+  settings.onclick=()=>{if(dialog.open)return;document.getElementById('appViewMode')?.updateValue(root.dataset.appLayout);document.getElementById('appColorTheme')?.updateValue(theme);updateAndroidDownload();updateAndroidPushCard();previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';settings.setAttribute('aria-expanded','true');};
   close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;settings.setAttribute('aria-expanded','false');settings.focus({preventScroll:true});});
   dialog.addEventListener('pointerdown',event=>{const rect=dialog.getBoundingClientRect();backdropPress=event.target===dialog&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom);});
   dialog.addEventListener('click',event=>{const rect=dialog.getBoundingClientRect();if(backdropPress&&event.target===dialog&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom))dialog.close();backdropPress=false;});
-  header.append(brand,settings);document.body.prepend(header);
+  header.append(notifications,brand,settings);document.body.prepend(header);
   window.addEventListener('storage',event=>{
    if(event.key===themeKey||event.key===null){theme=event.key===themeKey&&event.newValue==='light'?'light':'original';root.dataset.appTheme=theme;document.getElementById('appColorTheme')?.updateValue(theme);}
    if(event.key===key||event.key===null){preference=['desktop','mobile'].includes(event.newValue)&&event.key!==null?event.newValue:'auto';applyLayout();}
@@ -16499,7 +16526,7 @@ function activateDistrict(config){
  if(!config||!config.configured||String(config.city)!==String(currentUser?.city)||String(config.district)!==String(currentUser?.district))throw new Error('Подключение участка не подтверждено');
  Object.keys(CITIES_CONFIG).forEach(key=>delete CITIES_CONFIG[key]);
  CITIES_CONFIG[config.city]={...config,district:String(config.district)};
- clearFastReads();cancelUsersLoad();usersDb=usersDb.filter(districtSameUser);usersDirectoryReady=false;usersLoadedAt=0;staffIndexSource=null;retHubState.loadedAt=0;invalidateEquipmentSnapshots();scheduleDayDetailsCache.clear();scheduleSourceByDate.clear();scheduleRequestVersion++;scheduleDayRequest++;myEquipmentRequest++;myHoursRequest++;accessSearchVersion++;staffBoardVersion++;
+ clearFastReads();cancelUsersLoad();usersDb=usersDb.filter(districtSameUser);usersDirectoryReady=false;usersLoadedAt=0;staffIndexSource=null;retHubState.loadedAt=0;invalidateEquipmentSnapshots();scheduleDayDetailsCache.clear();scheduleSourceByDate.clear();scheduleRequestVersion++;scheduleDayRequest++;myEquipmentRequest++;myHoursRequest++;accessSearchVersion++;staffBoardVersion++;void iiRegisterPendingAndroidPushToken_();
 }
 // Добавляет контекст участка только к его двум доверенным скриптам.
 function districtReadUrl(value){
@@ -16525,6 +16552,38 @@ function districtFetch(input,options={}){
  }else return nativeDistrictFetch(districtReadUrl(target),next);
  return nativeDistrictFetch(target.href,next);
 }
+// FCM token handoff: the Android app returns it in a URL fragment, then the
+// authenticated Apps Script request assigns it to the current site and user.
+const II_PUSH_TOKEN_PENDING_KEY='ii_push_token_pending_v1';
+function iiIsAndroidApp_(){return new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer);}
+function iiCaptureAndroidPushToken_(){
+ const url=new URL(location.href),match=/^#iiFcmToken=([^&]+)$/.exec(url.hash);if(!match)return;
+ let token='';try{token=decodeURIComponent(match[1]);}catch(_){return;}
+ if(token.length<20||token.length>4096)return;
+ url.hash='';history.replaceState(history.state,'',url.href);
+ try{sessionStorage.setItem(II_PUSH_TOKEN_PENDING_KEY,token);}catch(_){return;}
+ void iiRegisterPendingAndroidPushToken_();
+}
+async function iiRegisterPendingAndroidPushToken_(){
+ let token='';try{token=sessionStorage.getItem(II_PUSH_TOKEN_PENDING_KEY)||'';}catch(_){return false;}
+ if(!token||!currentUser?.password||!currentUser?.district)return false;
+ const endpoint=GLOBAL_AUTH_SALARY_URL;if(!endpoint)return false;
+ try{
+  const response=await districtFetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'registerPushDevice',fcmToken:token,city:currentUser.city,district:currentUser.district,actorLogin:currentUser.dwLogin,actorPassword:currentUser.password})});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const result=await response.json();if(!result||result.status!=='ok'||result.registered!==true)throw new Error(result?.message||'Сервер не подтвердил регистрацию телефона.');
+  try{sessionStorage.removeItem(II_PUSH_TOKEN_PENDING_KEY);}catch(_){}
+  return true;
+ }catch(error){showBeelineModal('Не удалось подключить телефон',String(error.message||error),'⚠️');return false;}
+}
+window.iiStartAndroidPushRegistration=function(){
+ if(!iiIsAndroidApp_())return showBeelineModal('Личные уведомления','Откройте INTERNET INSTALLER в установленном Android-приложении.','📱');
+ if(!currentUser?.password||!currentUser?.district)return showBeelineModal('Личные уведомления','Сначала войдите в приложение и выберите свой участок.','🔒');
+ const callback=new URL(location.href);callback.hash='';
+ const intent='intent://push/register?callback='+encodeURIComponent(callback.href)+'#Intent;scheme=ii;package=io.github.johntoloknov.internetinstaller;component=io.github.johntoloknov.internetinstaller/io.github.johntoloknov.internetinstaller.PushTestActivity;end';
+ location.href=intent;
+};
+iiCaptureAndroidPushToken_();
 // При нескольких участках владелец выбирает один; единственный открывается сразу.
 function renderOwnerDistrictPicker(city,message='',busy=false){
  const choices=appDistricts.filter(c=>c.city===city),root=document.createElement('div');root.className='owner-district-list';
