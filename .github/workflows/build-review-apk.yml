@@ -41,6 +41,10 @@ jobs:
       - name: Apply notification settings
         run: patch -p1 < android-notification-settings.patch
 
+      - name: Configure the alternate Maven Central endpoint
+        run: |
+          sed -i "s@mavenCentral()@maven { url = uri('https://repo1.maven.org/maven2') }@g" android/settings.gradle
+
       - name: Build signed APK
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -55,6 +59,9 @@ jobs:
           cd android
           chmod +x ./gradlew
           ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=16 -PiiVersionName=1.0.10-webview-push
+
+      - name: Verify APK signature
+        run: '"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk'
 
       - name: Upload APK for review
         uses: actions/upload-artifact@v4
