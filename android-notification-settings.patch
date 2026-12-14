@@ -12,9 +12,17 @@
          <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
  
          <activity
+@@ -41,7 +46,6 @@
+ 
+         <activity
+             android:name=".PushTestActivity" android:exported="false" android:theme="@style/TaskRootTheme" android:taskAffinity="io.github.johntoloknov.internetinstaller.test" />
+-        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="ii_push_test" />
+         <activity
+             android:name=".AppUpdateActivity"
+             android:theme="@style/TaskRootTheme"
 --- /dev/null
 +++ b/android/app/src/main/assets/notification-settings.js
-@@ -0,0 +1,296 @@
+@@ -0,0 +1,298 @@
 +(() => {
 +  if (window.iiNotificationSettingsReady) return;
 +  window.iiNotificationSettingsReady = true;
@@ -94,6 +102,12 @@
 +  window.iiReceiveNotificationDevice = (status, value) => {
 +    deviceStatus = status;
 +    if (status === 'ready' && typeof value === 'string' && value.length >= 80) token = value;
++    if (status === 'unavailable') {
++      if (account()) setTimeout(() => {
++        if (account() && !document.hidden) window.prompt('ii-notification-device', '');
++      }, 30000);
++      return;
++    }
 +    if (status === 'denied') {
 +      token = '';
 +      void syncDevice(null).catch(scheduleRegistrationRetry);
@@ -185,10 +199,6 @@
 +    async function choose(channel) {
 +      const user = account();
 +      if (!user || loading || selectedAccount?.key !== user.key) return;
-+      if (channel === current) {
-+        showResult('Сейчас выбран канал «' + labels[channel] + '».');
-+        return;
-+      }
 +      loading = true;
 +      sync();
 +      try {
