@@ -22,7 +22,7 @@
              android:theme="@style/TaskRootTheme"
 --- /dev/null
 +++ b/android/app/src/main/assets/notification-settings.js
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,333 @@
 +(() => {
 +  if (window.iiNotificationSettingsReady) return;
 +  window.iiNotificationSettingsReady = true;
@@ -146,9 +146,33 @@
 +#iiChannelResult button { min-height:40px; padding:6px 18px; border:0; border-radius:12px; background:var(--accent); color:#142006 }
 +#iiNotificationsDialog .ii-notifications-empty[hidden], #appAppearanceDialog .view-preference-field[hidden] { display:none }
 +#iiNotificationsDialog .ii-personal-inbox { display:grid; gap:8px; text-align:left; padding:0 16px 16px }
-+#iiNotificationsDialog .ii-personal-inbox details { padding:10px; border:1px solid var(--card-border); border-radius:12px; white-space:normal }
-+#iiNotificationsDialog .ii-personal-inbox p { margin:8px 0 0; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere }
-+#iiNotificationsDialog .ii-personal-inbox time { display:block; margin-top:6px; color:var(--text-secondary); font-size:12px }
++#iiNotificationsDialog .ii-personal-inbox details {
++  border:1px solid var(--card-border); border-radius:12px; min-width:0; white-space:normal
++}
++#iiNotificationsDialog .ii-personal-inbox summary {
++  display:grid; grid-template-columns:minmax(0,1fr) 12px;
++  align-items:center; gap:12px; min-height:42px; padding:9px 14px;
++  list-style:none; border-radius:11px; cursor:pointer; overflow-wrap:anywhere;
++  background:var(--accent,#b4ec51); color:#152006; font-weight:700; text-align:left
++}
++#iiNotificationsDialog .ii-personal-inbox summary::-webkit-details-marker { display:none }
++#iiNotificationsDialog .ii-personal-inbox summary::marker { content:'' }
++#iiNotificationsDialog .ii-personal-inbox summary::after {
++  content:''; justify-self:end; width:8px; height:8px; margin-top:-4px;
++  border-bottom:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg)
++}
++#iiNotificationsDialog .ii-personal-inbox details[open] summary::after {
++  margin-top:4px; transform:rotate(225deg)
++}
++#iiNotificationsDialog .ii-personal-inbox summary:focus-visible {
++  outline:2px solid var(--text-main); outline-offset:2px
++}
++#iiNotificationsDialog .ii-personal-inbox p {
++  margin:0; padding:10px 12px 0; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere
++}
++#iiNotificationsDialog .ii-personal-inbox time {
++  display:block; padding:6px 12px 10px; color:var(--text-secondary); font-size:12px
++}
 +`;
 +  document.head.append(style);
 +  function showResult(message, title = 'Личные уведомления') {
@@ -303,7 +327,18 @@
 +        empty.hidden = result.notifications.length > 0;
 +        for (const notice of result.notifications) {
 +          const row = element('details');
-+          row.append(element('summary', '', notice.title), element('p', '', notice.body));
++          const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
++          const lines = String(notice.body || '').trim().split(/\r?\n/);
++          if (brand.test(lines[0]?.trim())) lines.shift();
++          let title = String(notice.title || '').trim();
++          if (!title || brand.test(title)) {
++            const firstLine = lines.find(line => line.trim())?.trim() || 'Уведомление';
++            const characters = Array.from(firstLine);
++            title = characters.length > 76 ? characters.slice(0, 75).join('') + '…' : firstLine;
++          }
++          const summary = element('summary');
++          summary.append(element('span', '', title));
++          row.append(summary, element('p', '', lines.join('\n').trim()));
 +          const date = new Date(Number(notice.created_at) * 1000);
 +          if (!Number.isNaN(date.getTime())) row.append(element('time', '', new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' }).format(date)));
 +          list.append(row);
