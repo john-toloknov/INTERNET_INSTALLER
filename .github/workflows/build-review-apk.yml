@@ -10,6 +10,10 @@ on:
       - "android-notification-settings.patch"
   workflow_dispatch:
 
+concurrency:
+  group: android-review-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -58,7 +62,7 @@ jobs:
           unset ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD
           cd android
           chmod +x ./gradlew
-          ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=16 -PiiVersionName=1.0.10-webview-push
+          ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=17 -PiiVersionName=1.0.11-webview-push
 
       - name: Verify APK signature
         run: '"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk'
@@ -66,7 +70,7 @@ jobs:
       - name: Upload APK for review
         uses: actions/upload-artifact@v4
         with:
-          name: INTERNET_INSTALLER-1.0.10-webview-push-review
+          name: INTERNET_INSTALLER-1.0.11-webview-push-review
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
