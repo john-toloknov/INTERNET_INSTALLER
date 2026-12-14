@@ -1,0 +1,507 @@
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -16,6 +16,11 @@
+         android:supportsRtl="true"
+         android:usesCleartextTraffic="false"
+         android:theme="@android:style/Theme.Translucent.NoTitleBar">
++        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id"
++            android:value="ii_personal_notifications" />
++        <service android:name=".InstallerPushService" android:exported="false">
++            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
++        </service>
+         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
+ 
+         <activity
+--- /dev/null
++++ b/android/app/src/main/assets/notification-settings.js
+@@ -0,0 +1,296 @@
++(() => {
++  if (window.iiNotificationSettingsReady) return;
++  window.iiNotificationSettingsReady = true;
++
++  const android = new URL(location.href).searchParams.get('iiAndroidApp') === '1';
++  const labels = { telegram: 'Telegram', android: 'Приложение' };
++  const headers = { 'Content-Type': 'text/plain;charset=utf-8' };
++  const element = (tag, className, text) => {
++    const node = document.createElement(tag);
++    if (className) node.className = className;
++    if (text) node.textContent = text;
++    return node;
++  };
++  function account() {
++    const user = typeof currentUser === 'undefined' ? null : currentUser;
++    if (!user?.dwLogin || !user.password || !user.district) return null;
++    const config = CITIES_CONFIG[user.city];
++    const endpoint = config?.reportsScriptUrl;
++    if (!endpoint) return null;
++    return {
++      endpoint,
++      key: JSON.stringify([user.city, String(user.district), user.dwLogin]),
++      city: user.city, district: user.district,
++      actorLogin: user.dwLogin, actorPassword: user.password
++    };
++  }
++  async function request(user, operation, fields = {}) {
++    const { endpoint, key, ...identity } = user;
++    const response = await fetch(endpoint, {
++      method: 'POST', headers,
++      body: JSON.stringify({ action: 'personalNotificationSettings', operation, ...identity, ...fields })
++    });
++    const result = await response.json();
++    if (!response.ok || result.status !== 'ok') {
++      const message = result.message;
++      throw new Error(message && !message.startsWith('Unknown mode') ? message : 'Уведомления для этого участка пока недоступны.');
++    }
++    return result;
++  }
++
++  let token = '';
++  let registered = null;
++  let deviceWork = Promise.resolve();
++  let deviceStatus = 'pending';
++  let observedAccount = null;
++  let registrationRetry;
++  function syncDevice(user = account()) {
++    if (!android) return Promise.resolve();
++    const nextToken = token;
++    deviceWork = deviceWork.catch(() => {}).then(async () => {
++      if (registered && (!user || registered.user.key !== user.key)) {
++        await request(registered.user, 'unregister', { fcmToken: registered.token });
++        registered = null;
++      }
++      if (!user || account()?.key !== user.key || !nextToken) return;
++      if (registered?.user.key === user.key && registered.token === nextToken) return;
++      await request(user, 'register', { fcmToken: nextToken });
++      registered = { user, token: nextToken };
++    });
++    return deviceWork;
++  }
++  function observeAccount() {
++    const user = account();
++    const key = user?.key || null;
++    if (!android || key === observedAccount) return;
++    observedAccount = key;
++    if (user) window.prompt('ii-notification-device', '');
++    void syncDevice(user).catch(scheduleRegistrationRetry);
++  }
++  function scheduleRegistrationRetry() {
++    if (registrationRetry) return;
++    registrationRetry = setTimeout(() => {
++      registrationRetry = null;
++      void syncDevice().catch(scheduleRegistrationRetry);
++    }, 30000);
++  }
++  window.iiReceiveNotificationDevice = (status, value) => {
++    deviceStatus = status;
++    if (status === 'ready' && typeof value === 'string' && value.length >= 80) token = value;
++    if (status === 'denied') {
++      token = '';
++      void syncDevice(null).catch(scheduleRegistrationRetry);
++      return;
++    }
++    void syncDevice().catch(scheduleRegistrationRetry);
++  };
++  if (android) {
++    observeAccount();
++    const main = document.getElementById('screen-main');
++    if (main) new MutationObserver(observeAccount).observe(main, {
++      attributes: true, attributeFilter: ['class', 'style', 'hidden']
++    });
++    window.addEventListener('pageshow', observeAccount);
++    document.addEventListener('visibilitychange', () => {
++      if (!document.hidden && account()) {
++        window.prompt('ii-notification-device', '');
++        void syncDevice().catch(scheduleRegistrationRetry);
++      }
++    });
++  }
++
++  const style = element('style');
++  style.textContent = `
++#appAppearanceDialog .view-preference-field { padding-block: 7px !important }
++#appAppearanceDialog .ii-notification-channel img,
++#appAppearanceDialog .ii-notification-channel svg { display:block; width:23px; height:23px }
++#appAppearanceDialog .ii-notification-channel[aria-busy=true] { opacity:.65 }
++#appAppearanceDialog .ii-update-field { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:8px; margin:0 20px 20px }
++#appAppearanceDialog .ii-update-field .app-android-description { font-size:12px }
++#appAppearanceDialog .ii-update-field #iiUpdateCheck { flex:none; width:44px; height:44px; padding:0; border-radius:50%; font-size:21px; line-height:1 }
++#iiChannelResult { width:min(360px,calc(100% - 36px)); padding:20px; color:var(--text-main); background:var(--card-bg); border:1px solid var(--card-border); border-radius:18px }
++#iiChannelResult::backdrop { background:#0008 }
++#iiChannelResult h2 { font-size:18px; margin:0 0 10px }
++#iiChannelResult p { font-size:14px; margin:0 0 16px }
++#iiChannelResult button { min-height:40px; padding:6px 18px; border:0; border-radius:12px; background:var(--accent); color:#142006 }
++#iiNotificationsDialog .ii-notifications-empty[hidden], #appAppearanceDialog .view-preference-field[hidden] { display:none }
++#iiNotificationsDialog .ii-personal-inbox { display:grid; gap:8px; text-align:left; padding:0 16px 16px }
++#iiNotificationsDialog .ii-personal-inbox details { padding:10px; border:1px solid var(--card-border); border-radius:12px; white-space:normal }
++#iiNotificationsDialog .ii-personal-inbox p { margin:8px 0 0; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere }
++#iiNotificationsDialog .ii-personal-inbox time { display:block; margin-top:6px; color:var(--text-secondary); font-size:12px }
++`;
++  document.head.append(style);
++  function showResult(message, title = 'Личные уведомления') {
++    const modal = element('dialog');
++    modal.id = 'iiChannelResult';
++    const heading = element('h2', '', title);
++    heading.id = 'iiChannelResultTitle';
++    modal.setAttribute('aria-labelledby', heading.id);
++    const close = element('button', '', 'Понятно');
++    close.type = 'button';
++    close.onclick = () => modal.close();
++    modal.append(heading, element('p', '', message), close);
++    modal.addEventListener('close', () => modal.remove(), { once: true });
++    document.body.append(modal);
++    modal.showModal();
++  }
++  function telegramIcon() {
++    const icon = element('span');
++    icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="white" d="m5.4 11.4 12.7-4.9c.6-.2 1.1.2.9 1l-2.2 10c-.2.7-.6.9-1.2.5l-3.3-2.5-1.6 1.5c-.2.2-.4.3-.6.3l.2-3.4 6-5.4c.3-.2 0-.3-.4-.1L8.5 13l-3.2-1c-.7-.2-.7-.5.1-.8z"/></svg>';
++    return icon;
++  }
++  function mountSettings() {
++    const dialog = document.getElementById('appAppearanceDialog');
++    const controls = dialog?.querySelector('.app-settings-controls');
++    if (!controls || document.getElementById('iiPersonalChannel')) return;
++    dialog.querySelector('#appPushTitle')?.closest('section')?.remove();
++    const note = dialog.querySelector('.app-settings-note');
++    if (note) note.textContent = 'Тема и размер экрана сохраняются на этом устройстве. Канал уведомлений сохраняется в вашей учётной записи.';
++    const row = element('div', 'view-preference-field');
++    const title = element('span', 'view-preference-label', 'Личные уведомления');
++    title.id = 'iiPersonalChannelLabel';
++    const toggle = element('div', 'view-preference-toggle ii-notification-channel');
++    toggle.id = 'iiPersonalChannel';
++    toggle.setAttribute('role', 'radiogroup');
++    toggle.setAttribute('aria-labelledby', title.id);
++    const buttons = {};
++    let current = '';
++    let loading = false;
++    let selectedAccount;
++    function sync() {
++      toggle.setAttribute('aria-busy', String(loading));
++      for (const [key, button] of Object.entries(buttons)) {
++        button.disabled = loading || !selectedAccount;
++        button.setAttribute('aria-checked', String(current === key));
++        button.tabIndex = current ? (current === key ? 0 : -1) : (key === 'telegram' ? 0 : -1);
++      }
++    }
++    async function choose(channel) {
++      const user = account();
++      if (!user || loading || selectedAccount?.key !== user.key) return;
++      if (channel === current) {
++        showResult('Сейчас выбран канал «' + labels[channel] + '».');
++        return;
++      }
++      loading = true;
++      sync();
++      try {
++        if (channel === 'android' && android && token) await syncDevice(user);
++        const result = await request(user, 'set', { channel });
++        if (account()?.key !== user.key) return;
++        current = result.channel;
++        if (dialog.open) showResult('Канал сохранён. Личные уведомления будут приходить в «' + labels[current] + '».');
++      } catch (error) {
++        if (dialog.open && account()?.key === user.key) {
++          const message = channel === 'android' && android && deviceStatus === 'denied'
++            ? 'Разрешите уведомления для INTERNET INSTALLER в настройках Android и снова откройте приложение.'
++            : error.message || 'Не удалось сохранить канал. Попробуйте ещё раз.';
++          showResult(message);
++        }
++      } finally {
++        loading = false;
++        sync();
++      }
++    }
++    for (const channel of Object.keys(labels)) {
++      const button = element('button');
++      button.type = 'button';
++      button.setAttribute('role', 'radio');
++      button.setAttribute('aria-label', labels[channel]);
++      button.title = labels[channel];
++      if (channel === 'telegram') button.append(telegramIcon());
++      else {
++        const image = element('img');
++        image.src = './assets/brand/favicon.svg';
++        image.alt = '';
++        button.append(image);
++      }
++      button.onclick = () => void choose(channel);
++      button.onkeydown = event => {
++        if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
++        event.preventDefault();
++        const next = event.key === 'Home' ? 'telegram' : event.key === 'End' ? 'android' : (channel === 'telegram' ? 'android' : 'telegram');
++        buttons[next].focus();
++        void choose(next);
++      };
++      buttons[channel] = button;
++      toggle.append(button);
++    }
++    sync();
++    row.append(title, toggle);
++    controls.append(row);
++    async function refresh() {
++      selectedAccount = account();
++      row.hidden = !selectedAccount;
++      current = '';
++      if (!selectedAccount) { sync(); return; }
++      const user = selectedAccount;
++      loading = true;
++      sync();
++      try {
++        const result = await request(user, 'get');
++        if (account()?.key === user.key) current = result.channel;
++      } catch (_) { /* Selection can be retried while this account is active. */ }
++      finally { loading = false; sync(); }
++    }
++    new MutationObserver(() => { if (dialog.open && !loading) void refresh(); })
++      .observe(dialog, { attributes: true, attributeFilter: ['open'] });
++    if (dialog.open) void refresh();
++  }
++
++  function mountUpdate() {
++    const card = document.getElementById('iiNativeUpdateCard');
++    const button = document.getElementById('iiUpdateCheck');
++    if (!card || !button || card.classList.contains('ii-update-field')) return;
++    const copy = element('div');
++    const title = card.querySelector('h3');
++    title.textContent = 'Обновления приложения';
++    copy.append(...Array.from(card.children).filter(child => child !== button));
++    button.textContent = '🔄';
++    button.title = 'Проверить обновления';
++    button.setAttribute('aria-label', button.title);
++    card.classList.add('ii-update-field');
++    card.replaceChildren(copy, button);
++  }
++
++  function mountInbox() {
++    const dialog = document.getElementById('iiNotificationsDialog');
++    const empty = dialog?.querySelector('.ii-notifications-empty');
++    if (!empty || dialog.querySelector('.ii-personal-inbox')) return;
++    const list = element('div', 'ii-personal-inbox');
++    dialog.append(list);
++    async function refresh() {
++      const user = account();
++      list.replaceChildren();
++      empty.hidden = false;
++      const status = empty.querySelector('strong');
++      const message = empty.querySelector('p');
++      status.textContent = 'Уведомления';
++      message.textContent = user ? 'Загружаем…' : 'Войдите в приложение, чтобы увидеть уведомления.';
++      if (!user) return;
++      try {
++        const result = await request(user, 'inbox');
++        if (!dialog.open || account()?.key !== user.key) return;
++        status.textContent = 'Уведомлений пока нет';
++        message.textContent = 'Здесь появятся новые личные уведомления.';
++        empty.hidden = result.notifications.length > 0;
++        for (const notice of result.notifications) {
++          const row = element('details');
++          row.append(element('summary', '', notice.title), element('p', '', notice.body));
++          const date = new Date(Number(notice.created_at) * 1000);
++          if (!Number.isNaN(date.getTime())) row.append(element('time', '', new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' }).format(date)));
++          list.append(row);
++        }
++      } catch (_) {
++        status.textContent = 'Не удалось загрузить уведомления';
++        message.textContent = 'Закройте список и попробуйте открыть его ещё раз.';
++      }
++    }
++    new MutationObserver(() => { if (dialog.open) void refresh(); })
++      .observe(dialog, { attributes: true, attributeFilter: ['open'] });
++    if (dialog.open) void refresh();
++  }
++  function mount() { mountSettings(); mountUpdate(); mountInbox(); }
++  mount();
++  new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
++})();
+--- /dev/null
++++ b/android/app/src/main/java/io/github/johntoloknov/internetinstaller/InstallerPushService.java
+@@ -0,0 +1,47 @@
++package io.github.johntoloknov.internetinstaller;
++
++import android.app.Notification;
++import android.app.NotificationChannel;
++import android.app.NotificationManager;
++import android.app.PendingIntent;
++import android.content.Context;
++import android.content.Intent;
++import android.os.Build;
++import com.google.firebase.messaging.FirebaseMessagingService;
++import com.google.firebase.messaging.RemoteMessage;
++
++public final class InstallerPushService extends FirebaseMessagingService {
++    private static final String CHANNEL = "ii_personal_notifications";
++
++    static void createChannel(Context context) {
++        if (Build.VERSION.SDK_INT >= 26) {
++            NotificationManager manager = context.getSystemService(NotificationManager.class);
++            manager.createNotificationChannel(new NotificationChannel(
++                CHANNEL, "Личные уведомления", NotificationManager.IMPORTANCE_DEFAULT));
++        }
++    }
++
++    @Override
++    public void onMessageReceived(RemoteMessage message) {
++        RemoteMessage.Notification content = message.getNotification();
++        if (content == null) return;
++        NotificationManager manager = getSystemService(NotificationManager.class);
++        if (!manager.areNotificationsEnabled()) return;
++        createChannel(this);
++        Intent open = new Intent(this, LauncherActivity.class);
++        open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
++        PendingIntent action = PendingIntent.getActivity(this, 0, open,
++            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
++        Notification.Builder notification = Build.VERSION.SDK_INT >= 26
++            ? new Notification.Builder(this, CHANNEL)
++            : new Notification.Builder(this);
++        notification.setSmallIcon(android.R.drawable.stat_notify_chat)
++            .setContentTitle(content.getTitle())
++            .setContentText(content.getBody())
++            .setContentIntent(action)
++            .setVisibility(Notification.VISIBILITY_PRIVATE)
++            .setAutoCancel(true);
++        String id = message.getData().get("notificationId");
++        manager.notify(id == null ? message.getMessageId() : id, 0, notification.build());
++    }
++}
+--- a/android/app/src/main/java/io/github/johntoloknov/internetinstaller/LauncherActivity.java
++++ b/android/app/src/main/java/io/github/johntoloknov/internetinstaller/LauncherActivity.java
+@@ -10,11 +10,16 @@
+ import androidx.core.view.*;
+ import java.io.*;
+ import org.json.*;
++import com.google.firebase.messaging.FirebaseMessaging;
+ 
+ public final class LauncherActivity extends Activity {
+     static final int PUSH_REGISTRATION_REQUEST = 10;
+     static final String EXTRA_PUSH_CALLBACK = "ii.push.callback";
+     static final String EXTRA_FCM_TOKEN = "ii.push.fcmToken";
++    private static final int NOTIFICATION_PERMISSION = 11;
++    private boolean notificationRequested;
++    private boolean tokenRequestInProgress;
++    private String settingsScript;
+     WebView web;
+     FrameLayout root;
+     View splash, full;
+@@ -53,9 +58,60 @@
+         return original;
+     }
+     void note(String s){ Toast.makeText(this,s,Toast.LENGTH_LONG).show(); }
+-    void bars(){ WindowInsetsControllerCompat c=WindowCompat.getInsetsController(getWindow(),root);
+-        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+-        c.hide(WindowInsetsCompat.Type.systemBars()); }
++    void bars() {
++        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), root);
++        controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
++        controller.show(WindowInsetsCompat.Type.systemBars());
++    }
++    private void loadNotificationSettings() {
++        try (InputStream input = getAssets().open("notification-settings.js");
++             ByteArrayOutputStream contents = new ByteArrayOutputStream()) {
++            byte[] buffer = new byte[4096];
++            for (int n; (n = input.read(buffer)) != -1;) contents.write(buffer, 0, n);
++            settingsScript = contents.toString("UTF-8");
++        } catch (IOException error) {
++            android.util.Log.e("Installer", "Notification settings are unavailable", error);
++        }
++    }
++
++    private void publishNotificationDevice(String status, String token) {
++        if (isFinishing() || isDestroyed() || !trusted()) return;
++        web.evaluateJavascript("window.iiReceiveNotificationDevice?.(" + JSONObject.quote(status)
++            + "," + JSONObject.quote(token) + ")", null);
++    }
++
++    private void refreshNotificationDevice(boolean allowPrompt) {
++        notificationRequested = true;
++        if (isFinishing() || isDestroyed() || !trusted()) return;
++        InstallerPushService.createChannel(this);
++        NotificationManager manager = getSystemService(NotificationManager.class);
++        if (android.os.Build.VERSION.SDK_INT >= 33
++            && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != 0) {
++            android.content.SharedPreferences preferences = getSharedPreferences("ii_notifications", MODE_PRIVATE);
++            if (allowPrompt && !preferences.getBoolean("permission_requested", false)) {
++                preferences.edit().putBoolean("permission_requested", true).apply();
++                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION);
++            } else {
++                publishNotificationDevice("denied", "");
++            }
++            return;
++        }
++        if (!manager.areNotificationsEnabled()) {
++            publishNotificationDevice("denied", "");
++            return;
++        }
++        if (tokenRequestInProgress) return;
++        tokenRequestInProgress = true;
++        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
++            tokenRequestInProgress = false;
++            if (task.isSuccessful() && task.getResult() != null) {
++                publishNotificationDevice("ready", task.getResult());
++            } else {
++                publishNotificationDevice("unavailable", "");
++            }
++        });
++    }
++
+     boolean trusted(){return web.getUrl()!=null && internal(Uri.parse(web.getUrl()));}
+     void route(Uri u){
+         String scheme=u.getScheme();
+@@ -83,12 +139,13 @@
+     }
+     protected void onCreate(Bundle state){
+         super.onCreate(state);
++        loadNotificationSettings();
+         root=new FrameLayout(this);root.setBackgroundColor(BrandSplashView.BACKGROUND);setContentView(root);
+         web=new WebView(this);web.setBackgroundColor(BrandSplashView.BACKGROUND);root.addView(web,-1,-1);
+         BrandSplashView logo=new BrandSplashView(this,android.os.SystemClock.uptimeMillis());
+         logo.setLogoOnly(true);root.addView(logo,-1,-1);splash=logo;
+         ViewCompat.setOnApplyWindowInsetsListener(root,(v,i)->{
+-            androidx.core.graphics.Insets k=i.getInsets(WindowInsetsCompat.Type.ime()|WindowInsetsCompat.Type.displayCutout());
++            androidx.core.graphics.Insets k=i.getInsets(WindowInsetsCompat.Type.ime()|WindowInsetsCompat.Type.displayCutout()|WindowInsetsCompat.Type.systemBars());
+             v.setPadding(k.left,k.top,k.right,k.bottom);return i;});
+         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
+         s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+@@ -103,7 +160,10 @@
+                 if(internal(Uri.parse(url)))splash.setVisibility(View.GONE);
+             }
+             public void onPageFinished(WebView w,String url){
+-                if(trusted() && internal(Uri.parse(url)))w.evaluateJavascript(EXPORT_SCRIPT,null);
++                if (trusted() && internal(Uri.parse(url))) {
++                    w.evaluateJavascript(EXPORT_SCRIPT, null);
++                    if (settingsScript != null) w.evaluateJavascript(settingsScript, null);
++                }
+             }
+             public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame())offline();}
+             public void onReceivedHttpError(WebView w,WebResourceRequest r,WebResourceResponse e){if(r.isForMainFrame())offline();}
+@@ -131,7 +191,12 @@
+     }
+     void exitFull(){if(full!=null){root.removeView(full);full=null;fullCallback.onCustomViewHidden();bars();}}
+     public void onBackPressed(){if(full!=null)exitFull();else if(web.canGoBack())web.goBack();else moveTaskToBack(true);}
+-    protected void onResume(){super.onResume();web.onResume();bars();}
++    protected void onResume() {
++        super.onResume();
++        web.onResume();
++        bars();
++        if (notificationRequested) refreshNotificationDevice(false);
++    }
+     protected void onPause(){web.onPause();CookieManager.getInstance().flush();super.onPause();}
+     protected void onDestroy(){root.removeAllViews();web.destroy();super.onDestroy();}
+     class Chrome extends WebChromeClient {
+@@ -156,6 +221,11 @@
+             return true;
+         }
+         public boolean onJsPrompt(WebView w,String url,String msg,String def,JsPromptResult result){
++            if ("ii-notification-device".equals(msg) && internal(Uri.parse(url)) && trusted()) {
++                result.confirm("");
++                web.post(() -> refreshNotificationDevice(true));
++                return true;
++            }
+             if(!msg.startsWith("ii-save:")||!internal(Uri.parse(url))||!trusted())return false;
+             result.confirm("");
+             if(export!=null){note("Сначала завершите сохранение");return true;}
+@@ -183,6 +253,7 @@
+     public void onRequestPermissionsResult(int code,String[] names,int[] results){
+         super.onRequestPermissionsResult(code,names,results);
+         if(code==7)answerCamera(results.length>0&&results[0]==0);
++        if (code == NOTIFICATION_PERMISSION) refreshNotificationDevice(false);
+     }
+     protected void onActivityResult(int code,int result,Intent data){
+         super.onActivityResult(code,result,data);
