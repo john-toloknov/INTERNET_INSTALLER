@@ -22,7 +22,7 @@
              android:theme="@style/TaskRootTheme"
 --- /dev/null
 +++ b/android/app/src/main/assets/notification-settings.js
-@@ -0,0 +1,553 @@
+@@ -0,0 +1,555 @@
 +(() => {
 +  if (window.iiNotificationSettingsReady) return;
 +  window.iiNotificationSettingsReady = true;
@@ -367,11 +367,13 @@
 +  async function refreshInbox(force = false) {
 +    const user = account();
 +    const session = selectInbox(user);
-+    if (!session || document.hidden) return;
-+    if (session.controller) {
++    if (!session) return;
++    if (document.hidden || session.controller) {
 +      if (force) session.refreshAgain = true;
 +      return;
 +    }
++    force = force || session.refreshAgain;
++    session.refreshAgain = false;
 +    const now = Date.now();
 +    if (!force && (now - session.checkedAt < inboxRefreshAge || now - session.attemptedAt < 5000)) return;
 +    session.attemptedAt = now;
@@ -578,7 +580,7 @@
 +})();
 --- /dev/null
 +++ b/android/app/src/main/java/io/github/johntoloknov/internetinstaller/InstallerPushService.java
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,50 @@
 +package io.github.johntoloknov.internetinstaller;
 +
 +import android.app.Notification;
@@ -611,7 +613,9 @@
 +        NotificationManager manager = getSystemService(NotificationManager.class);
 +        if (!manager.areNotificationsEnabled()) return;
 +        createChannel(this);
++        String id = message.getData().get("notificationId");
 +        Intent open = new Intent(this, LauncherActivity.class);
++        if (id != null) open.putExtra("notificationId", id);
 +        open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 +        PendingIntent action = PendingIntent.getActivity(this, 0, open,
 +            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -624,7 +628,6 @@
 +            .setContentIntent(action)
 +            .setVisibility(Notification.VISIBILITY_PRIVATE)
 +            .setAutoCancel(true);
-+        String id = message.getData().get("notificationId");
 +        manager.notify(id == null ? message.getMessageId() : id, 0, notification.build());
 +    }
 +}
@@ -730,11 +733,12 @@
      boolean trusted(){return web.getUrl()!=null && internal(Uri.parse(web.getUrl()));}
      void route(Uri u){
          String scheme=u.getScheme();
-@@ -83,12 +156,15 @@
+@@ -83,12 +156,16 @@
      }
      protected void onCreate(Bundle state){
          super.onCreate(state);
 +        loadNotificationSettings();
++        inboxUpdatePending = getIntent().hasExtra("notificationId");
          root=new FrameLayout(this);root.setBackgroundColor(BrandSplashView.BACKGROUND);setContentView(root);
          web=new WebView(this);web.setBackgroundColor(BrandSplashView.BACKGROUND);root.addView(web,-1,-1);
 +        ContextCompat.registerReceiver(this, inboxUpdates,
@@ -747,7 +751,7 @@
              v.setPadding(k.left,k.top,k.right,k.bottom);return i;});
          WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
          s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-@@ -103,7 +179,13 @@
+@@ -103,7 +180,13 @@
                  if(internal(Uri.parse(url)))splash.setVisibility(View.GONE);
              }
              public void onPageFinished(WebView w,String url){
@@ -762,13 +766,22 @@
              }
              public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame())offline();}
              public void onReceivedHttpError(WebView w,WebResourceRequest r,WebResourceResponse e){if(r.isForMainFrame())offline();}
-@@ -131,9 +213,26 @@
+@@ -131,9 +214,35 @@
      }
      void exitFull(){if(full!=null){root.removeView(full);full=null;fullCallback.onCustomViewHidden();bars();}}
      public void onBackPressed(){if(full!=null)exitFull();else if(web.canGoBack())web.goBack();else moveTaskToBack(true);}
 -    protected void onResume(){super.onResume();web.onResume();bars();}
 -    protected void onPause(){web.onPause();CookieManager.getInstance().flush();super.onPause();}
 -    protected void onDestroy(){root.removeAllViews();web.destroy();super.onDestroy();}
++    @Override
++    protected void onNewIntent(Intent intent) {
++        super.onNewIntent(intent);
++        if (intent.hasExtra("notificationId")) {
++            inboxUpdatePending = true;
++            if (appInForeground) refreshInboxView();
++        }
++    }
++
 +    protected void onResume() {
 +        super.onResume();
 +        appInForeground = true;
@@ -792,7 +805,7 @@
      class Chrome extends WebChromeClient {
          public void onShowCustomView(View v,CustomViewCallback cb){
              if(full!=null){cb.onCustomViewHidden();return;}full=v;fullCallback=cb;root.addView(v,-1,-1);bars();
-@@ -156,6 +255,11 @@
+@@ -156,6 +265,11 @@
              return true;
          }
          public boolean onJsPrompt(WebView w,String url,String msg,String def,JsPromptResult result){
@@ -804,7 +817,7 @@
              if(!msg.startsWith("ii-save:")||!internal(Uri.parse(url))||!trusted())return false;
              result.confirm("");
              if(export!=null){note("Сначала завершите сохранение");return true;}
-@@ -183,6 +287,7 @@
+@@ -183,6 +297,7 @@
      public void onRequestPermissionsResult(int code,String[] names,int[] results){
          super.onRequestPermissionsResult(code,names,results);
          if(code==7)answerCamera(results.length>0&&results[0]==0);
