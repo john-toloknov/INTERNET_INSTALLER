@@ -121,17 +121,30 @@
 #iiChannelResult p { font-size:14px; margin:0 0 16px }
 #iiChannelResult button { min-height:40px; padding:6px 18px; border:0; border-radius:12px; background:var(--accent); color:#142006 }
 #iiNotificationsDialog .ii-notifications-empty[hidden], #appAppearanceDialog .view-preference-field[hidden] { display:none }
-#iiNotificationsDialog .ii-personal-inbox { display:grid; gap:8px; text-align:left; padding:0 16px 16px }
+#iiNotificationsDialog .ii-notifications-heading { padding:9px 14px }
+#iiNotificationsDialog .ii-notifications-heading h2 { font-size:18px; line-height:1.2 }
+#iiNotificationsDialog .ii-notifications-close {
+  width:34px; height:34px; min-width:34px; min-height:34px; font-size:22px; border-radius:9px
+}
+#iiNotificationsDialog .ii-personal-inbox { display:grid; gap:8px; text-align:left; padding:12px 16px 16px }
+#iiNotificationsDialog .ii-personal-inbox:empty { padding:0 }
+.app-notifications-button .ii-inbox-badge {
+  position:absolute; top:1px; right:1px; display:grid; place-items:center; box-sizing:border-box;
+  min-width:15px; height:15px; padding:0 3px; border:1px solid var(--card-bg,#202020);
+  border-radius:10px; background:#BC2826; color:#fff; font:700 9px/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; pointer-events:none
+}
+.app-notifications-button .ii-inbox-badge[hidden] { display:none }
 #iiNotificationsDialog .ii-inbox-card {
   position:relative; overflow:hidden; min-width:0; border:1px solid var(--card-border);
-  border-radius:12px; background:var(--card-bg); white-space:normal; touch-action:pan-y pinch-zoom
+  border-radius:12px; background:var(--card-bg); white-space:normal
 }
 #iiNotificationsDialog .ii-inbox-card [hidden] { display:none }
 #iiNotificationsDialog .ii-inbox-card details { position:relative; padding:0; border:0 }
 #iiNotificationsDialog .ii-inbox-card summary {
   position:relative; display:block; box-sizing:border-box; margin:0; padding:0;
   min-height:38px; list-style:none; border-radius:11px; overflow:hidden;
-  cursor:pointer; user-select:none; text-align:left; color:#152006
+  cursor:pointer; user-select:none; text-align:left; color:#152006; touch-action:pan-y pinch-zoom
 }
 #iiNotificationsDialog .ii-inbox-card summary::-webkit-details-marker { display:none }
 #iiNotificationsDialog .ii-inbox-card summary::marker { content:'' }
@@ -147,6 +160,12 @@
   border-radius:inherit; background:#BAEB49; font-weight:700; line-height:1.25;
   overflow-wrap:anywhere; transform:translateX(var(--ii-inbox-swipe-x,0px));
   transition:transform .22s ease
+}
+#iiNotificationsDialog .ii-inbox-card[data-read] .ii-inbox-swipe-face {
+  background:var(--ii-inbox-read-bg,#414447); color:var(--ii-inbox-read-ink,#fff)
+}
+html[data-app-theme="light"] #iiNotificationsDialog {
+  --ii-inbox-read-bg:#DFE2E4; --ii-inbox-read-ink:#22282C
 }
 #iiNotificationsDialog .ii-inbox-card[data-dragging] .ii-inbox-swipe-face,
 #iiNotificationsDialog .ii-inbox-card[data-dragging] .ii-inbox-swipe-track,
@@ -359,9 +378,47 @@
   }
 
   const inboxCacheKey = 'ii-personal-inbox-v2';
+  const pendingNotificationKey = 'ii-pending-notification-v1';
   const inboxRefreshAge = 45_000;
   let inbox = null;
   let renderInbox = () => {};
+  let openInboxEntry = null;
+  let pendingNotificationId = null;
+  if (android) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(pendingNotificationKey));
+      if (saved && /^[1-9]\d{0,18}$/.test(saved.id) && Date.now() - saved.at < 86_400_000) {
+        pendingNotificationId = saved.id;
+      }
+    } catch (_) {}
+  }
+
+  function readCount(value, entries) {
+    return Number.isSafeInteger(value) && value >= 0
+      ? value
+      : (entries || []).filter(entry => !entry.read_at).length;
+  }
+
+  function bellButton() {
+    return document.querySelector('.app-notifications-button[aria-controls="iiNotificationsDialog"]');
+  }
+
+  function renderUnreadBadge() {
+    const bell = bellButton();
+    if (!bell) return;
+    let badge = bell.querySelector('.ii-inbox-badge');
+    if (!badge) {
+      badge = element('small', 'ii-inbox-badge');
+      badge.setAttribute('aria-hidden', 'true');
+      bell.append(badge);
+    }
+    const pendingReads = (inbox?.entries || []).filter(entry => !entry.read_at && inbox.reading.has(String(entry.id))).length;
+    const unread = Math.max(0, (inbox?.unread || 0) - pendingReads);
+    badge.hidden = !unread;
+    const label = unread > 99 ? '99+' : String(unread);
+    if (badge.textContent !== label) badge.textContent = label;
+    bell.setAttribute('aria-label', unread ? 'Уведомления. Непрочитанных: ' + unread : 'Уведомления');
+  }
 
   function clearInboxCache() {
     try { localStorage.removeItem(inboxCacheKey); } catch (_) {}
@@ -370,7 +427,7 @@
   function persistInbox(session) {
     try {
       const data = JSON.stringify({
-        owner: session.owner, entries: session.entries, checkedAt: session.checkedAt
+        owner: session.owner, entries: session.entries, checkedAt: session.checkedAt, unread: session.unread
       });
       if (data.length <= 500_000) localStorage.setItem(inboxCacheKey, data);
       else clearInboxCache();
@@ -393,27 +450,54 @@
         && Date.now() - saved.checkedAt < 86_400_000;
       inbox = {
         owner, entries: canRestore ? saved.entries : null,
-        checkedAt: canRestore ? saved.checkedAt : 0,
-        attemptedAt: 0, revision: 0, error: false, controller: null, refreshAgain: false
+        unread: canRestore ? readCount(saved.unread, saved.entries) : 0,
+        checkedAt: canRestore ? saved.checkedAt : 0, attemptedAt: 0, attemptedFocusId: null,
+        focusedId: null, reading: new Set(),
+        revision: 0, error: false, controller: null, refreshAgain: false
       };
     }
     renderInbox();
     return inbox;
   }
 
+  function canShowPush() {
+    return !document.hidden && !document.documentElement.hasAttribute('data-ii-startup')
+      && document.body.dataset.viewAuth !== 'true' && !!openInboxEntry;
+  }
+
+  function showPendingNotification(session) {
+    if (!pendingNotificationId || session.focusedId !== pendingNotificationId || !canShowPush()) return;
+    const id = pendingNotificationId;
+    if (!openInboxEntry(id)) {
+      session.focusedId = null;
+      showResult('Уведомление недоступно для этой учётной записи.', 'Уведомления');
+    }
+    pendingNotificationId = null;
+    try { localStorage.removeItem(pendingNotificationKey); } catch (_) {}
+  }
+
   async function refreshInbox(force = false) {
     const user = account();
     const session = selectInbox(user);
     if (!session) return;
-    if (document.hidden || session.controller) {
+    if (document.hidden) {
       if (force) session.refreshAgain = true;
+      return;
+    }
+    showPendingNotification(session);
+    const requestedId = canShowPush() ? pendingNotificationId : null;
+    const focusId = requestedId || (document.getElementById('iiNotificationsDialog')?.open ? session.focusedId : null);
+    if (session.controller) {
+      if (force || (focusId && session.attemptedFocusId !== focusId)) session.refreshAgain = true;
       return;
     }
     force = force || session.refreshAgain;
     session.refreshAgain = false;
     const now = Date.now();
-    if (!force && (now - session.checkedAt < inboxRefreshAge || now - session.attemptedAt < 5000)) return;
+    const repeated = session.attemptedFocusId === focusId && now - session.attemptedAt < 5000;
+    if (!force && (repeated || (!requestedId && now - session.checkedAt < inboxRefreshAge))) return;
     session.attemptedAt = now;
+    session.attemptedFocusId = focusId;
     session.error = false;
     const revision = session.revision;
     const controller = new AbortController();
@@ -421,10 +505,12 @@
     const timeout = setTimeout(() => controller.abort(), 15_000);
     renderInbox();
     try {
-      const result = await request(user, 'inbox', {}, controller.signal);
+      const result = await request(user, 'inbox', focusId ? { focusId } : {}, controller.signal);
       if (inbox !== session || account()?.key !== user.key || revision !== session.revision) return;
       if (!Array.isArray(result.notifications)) throw new Error('Не удалось загрузить уведомления.');
       session.entries = result.notifications;
+      session.unread = readCount(result.unreadCount, session.entries);
+      session.focusedId = focusId;
       session.checkedAt = Date.now();
       persistInbox(session);
     } catch (_) {
@@ -434,11 +520,49 @@
       session.controller = null;
       if (inbox === session) {
         renderInbox();
+        showPendingNotification(session);
         if (session.refreshAgain) {
           session.refreshAgain = false;
           void refreshInbox(true);
         }
       }
+    }
+  }
+
+  function changeInboxEntry(session, id, patch) {
+    const entries = session.entries || [];
+    const before = entries.find(entry => String(entry.id) === id);
+    const after = before && patch && { ...before, ...patch };
+    if (before) {
+      session.unread = Math.max(0, session.unread
+        + (after && !after.read_at ? 1 : 0) - (!before.read_at ? 1 : 0));
+    }
+    session.entries = entries.flatMap(entry => String(entry.id) !== id ? [entry] : after ? [after] : []);
+    // A request already running may contain the previous state of this entry.
+    session.revision++;
+    if (session.controller) session.refreshAgain = true;
+    persistInbox(session);
+  }
+
+  async function markInboxRead(id) {
+    const user = account();
+    const session = selectInbox(user);
+    const notice = session?.entries?.find(entry => String(entry.id) === id);
+    if (!notice || notice.read_at || session.reading.has(id)) return;
+    session.reading.add(id);
+    renderInbox();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    try {
+      await request(user, 'read', { notificationId: id }, controller.signal);
+      if (inbox !== session || account()?.key !== user.key) return;
+      changeInboxEntry(session, id, { read_at: Math.floor(Date.now() / 1000) });
+    } catch (_) {
+      // On failure the entry stays unread and the next opening may retry.
+    } finally {
+      clearTimeout(timeout);
+      session.reading.delete(id);
+      if (inbox === session) renderInbox();
     }
   }
 
@@ -452,7 +576,7 @@
     return bin;
   }
 
-  function bindInboxSwipe(card, startDelete) {
+  function bindInboxSwipe(card, summary, swipeFace, startDelete) {
     let pointer = null;
     let suppressClick = false;
 
@@ -464,10 +588,10 @@
       ]) card.style.removeProperty(property);
     }
 
-    card.addEventListener('pointerdown', event => {
+    summary.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
       suppressClick = false;
-      if (pointer || card.dataset.deleteState || event.target.closest('button, a, input, select, textarea')) return;
+      if (pointer || card.dataset.deleteState || !swipeFace.contains(event.target)) return;
       pointer = {
         id: event.pointerId, x: event.clientX, y: event.clientY,
         threshold: Math.min(96, Math.max(52, card.clientWidth * .25)),
@@ -475,7 +599,7 @@
       };
     });
 
-    card.addEventListener('pointermove', event => {
+    summary.addEventListener('pointermove', event => {
       if (!pointer || pointer.id !== event.pointerId) return;
       const left = pointer.x - event.clientX;
       const vertical = Math.abs(event.clientY - pointer.y);
@@ -487,7 +611,7 @@
         card.setAttribute('data-dragging', '');
         // Touch and pen already have implicit capture on the pressed child.
         // Moving that capture mid-gesture fires lostpointercapture on the child.
-        if (event.pointerType === 'mouse') card.setPointerCapture(event.pointerId);
+        if (event.pointerType === 'mouse') summary.setPointerCapture(event.pointerId);
       }
 
       // Keep the rounded right edge of the green row visible while dragging.
@@ -514,15 +638,15 @@
       }
     }
 
-    card.addEventListener('pointerup', finish);
-    card.addEventListener('pointercancel', finish);
-    card.addEventListener('lostpointercapture', event => {
-      if (event.target === card) finish(event);
+    summary.addEventListener('pointerup', finish);
+    summary.addEventListener('pointercancel', finish);
+    summary.addEventListener('lostpointercapture', event => {
+      if (event.target === summary) finish(event);
     });
-    card.addEventListener('pointerleave', event => {
+    summary.addEventListener('pointerleave', event => {
       if (pointer && !pointer.dragging && event.pointerType === 'mouse') finish(event);
     });
-    card.addEventListener('click', event => {
+    summary.addEventListener('click', event => {
       if (suppressClick && event.detail !== 0) {
         event.preventDefault();
         event.stopPropagation();
@@ -547,11 +671,7 @@
     try {
       await request(user, 'dismiss', { notificationId: id }, controller.signal);
       if (inbox !== session || account()?.key !== user.key) return;
-      // A read started before deletion can still contain this record.
-      session.revision++;
-      session.entries = (session.entries || []).filter(entry => String(entry.id) !== id);
-      if (session.controller) session.refreshAgain = true;
-      persistInbox(session);
+      changeInboxEntry(session, id, null);
       await collapse();
       return true;
     } finally {
@@ -560,7 +680,7 @@
   }
 
   function setupInboxDeletion(dialog, row, id) {
-    const { card, details, summary, pending, undo, countdown, progress, remove, live, error } = row;
+    const { card, details, summary, swipeFace, pending, undo, countdown, progress, remove, live, error } = row;
     let timer;
     let ticks;
     let animation;
@@ -643,7 +763,7 @@
     }
 
     remove.onclick = startDelete;
-    bindInboxSwipe(card, startDelete);
+    bindInboxSwipe(card, summary, swipeFace, startDelete);
     return stopTimer;
   }
 
@@ -667,6 +787,7 @@
     const formatDate = new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' });
 
     renderInbox = () => {
+      renderUnreadBadge();
       const owner = inbox?.owner || null;
       if (owner !== displayedOwner) {
         displayedOwner = owner;
@@ -722,10 +843,14 @@
           error.hidden = true;
           error.setAttribute('role', 'alert');
           card.append(details, pending, error);
-          row = { card, details, summary, title, body, time, remove, pending, undo, countdown, progress, live, error, notice: null };
+          row = { card, details, summary, swipeFace, title, body, time, remove, pending, undo, countdown, progress, live, error, notice: null };
           row.dispose = setupInboxDeletion(dialog, row, id);
+          details.addEventListener('toggle', () => {
+            if (details.open && dialog.open && card.isConnected && rows.get(id) === row) void markInboxRead(id);
+          });
           rows.set(id, row);
         }
+        row.card.toggleAttribute('data-read', Boolean(notice.read_at) || inbox.reading.has(id));
         if (!row.notice || row.notice.title !== notice.title || row.notice.body !== notice.body
           || row.notice.created_at !== notice.created_at) {
           row.notice = notice;
@@ -766,6 +891,19 @@
         message.textContent = 'Загружаем…';
       }
     };
+    openInboxEntry = id => {
+      const row = rows.get(id);
+      if (!row) return false;
+      if (!dialog.open) {
+        dialog.showModal();
+        bellButton()?.setAttribute('aria-expanded', 'true');
+      }
+      row.details.open = true;
+      row.summary.focus({ preventScroll: true });
+      row.card.scrollIntoView({ block: 'start' });
+      void markInboxRead(id);
+      return true;
+    };
     new MutationObserver(() => {
       if (dialog.open) {
         selectInbox(account());
@@ -788,11 +926,25 @@
   if (main) new MutationObserver(syncInbox).observe(main, {
     attributes: true, attributeFilter: ['class', 'style', 'hidden']
   });
+  window.iiInboxOpenPush = value => {
+    const id = String(value || '');
+    if (!android || !/^[1-9]\d{0,18}$/.test(id)) return false;
+    if (pendingNotificationId === id) return true;
+    pendingNotificationId = id;
+    try { localStorage.setItem(pendingNotificationKey, JSON.stringify({ id, at: Date.now() })); } catch (_) {}
+    if (inbox) inbox.focusedId = null;
+    void refreshInbox(true);
+    return true;
+  };
   window.iiInboxReceivedPush = () => void refreshInbox(true);
   window.iiInboxResumed = () => {
     const staleAfterPause = inbox && !inbox.controller && Date.now() - inbox.attemptedAt >= 7000;
     void refreshInbox(Boolean(staleAfterPause));
   };
+  new MutationObserver(syncInbox).observe(document.body, {
+    attributes: true, attributeFilter: ['data-view-auth']
+  });
+  window.addEventListener('ii-startup-finished', syncInbox);
   document.addEventListener('visibilitychange', syncInbox);
   window.addEventListener('pageshow', syncInbox);
   window.addEventListener('online', syncInbox);

@@ -5351,7 +5351,7 @@ function openTmcSection(key){
   function updateAndroidPushCard(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;pushCard.hidden=!android||!native;}
   // ANDROID-SETTINGS-2026-12-13.1: installation is offered only in the Android website.
   const androidCard=document.createElement('section');androidCard.className='app-android-download';androidCard.setAttribute('aria-labelledby','appAndroidDownloadTitle');
-  androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">Версия 1.0.5 · APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk?v=9" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
+  androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">Версия 1.0.6 · APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk?v=9" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
   function updateAndroidDownload(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;androidCard.hidden=!android||native;}
   updateAndroidDownload();updateAndroidPushCard();dialog.append(heading,controls,note,pushCard,androidCard);document.body.append(dialog);
   let previousOverflow='',backdropPress=false;
@@ -19721,6 +19721,6 @@ function puNativeLoading(title,message){managementRequestModal(title,message,tru
 
 </script>
 
-<script defer src="./assets/notification-inbox.js?v=2"></script>
+<script defer src="./assets/notification-inbox.js?v=3"></script>
 </body>
 </html>

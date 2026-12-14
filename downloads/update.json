@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 9,
-  "versionName": "1.0.5",
+  "versionCode": 23,
+  "versionName": "1.0.6",
   "apkUrl": "https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk",
-  "sha256": "fd23dc2d8ad111ef9a5a15110a5b27c087989ab763b538f7998204499646a1dc",
-  "sizeBytes": 4166411
+  "sha256": "1e95cfb6fbeec09fc1e369976427c10ff64b33ffc28a47713480412b3108fe96",
+  "sizeBytes": 3531775
 }
