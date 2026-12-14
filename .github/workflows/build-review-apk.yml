@@ -37,6 +37,18 @@ jobs:
       - name: Unpack Android project
         run: unzip -q INTERNET_INSTALLER_android_build.zip -d .
 
+      - name: Keep Android system bars visible
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/java/io/github/johntoloknov/internetinstaller/LauncherActivity.java")
+          s = p.read_text()
+          s = s.replace("c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);\\n        c.hide(WindowInsetsCompat.Type.systemBars());", "c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);\\n        c.show(WindowInsetsCompat.Type.systemBars());")
+          if "c.hide(WindowInsetsCompat.Type.systemBars())" in s:
+              raise SystemExit("Immersive mode call was not replaced")
+          p.write_text(s)
+          PY
+
       - name: Build signed APK
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -50,12 +62,12 @@ jobs:
           unset ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD
           cd android
           chmod +x ./gradlew
-          ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=14 -PiiVersionName=1.0.8-webview-push
+          ./gradlew :app:assembleRelease --no-daemon -PiiVersionCode=15 -PiiVersionName=1.0.9-webview-push
 
       - name: Upload APK for review
         uses: actions/upload-artifact@v4
         with:
-          name: INTERNET_INSTALLER-1.0.8-webview-push-review
+          name: INTERNET_INSTALLER-1.0.9-webview-push-review
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
