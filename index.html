@@ -5043,9 +5043,16 @@ html[data-app-layout=desktop] body[data-menu-open=true] .view-header{z-index:100
 html[data-app-layout=mobile] #screen-management-exam .management-exam-frame{height:max(520px,calc(100dvh - 220px));min-height:520px}
 
 .app-mobile-navigation{display:none}
-html[data-app-layout=mobile] .app-mobile-navigation{position:fixed;top:env(safe-area-inset-top,0px);left:12px;right:12px;z-index:900;display:flex;align-items:center;gap:10px;width:auto;max-width:var(--view-width);min-height:48px;box-sizing:border-box;margin:0 auto;padding:6px 10px;background:var(--bg-color);border:1px solid var(--card-border);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
-html[data-app-layout=mobile] .app-mobile-navigation.app-native-insets{top:0}
-.app-mobile-home{display:inline-flex;align-items:center;justify-content:center;width:auto!important;min-height:40px;margin:0!important;padding:8px 13px;font-size:13px;line-height:1.3;flex:none}
+html[data-app-layout=mobile] .app-mobile-navigation {
+  position:fixed; inset:0 8px auto; z-index:900; display:flex; align-items:center; gap:8px;
+  width:auto; max-width:var(--view-width); box-sizing:border-box; margin:0 auto; padding:4px 6px;
+  background:var(--bg-color); border:1px solid var(--card-border); border-top:0;
+  border-radius:0 0 12px 12px; box-shadow:0 6px 14px rgba(0,0,0,.12);
+}
+html[data-app-layout=mobile] .app-mobile-home {
+  display:inline-flex; align-items:center; justify-content:center; width:auto!important;
+  min-height:44px; margin:0!important; padding:8px 12px; font-size:13px; line-height:1.3; flex:none;
+}
 .app-mobile-navigation-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--text-secondary)}
 </style>
 <style id="managementEventPreviewPolish">
@@ -6515,13 +6522,23 @@ body[data-view-auth=true] .app-settings-heading .app-settings-game{display:none}
 #screen-entertainment .eg-rating-tools{display:flex;align-items:end;gap:12px;margin:12px 0}#screen-entertainment .eg-rating-tools .eg-field{width:min(320px,100%);margin:0}#screen-entertainment .eg-rating-tools>.btn{width:auto;flex:0 0 auto;margin-left:auto}
 #screen-entertainment .eg-score-row{display:grid;grid-template-columns:54px minmax(160px,1fr) repeat(4,80px);align-items:center;gap:12px;padding:14px 10px;border-bottom:1px solid var(--card-border);font-size:13px}#screen-entertainment .eg-score-row.eg-me{background:var(--surface-dark);border-radius:10px;box-shadow:inset 3px 0 var(--accent)}#screen-entertainment .eg-score-head{color:var(--text-muted);font-size:12px}#screen-entertainment .eg-score-stat:last-child strong{color:var(--accent-ink)}#screen-entertainment .eg-score-label{display:none}#screen-entertainment .eg-unplayed{margin:22px 0 0;color:var(--text-muted);font-size:13px}#screen-entertainment .eg-unplayed summary{cursor:pointer}#screen-entertainment .eg-unplayed p{padding:6px 10px;margin:0}@media (max-width:800px){#screen-entertainment .eg-game-catalog{grid-template-columns:1fr}#screen-entertainment .eg-game-tile{min-height:220px}#screen-entertainment .eg-score-head{display:none}#screen-entertainment .eg-score-row{grid-template-columns:32px repeat(4,minmax(0,1fr));gap:10px;margin:10px 0;padding:14px;border:1px solid var(--card-border);border-radius:12px}#screen-entertainment .eg-score-place{grid-row:1/3;align-self:start}#screen-entertainment .eg-score-name{grid-column:2/6;overflow-wrap:anywhere}#screen-entertainment .eg-score-stat{display:flex;flex-direction:column;gap:4px}#screen-entertainment .eg-score-label{display:block;font-size:10px;color:var(--text-muted)}#screen-entertainment .eg-rating-tools{flex-wrap:wrap}#screen-entertainment .eg-rating-tools .eg-field{flex:1;min-width:170px}#screen-entertainment .eg-rating-tools>.btn{font-size:12px;padding:10px}#screen-entertainment .eg-toolbar h2{font-size:20px}}
 .eg-bottom-navigation{display:none}
-html[data-app-layout=mobile] #screen-entertainment.active{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+html[data-app-layout=mobile] #screen-entertainment {
+  --eg-bottom-nav-height:53px;
+}
+html[data-app-layout=mobile] #screen-entertainment.active {
+  padding-bottom:calc(var(--eg-bottom-nav-height) + 12px);
+}
 html[data-app-layout=mobile] #screen-entertainment>.eg-toolbar>.btn,html[data-app-layout=mobile] #screen-entertainment [data-eg-back]{display:none!important}
-html[data-app-layout=mobile] #screen-entertainment.active>.eg-bottom-navigation{position:fixed;left:12px;right:12px;bottom:0;z-index:910;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:var(--view-width,1200px);margin:0 auto;box-sizing:border-box;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg-color);border:1px solid var(--card-border);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px #0002}
+html[data-app-layout=mobile] #screen-entertainment.active>.eg-bottom-navigation {
+  position:fixed; inset:auto 8px 0; z-index:910; display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-width:var(--view-width,1200px);
+  margin:0 auto; box-sizing:border-box; padding:4px 6px; background:var(--bg-color);
+  border:1px solid var(--card-border); border-bottom:0; border-radius:12px 12px 0 0; box-shadow:0 -4px 18px #0002;
+}
 html[data-app-layout=mobile] #screen-entertainment .eg-bottom-navigation>#egMobileBack,html[data-app-layout=mobile] #screen-entertainment .eg-bottom-navigation>#egMobileHome{grid-column:auto!important;flex:1 1 0%!important;min-width:0!important;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;padding:10px 6px!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.3!important}
 html[data-app-layout=mobile] body:has(#screen-entertainment.active) #appMobileNavigation{display:none!important}
 @media (max-width:360px){html[data-app-layout=mobile] .eg-bottom-navigation>.btn{font-size:12px;padding:10px 5px}}
-@media (orientation:landscape) and (max-height:650px){html[data-app-layout=mobile] #screen-entertainment .eg-game-frame{height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));min-height:0}}
+@media (orientation:landscape) and (max-height:650px){html[data-app-layout=mobile] #screen-entertainment .eg-game-frame{height:calc(100dvh - var(--eg-bottom-nav-height) - 12px);min-height:0}}
 #screen-entertainment .eg-game-switcher[hidden]{display:none!important}
 #screen-entertainment .eg-game-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px;width:100%;margin:0 0 16px;padding:10px;border:1px solid var(--card-border);border-radius:14px;background:var(--card-bg)}
 #screen-entertainment .eg-game-switcher>.eg-switcher-button{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;height:100%;min-height:44px;margin:0!important;padding:10px 8px!important;white-space:normal!important;overflow-wrap:anywhere;font:600 13px/1.3 system-ui,sans-serif;border:1px solid var(--card-border);border-radius:9px;background:var(--surface-dark);color:var(--text-main);box-shadow:none}
@@ -19023,7 +19040,6 @@ function initPersistentAppNavigation(){
  const header=document.querySelector('.view-header'),container=document.querySelector('body > .container');
  if(!header||!container||document.getElementById('appMobileNavigation'))return;
  const mobile=document.createElement('nav');mobile.id='appMobileNavigation';mobile.className='app-mobile-navigation';mobile.hidden=true;mobile.setAttribute('aria-label','Быстрая навигация');
- if(iiIsAndroidApp_())mobile.classList.add('app-native-insets');
  const home=document.createElement('button');home.type='button';home.className='btn danger-btn app-mobile-home';home.textContent='🔚 Главное меню';home.setAttribute('aria-label','Перейти в главное меню');
  const title=document.createElement('span');title.className='app-mobile-navigation-title';mobile.append(home,title);header.after(mobile);
  home.addEventListener('click',()=>{
@@ -19346,7 +19362,7 @@ async function egLaunch(mode,matchId='',options={}){
   if(config.mode==='net-host'&&config.format==='coop'&&config.saved){const meta=egState.localSaves.find(s=>s.matchId===matchId&&s.savedId===config.saved.id);if(!meta)throw Error('На этом устройстве сохранение не найдено. Вернитесь в карточку и начните заново.');const local=await IIGameProgress.read(owner,meta.key,{game:config.game,matchId,savedId:config.saved.id,release:config.release,romSha256:config.romSha256});if(local.meta.hash!==config.saved.hash)throw Error('Сохранение не совпало с этим прохождением.');config.resumeState=local.state;}
   else if(options.resumeKey){const local=await IIGameProgress.read(owner,options.resumeKey,{game:config.game,mode:config.mode,release:config.release,romSha256:config.romSha256});config.resumeState=local.state;}
   if(epoch!==egLaunchEpoch||owner!==egOwner()||!egGame)return;
-  const nonce=crypto.randomUUID(),frame=egNode('iframe');frame.title=config.title||EG_GAMES[egState.game||'umk3'].title;frame.allow='autoplay; fullscreen; gamepad';frame.className='eg-game-frame';const url=new URL('./games/umk3/player.html',location.href);url.searchParams.set('embed',nonce);url.searchParams.set('v','20261214-controls-v9');frame.src=url.href;
+  const nonce=crypto.randomUUID(),frame=egNode('iframe');frame.title=config.title||EG_GAMES[egState.game||'umk3'].title;frame.allow='autoplay; fullscreen; gamepad';frame.className='eg-game-frame';const url=new URL('./games/umk3/player.html',location.href);url.searchParams.set('embed',nonce);url.searchParams.set('v','20261219-controls-v10');frame.src=url.href;
   egGame={owner,epoch,frame,nonce,config,matchId,started:false,saved:false,saving:false};root.replaceChildren();root.append(frame);egMessage('');frame.onload=()=>{if(egGame?.frame===frame){frame.contentWindow.postMessage({type:'umk3-start',nonce,config},location.origin);egAlignLandscapeGame();}};
  }catch(error){if(epoch===egLaunchEpoch){egGame=null;egRender();egMessage(error.message,true);egStartPoll();}}
 }
