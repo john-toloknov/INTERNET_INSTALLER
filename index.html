@@ -5031,10 +5031,11 @@ html[data-app-theme=light] .employee-refurb-badge{background:#dce8cf;border-colo
 </style>
 <style id="persistentAppNavigationStyles">
 html[data-app-layout=desktop]{scroll-padding-top:calc(var(--app-navigation-height,90px) + 12px)}
-html[data-app-layout=mobile]{scroll-padding-top:var(--app-mobile-nav-offset,12px)}
+html[data-app-layout=mobile]{--app-mobile-nav-height:53px;scroll-padding-top:12px}
+html[data-app-layout=mobile]:has(body[data-app-mobile-nav]){scroll-padding-bottom:calc(var(--app-mobile-nav-height) + 12px)}
+html[data-app-layout=mobile] body[data-app-mobile-nav]{padding-bottom:calc(var(--app-mobile-nav-height) + 12px)}
 html[data-app-layout=desktop] body:not([data-view-auth=true]) .view-header{position:sticky;top:0;z-index:900;background:var(--bg-color);box-shadow:0 8px 12px -12px rgba(0,0,0,.5)}
 html[data-app-layout=desktop] body[data-menu-open=true] .view-header{z-index:100011}
-.app-mobile-navigation[hidden]{display:none!important}
 #managementExamBtn[hidden]{display:none!important}
 #screen-management-exam>.management-exam-card{display:flex;flex-direction:column;gap:12px;padding:12px!important}
 #screen-management-exam .management-exam-host{min-width:0;width:100%}
@@ -5043,17 +5044,30 @@ html[data-app-layout=desktop] body[data-menu-open=true] .view-header{z-index:100
 html[data-app-layout=mobile] #screen-management-exam .management-exam-frame{height:max(520px,calc(100dvh - 220px));min-height:520px}
 
 .app-mobile-navigation{display:none}
-html[data-app-layout=mobile] .app-mobile-navigation {
-  position:fixed; inset:0 8px auto; z-index:900; display:flex; align-items:center; gap:8px;
-  width:auto; max-width:var(--view-width); box-sizing:border-box; margin:0 auto; padding:4px 6px;
-  background:var(--bg-color); border:1px solid var(--card-border); border-top:0;
-  border-radius:0 0 12px 12px; box-shadow:0 6px 14px rgba(0,0,0,.12);
+#appMobileNavigation>[hidden]{display:none!important}
+html[data-app-layout=mobile] #appMobileNavigation:not([hidden]) {
+  position:fixed; inset:auto 8px 0; z-index:910; display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-width:var(--view-width,1200px);
+  margin:0 auto; box-sizing:border-box; padding:4px 6px; background:var(--bg-color);
+  border:1px solid var(--card-border); border-bottom:0; border-radius:12px 12px 0 0;
+  box-shadow:0 -4px 18px #0002;
 }
-html[data-app-layout=mobile] .app-mobile-home {
-  display:inline-flex; align-items:center; justify-content:center; width:auto!important;
-  min-height:44px; margin:0!important; padding:8px 12px; font-size:13px; line-height:1.3; flex:none;
+html[data-app-layout=mobile] #appMobileNavigation:has(>[hidden]){grid-template-columns:minmax(0,1fr)}
+#appMobileNavigation>.btn {
+  min-width:0!important;width:100%!important;height:44px!important;min-height:44px!important;
+  margin:0!important;padding:8px 6px!important;font-size:13px;line-height:1.3;
+  white-space:nowrap!important;overflow-wrap:normal!important;
 }
-.app-mobile-navigation-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--text-secondary)}
+html[data-app-layout=mobile] .app-screen [data-app-nav-source],
+html[data-app-layout=mobile] :is(.app-screen .common-nav-row,#screen-scanner .scanner-navigation-actions):has(>[data-app-nav-source]):not(:has(>:not([data-app-nav-source],[hidden]))) {
+  display:none!important;
+}
+html[data-app-layout=mobile] #screen-technician-reports :is(#tr-step-client,#tr-ppr-step-1)>.report-first-nav>.btn:not([data-app-nav-source]),
+html[data-app-layout=mobile] #screen-technician-reports .mobile-report-finish-nav>.report-finish-btn {
+  grid-column:1/-1!important;
+}
+html[data-app-layout=mobile] body[data-app-mobile-nav] .ct-act-selection{bottom:calc(var(--app-mobile-nav-height) + 12px)}
+html[data-app-layout=mobile] body[data-app-mobile-nav] .rf-root .rf-selection-actions{bottom:calc(var(--app-mobile-nav-height) + 12px)}
 </style>
 <style id="managementEventPreviewPolish">
 /* Единая карточка предпросмотра; изображение остаётся целым. */
@@ -6521,24 +6535,8 @@ body[data-view-auth=true] .app-settings-heading .app-settings-game{display:none}
 #screen-entertainment .eg-play-panel{text-align:center}#screen-entertainment .eg-play-panel .eg-actions{justify-content:center}
 #screen-entertainment .eg-rating-tools{display:flex;align-items:end;gap:12px;margin:12px 0}#screen-entertainment .eg-rating-tools .eg-field{width:min(320px,100%);margin:0}#screen-entertainment .eg-rating-tools>.btn{width:auto;flex:0 0 auto;margin-left:auto}
 #screen-entertainment .eg-score-row{display:grid;grid-template-columns:54px minmax(160px,1fr) repeat(4,80px);align-items:center;gap:12px;padding:14px 10px;border-bottom:1px solid var(--card-border);font-size:13px}#screen-entertainment .eg-score-row.eg-me{background:var(--surface-dark);border-radius:10px;box-shadow:inset 3px 0 var(--accent)}#screen-entertainment .eg-score-head{color:var(--text-muted);font-size:12px}#screen-entertainment .eg-score-stat:last-child strong{color:var(--accent-ink)}#screen-entertainment .eg-score-label{display:none}#screen-entertainment .eg-unplayed{margin:22px 0 0;color:var(--text-muted);font-size:13px}#screen-entertainment .eg-unplayed summary{cursor:pointer}#screen-entertainment .eg-unplayed p{padding:6px 10px;margin:0}@media (max-width:800px){#screen-entertainment .eg-game-catalog{grid-template-columns:1fr}#screen-entertainment .eg-game-tile{min-height:220px}#screen-entertainment .eg-score-head{display:none}#screen-entertainment .eg-score-row{grid-template-columns:32px repeat(4,minmax(0,1fr));gap:10px;margin:10px 0;padding:14px;border:1px solid var(--card-border);border-radius:12px}#screen-entertainment .eg-score-place{grid-row:1/3;align-self:start}#screen-entertainment .eg-score-name{grid-column:2/6;overflow-wrap:anywhere}#screen-entertainment .eg-score-stat{display:flex;flex-direction:column;gap:4px}#screen-entertainment .eg-score-label{display:block;font-size:10px;color:var(--text-muted)}#screen-entertainment .eg-rating-tools{flex-wrap:wrap}#screen-entertainment .eg-rating-tools .eg-field{flex:1;min-width:170px}#screen-entertainment .eg-rating-tools>.btn{font-size:12px;padding:10px}#screen-entertainment .eg-toolbar h2{font-size:20px}}
-.eg-bottom-navigation{display:none}
-html[data-app-layout=mobile] #screen-entertainment {
-  --eg-bottom-nav-height:53px;
-}
-html[data-app-layout=mobile] #screen-entertainment.active {
-  padding-bottom:calc(var(--eg-bottom-nav-height) + 12px);
-}
 html[data-app-layout=mobile] #screen-entertainment>.eg-toolbar>.btn,html[data-app-layout=mobile] #screen-entertainment [data-eg-back]{display:none!important}
-html[data-app-layout=mobile] #screen-entertainment.active>.eg-bottom-navigation {
-  position:fixed; inset:auto 8px 0; z-index:910; display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-width:var(--view-width,1200px);
-  margin:0 auto; box-sizing:border-box; padding:4px 6px; background:var(--bg-color);
-  border:1px solid var(--card-border); border-bottom:0; border-radius:12px 12px 0 0; box-shadow:0 -4px 18px #0002;
-}
-html[data-app-layout=mobile] #screen-entertainment .eg-bottom-navigation>#egMobileBack,html[data-app-layout=mobile] #screen-entertainment .eg-bottom-navigation>#egMobileHome{grid-column:auto!important;flex:1 1 0%!important;min-width:0!important;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;padding:10px 6px!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.3!important}
-html[data-app-layout=mobile] body:has(#screen-entertainment.active) #appMobileNavigation{display:none!important}
-@media (max-width:360px){html[data-app-layout=mobile] .eg-bottom-navigation>.btn{font-size:12px;padding:10px 5px}}
-@media (orientation:landscape) and (max-height:650px){html[data-app-layout=mobile] #screen-entertainment .eg-game-frame{height:calc(100dvh - var(--eg-bottom-nav-height) - 12px);min-height:0}}
+@media (orientation:landscape) and (max-height:650px){html[data-app-layout=mobile] #screen-entertainment .eg-game-frame{height:calc(100dvh - var(--app-mobile-nav-height) - 12px);min-height:0}}
 #screen-entertainment .eg-game-switcher[hidden]{display:none!important}
 #screen-entertainment .eg-game-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px;width:100%;margin:0 0 16px;padding:10px;border:1px solid var(--card-border);border-radius:14px;background:var(--card-bg)}
 #screen-entertainment .eg-game-switcher>.eg-switcher-button{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;height:100%;min-height:44px;margin:0!important;padding:10px 8px!important;white-space:normal!important;overflow-wrap:anywhere;font:600 13px/1.3 system-ui,sans-serif;border:1px solid var(--card-border);border-radius:9px;background:var(--surface-dark);color:var(--text-main);box-shadow:none}
@@ -19029,68 +19027,117 @@ function openDigitalWindow(){
 </script>
 
 <script id="persistentAppNavigation">
-// Дополнительная навигация нужна только в середине действительно длинного экрана.
-function appShouldShowMobileHome(state){
- if(!state.mobile||state.blocked||state.mainMenuVisible||state.viewportHeight<=0)return false;
- const longScreen=state.screenHeight-state.viewportHeight>Math.max(180,state.viewportHeight*.35);
- const awayFromStart=state.screenTop<state.viewportTop-Math.min(160,state.viewportHeight*.2);
- return longScreen&&awayFromStart&&state.headerBottom<=state.viewportTop;
-}
 function initPersistentAppNavigation(){
- const header=document.querySelector('.view-header'),container=document.querySelector('body > .container');
+ const header=document.querySelector('.view-header');
+ const container=document.querySelector('body > .container');
  if(!header||!container||document.getElementById('appMobileNavigation'))return;
- const mobile=document.createElement('nav');mobile.id='appMobileNavigation';mobile.className='app-mobile-navigation';mobile.hidden=true;mobile.setAttribute('aria-label','Быстрая навигация');
- const home=document.createElement('button');home.type='button';home.className='btn danger-btn app-mobile-home';home.textContent='🔚 Главное меню';home.setAttribute('aria-label','Перейти в главное меню');
- const title=document.createElement('span');title.className='app-mobile-navigation-title';mobile.append(home,title);header.after(mobile);
- home.addEventListener('click',()=>{
-  if(typeof currentUser==='undefined'||!currentUser)return;
-  if(document.body.dataset.menuOpen==='true')document.querySelector('.menu-toggle')?.click();
-  switchScreen('screen-main');
- });
- let observedScreen=null,targets=[],targetsDirty=true,scheduled=false;
+
+ const mobile=document.createElement('nav');
+ mobile.id='appMobileNavigation';mobile.className='app-mobile-navigation';mobile.hidden=true;
+ mobile.setAttribute('aria-label','Навигация по разделу');
+ function button(text){
+  const control=document.createElement('button');
+  control.type='button';control.className='btn danger-btn';control.textContent=text;
+  return control;
+ }
+ const back=button('⬅️ Назад'),home=button('🔚 Главное меню');
+ mobile.append(back,home);container.after(mobile);
+
+ const authScreens=new Set(['screen-login','screen-forgot','screen-reset','screen-register','screen-owner-city','screen-main']);
+ const overlays='[aria-modal="true"],dialog[open],.ppr-plan-overlay,.universal-scanner-modal,#beelineModal,.app-calendar,.app-time-picker';
+ let activeScreen=null,backSource=null,homeSource=null,sources=[],dirty=true,scheduled=false;
+ const body=document.body,root=document.documentElement;
  let viewportWidth=window.innerWidth,baseViewportHeight=window.innerHeight;
- const resize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>schedule());
- resize?.observe(header);
- function rendered(element){
-  if(!element||element.hidden)return false;const rect=element.getBoundingClientRect();if(rect.width<=0||rect.height<=0)return false;
-  const style=getComputedStyle(element);return style.display!=='none'&&style.visibility!=='hidden'&&style.visibility!=='collapse'&&style.opacity!=='0';
+
+ function rendered(node){
+  if(node.hidden||!node.getClientRects().length)return false;
+  const style=getComputedStyle(node);
+  return style.visibility!=='hidden'&&style.visibility!=='collapse'&&style.opacity!=='0';
  }
- function menuVisible(button,top,bottom){
-  if(button.disabled||!rendered(button))return false;
-  const rect=button.getBoundingClientRect(),part=Math.min(bottom,rect.bottom)-Math.max(top,rect.top);
-  return rect.right>0&&rect.left<window.innerWidth&&part>=Math.min(28,rect.height*.55);
+ function clearSources(){
+  for(const source of sources)source.removeAttribute('data-app-nav-source');
+  sources=[];backSource=null;homeSource=null;
  }
- function sync(){
-  const active=document.querySelector('.app-screen.active'),viewport=window.visualViewport;
-  const viewportTop=viewport?.offsetTop||0,viewportHeight=viewport?.height||window.innerHeight,viewportBottom=viewportTop+viewportHeight;
-  if(Math.abs(window.innerWidth-viewportWidth)>80){viewportWidth=window.innerWidth;baseViewportHeight=window.innerHeight;}
-  baseViewportHeight=Math.max(baseViewportHeight,window.innerHeight,viewportHeight);
-  if(active!==observedScreen){if(observedScreen)resize?.unobserve(observedScreen);observedScreen=active;if(active)resize?.observe(active);targetsDirty=true;}
-  if(targetsDirty){
-   targets=active?[...active.querySelectorAll('button,a,[role="button"]')].filter(button=>/главное\s+меню|^\s*главная\s*$/i.test(button.textContent)||button.dataset.viewMainMenu==='true'):[];
-   targetsDirty=false;
+ function collectSources(screen){
+  clearSources();
+  // Read each control's normal visibility before the mobile panel takes its place.
+  for(const control of screen.querySelectorAll('button.danger-btn,button[data-view-original-back],button[data-view-main-menu]')){
+   if(control.closest(overlays))continue;
+   const label=control.textContent.trim();
+   const isHome=/^(?:🔚|🔙|↩️?|⬅️?)?\s*главное\s+меню$/i.test(label);
+   const isBack=/^(?:🔙|↩️?|⬅️?)?\s*назад$/i.test(label)||control.matches('.ii-staff-hub-back>button');
+   if(!(isHome||isBack)||!rendered(control))continue;
+   sources.push(control);
+   if(isHome)homeSource??=control;
+   else if(!/^\s*switchScreen\(['"]screen-main['"]\);?\s*$/.test(control.getAttribute('onclick')||'')&&
+     !['screen-refarb','screen-virtual-warehouse'].includes(screen.id))backSource??=control;
   }
-  const focused=document.activeElement,editing=!!focused?.matches('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),textarea,[contenteditable="true"]');
-  const keyboard=editing&&baseViewportHeight-viewportHeight>Math.max(140,baseViewportHeight*.22);
-  const auth=!active||document.body.dataset.viewAuth==='true'||active.dataset.viewKind==='auth'||active.id==='screen-main';
-  const loading=!!active&&[...active.querySelectorAll('.live-loading,[aria-busy="true"]')].some(rendered);
-  const modal=[...document.querySelectorAll('[aria-modal="true"],.ppr-plan-overlay,.universal-scanner-modal,#beelineModal,.app-calendar,.app-time-picker')].some(rendered);
-  const rect=active?.getBoundingClientRect(),headerRect=header.getBoundingClientRect();
-  const show=appShouldShowMobileHome({mobile:document.documentElement.dataset.appLayout==='mobile',blocked:auth||loading||keyboard||modal,mainMenuVisible:targets.some(button=>menuVisible(button,viewportTop,viewportBottom)),viewportHeight,viewportTop,screenHeight:rect?.height||0,screenTop:rect?.top||0,headerBottom:headerRect.bottom});
-  if(mobile.hidden===show)mobile.hidden=!show;
-  const text=show?(active?.querySelector('h2,h1')?.textContent.trim()||''):'';if(title.textContent!==text)title.textContent=text;
-  const rootStyle=document.documentElement.style;
-  const desktopOffset=Math.ceil(headerRect.height)+'px';if(rootStyle.getPropertyValue('--app-navigation-height')!==desktopOffset)rootStyle.setProperty('--app-navigation-height',desktopOffset);
-  const mobileOffset=show?Math.ceil(mobile.getBoundingClientRect().bottom+12)+'px':'12px';if(rootStyle.getPropertyValue('--app-mobile-nav-offset')!==mobileOffset)rootStyle.setProperty('--app-mobile-nav-offset',mobileOffset);
+  for(const source of sources)source.setAttribute('data-app-nav-source','');
  }
- function schedule(changed=false){if(changed===true)targetsDirty=true;if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;sync();});}
- new MutationObserver(()=>schedule(true)).observe(container,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-busy']});
- new MutationObserver(()=>schedule()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-view-auth','style','hidden','open']});
- new MutationObserver(()=>schedule()).observe(document.documentElement,{attributes:true,attributeFilter:['data-app-layout']});
- document.addEventListener('scroll',()=>schedule(),{passive:true,capture:true});
- document.addEventListener('focusin',()=>schedule());document.addEventListener('focusout',()=>schedule());
- window.addEventListener('resize',()=>schedule());window.addEventListener('orientationchange',()=>schedule());
- viewportEvents(window.visualViewport);function viewportEvents(viewport){viewport?.addEventListener('resize',()=>schedule());viewport?.addEventListener('scroll',()=>schedule());}
+ function navigate(direction){
+  if(mobile.hidden||!currentUser||!activeScreen?.matches('.app-screen.active'))return;
+  if(activeScreen.id==='screen-entertainment'){
+   if(direction==='back')egNavigateBack();
+   else egNavigateHome();
+   return;
+  }
+  const source=direction==='back'?backSource:homeSource;
+  if(source?.isConnected){
+   if(!source.matches(':disabled,[aria-disabled="true"]'))source.click();
+  }else if(direction==='home'){
+   switchScreen('screen-main');
+  }
+ }
+ back.addEventListener('click',()=>navigate('back'));
+ home.addEventListener('click',()=>navigate('home'));
+
+ function sync(){
+  const mobileLayout=root.dataset.appLayout==='mobile';
+  if(!mobileLayout){
+   const offset=Math.ceil(header.getBoundingClientRect().height)+'px';
+   if(root.style.getPropertyValue('--app-navigation-height')!==offset)root.style.setProperty('--app-navigation-height',offset);
+  }
+  const active=document.querySelector('.app-screen.active');
+  const eligible=mobileLayout&&!!currentUser&&active&&!authScreens.has(active.id)&&active.dataset.viewKind!=='auth';
+  if(active!==activeScreen){activeScreen=active;dirty=true;}
+  const games=eligible&&active.id==='screen-entertainment';
+  if(eligible&&!games){
+   if(dirty)collectSources(active);
+  }else clearSources();
+  dirty=!eligible;
+  body.toggleAttribute('data-app-mobile-nav',!!eligible);
+  if(!eligible){mobile.hidden=true;return;}
+
+  const viewport=window.visualViewport,viewportHeight=viewport?.height||window.innerHeight;
+  if(Math.abs(window.innerWidth-viewportWidth)>80){
+   viewportWidth=window.innerWidth;baseViewportHeight=window.innerHeight;
+  }
+  baseViewportHeight=Math.max(baseViewportHeight,window.innerHeight,viewportHeight);
+  const editing=document.activeElement?.matches('input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"]),textarea,[contenteditable="true"]');
+  const keyboard=editing&&baseViewportHeight-viewportHeight>Math.max(100,baseViewportHeight*.20);
+  const overlayOpen=[...document.querySelectorAll(overlays)].some(rendered);
+
+  back.hidden=!games&&!backSource;
+  back.disabled=games?egState.busy:!!backSource?.matches(':disabled,[aria-disabled="true"]');
+  home.disabled=games?egState.busy:!!homeSource?.matches(':disabled,[aria-disabled="true"]');
+  mobile.hidden=!!(keyboard||overlayOpen||body.dataset.menuOpen==='true');
+ }
+ function schedule(recheck=false){
+  if(recheck)dirty=true;
+  if(scheduled)return;
+  scheduled=true;requestAnimationFrame(()=>{scheduled=false;sync();});
+ }
+ new MutationObserver(changes=>{
+  const relevant=changes.filter(({target})=>!mobile.contains(target));
+  if(relevant.length)schedule(relevant.some(({target})=>activeScreen?.contains(target)));
+ }).observe(body,{subtree:true,childList:true,characterData:true,attributes:true,
+  attributeFilter:['class','style','hidden','disabled','aria-disabled','aria-modal','open','data-menu-open','data-view-auth']});
+ new MutationObserver(()=>schedule(true)).observe(root,{attributes:true,attributeFilter:['data-app-layout']});
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>schedule()).observe(header);
+ document.addEventListener('focusin',()=>schedule());
+ document.addEventListener('focusout',()=>schedule());
+ window.addEventListener('resize',()=>schedule(true));
+ window.visualViewport?.addEventListener('resize',()=>schedule());
  sync();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPersistentAppNavigation);else initPersistentAppNavigation();
@@ -19178,7 +19225,6 @@ window.iiTeamsSave=function(bossId){if(busy||!state)return;const section=Array.f
  <nav id="egGameSwitcher" class="eg-game-switcher" aria-label="Выбор игры" hidden></nav>
  <div id="egMessage" class="eg-message" role="status" aria-live="polite"></div>
  <div id="egRecovery"></div><div id="egContent"></div>
- <nav class="eg-bottom-navigation" aria-label="Навигация по играм"><button id="egMobileBack" type="button" class="btn danger-btn" onclick="egNavigateBack()">⬅️ Назад</button><button id="egMobileHome" type="button" class="btn danger-btn" onclick="egNavigateHome()">🔚 Главное меню</button></nav>
 </section>
 
 <script src="games/umk3/progress.js?v=20261127-games-v5"></script>
@@ -19278,7 +19324,7 @@ async function egLoad(quiet=false){
 function egUpdateMatch_(m){if(!m||!egState.data)return;const index=egState.data.matches.findIndex(x=>x.id===m.id);if(index<0)egState.data.matches.unshift(m);else egState.data.matches[index]=m;}
 async function egMutate(op,fields={},recover=false){
  if(egState.busy)return;if(egState.pending&&!recover){egMessage('Сначала проверьте последнее действие выше.',true);return;}
- const owner=egOwner(),request={op,fields:recover?fields:{...fields,requestId:'eg_'+crypto.randomUUID(),requestTime:Date.now()}};egStopPoll();egRememberPending(request);egState.busy=true;document.querySelectorAll('#egContent button,#egContent input,.eg-bottom-navigation button').forEach(n=>n.disabled=true);egRecovery();egMessage('⏳ Сохраняем…');
+ const owner=egOwner(),request={op,fields:recover?fields:{...fields,requestId:'eg_'+crypto.randomUUID(),requestTime:Date.now()}};egStopPoll();egRememberPending(request);egState.busy=true;document.querySelectorAll('#egContent button,#egContent input').forEach(n=>n.disabled=true);egRecovery();egMessage('⏳ Сохраняем…');
  try{const r=await egApi({op:request.op,...request.fields});if(owner!==egOwner())return;egRememberPending(null);egState.creating=false;egState.editing=false;egState.drafts={};
   if(r.match){if(!egState.catalogRequested){egState.room=r.match.id;egState.game=r.match.game||'umk3';egState.tab='matches';}egUpdateMatch_(r.match);}
   egState.busy=false;const refreshed=await egLoad();if(owner===egOwner())egMessage(refreshed?'✅ Сохранено':'✅ Действие сохранено. Нажмите «Обновить» для проверки списка.');return r;
@@ -19287,7 +19333,7 @@ async function egMutate(op,fields={},recover=false){
 }
 function egTab(tab){if(egState.busy)return;const spec=EG_GAMES[egState.game];if(spec&&(spec.kind==='solo'&&tab!=='games'||!spec.formats.includes('versus')&&['leaders','badges'].includes(tab)))return;if(egCloseGame(false)===false)return;egState.tab=tab;egState.room='';egState.creating=false;egState.editing=false;egMessage('');egRender();}
 function egRender(){
- document.querySelectorAll('.eg-bottom-navigation button').forEach(b=>b.disabled=egState.busy);if(egGame)return;
+ if(egGame)return;
  const content=document.getElementById('egContent');content.replaceChildren();const selected=EG_GAMES[egState.game];document.querySelector('#screen-entertainment h2').textContent=selected?selected.title:'🎮 Развлечения';
  const back=document.querySelector('#screen-entertainment .eg-toolbar button');back.textContent=selected?'🎮 Все игры':'🔚 Главное меню';back.classList.toggle('eg-catalog-return',!!selected);if(selected)delete back.dataset.viewMainMenu;back.onclick=()=>{if(selected)void openEntertainment();else egNavigateHome();};egRenderGameSwitcher();
  document.querySelector('#screen-entertainment .eg-tabs').hidden=!selected||selected.kind==='solo';const ranked=!!selected&&selected.formats.includes('versus');document.getElementById('egTabMatches').textContent=selected?.kind==='coop'?'🤝 Совместные игры':'🎯 Мои матчи';document.getElementById('egTabLeaders').hidden=!ranked;document.getElementById('egTabBadges').hidden=!ranked;
