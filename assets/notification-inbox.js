@@ -227,6 +227,7 @@ html[data-app-theme="light"] #iiNotificationsDialog {
 #iiNotificationsDialog .ii-personal-inbox p {
   margin:0; padding:10px 12px 0; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere
 }
+#iiNotificationsDialog .ii-inbox-open-section { margin:0 12px 8px; padding:7px 11px; border:1px solid var(--border-color,#777); border-radius:8px; background:transparent; color:inherit; font:inherit; cursor:pointer }
 #iiNotificationsDialog .ii-inbox-row-footer {
   display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 12px 10px
 }
@@ -248,6 +249,21 @@ html[data-app-theme="light"] #iiNotificationsDialog {
 }
 `;
   document.head.append(style);
+  const bulkStyle = element('style');
+  bulkStyle.textContent = `
+#iiNotificationsDialog .ii-bulk-actions { display:flex; align-items:center; gap:8px; margin-left:auto }
+#iiNotificationsDialog .ii-bulk-count { color:var(--text-secondary); font-size:12px; }
+#iiNotificationsDialog .ii-bulk-remove { min-width:38px; height:38px; border:1px solid var(--danger); color:var(--danger); border-radius:10px; background:transparent; cursor:pointer }
+#iiNotificationsDialog .ii-bulk-select { background:transparent; color:var(--accent-ink); border:0; padding:6px; cursor:pointer }
+#iiNotificationsDialog .ii-bulk-checkbox { flex:0 0 20px; width:20px; height:20px; margin:0; accent-color:var(--accent); cursor:pointer }
+#iiNotificationsDialog [hidden].ii-bulk-checkbox, #iiNotificationsDialog [hidden].ii-bulk-bar { display:none }
+#iiNotificationsDialog[data-bulk-select] .ii-inbox-swipe-face > .dropdown-arrow { display:none !important }
+#iiNotificationsDialog .ii-bulk-bar { margin:0 14px 14px; padding:10px; border:1px solid var(--card-border); border-radius:10px; background:var(--surface-dark); flex:none }
+#iiNotificationsDialog .ii-bulk-bar-line { display:flex; gap:12px; align-items:center; justify-content:space-between }
+#iiNotificationsDialog .ii-bulk-bar button { color:var(--accent-ink); background:transparent; cursor:pointer; border:0; font-weight:700; padding:6px }
+#iiNotificationsDialog .ii-bulk-bar progress { width:100%; height:4px; accent-color:var(--accent) }
+`;
+  document.head.append(bulkStyle);
   function showResult(message, title = 'Личные уведомления') {
     const modal = element('dialog');
     modal.id = 'iiChannelResult';
@@ -383,6 +399,7 @@ html[data-app-theme="light"] #iiNotificationsDialog {
   let inbox = null;
   let renderInbox = () => {};
   let openInboxEntry = null;
+  let showInbox = null;
   let pendingNotificationId = null;
   if (android) {
     try {
@@ -412,7 +429,8 @@ html[data-app-theme="light"] #iiNotificationsDialog {
       badge.setAttribute('aria-hidden', 'true');
       bell.append(badge);
     }
-    const pendingReads = (inbox?.entries || []).filter(entry => !entry.read_at && inbox.reading.has(String(entry.id))).length;
+    const pendingReads = (inbox?.entries || []).filter(entry => !entry.read_at
+      && (inbox.reading.has(String(entry.id)) || inbox.bulk?.ids.has(String(entry.id)))).length;
     const unread = Math.max(0, (inbox?.unread || 0) - pendingReads);
     badge.hidden = !unread;
     const label = unread > 99 ? '99+' : String(unread);
@@ -439,6 +457,7 @@ html[data-app-theme="light"] #iiNotificationsDialog {
     if ((inbox?.owner || null) === owner) return inbox;
     if (inbox) {
       inbox.controller?.abort();
+      inbox.opening?.controller.abort();
       clearInboxCache();
     }
     inbox = null;
@@ -452,7 +471,7 @@ html[data-app-theme="light"] #iiNotificationsDialog {
         owner, entries: canRestore ? saved.entries : null,
         unread: canRestore ? readCount(saved.unread, saved.entries) : 0,
         checkedAt: canRestore ? saved.checkedAt : 0, attemptedAt: 0, attemptedFocusId: null,
-        focusedId: null, reading: new Set(),
+        focusedId: null, opening: null, openError: null, reading: new Set(),
         revision: 0, error: false, controller: null, refreshAgain: false
       };
     }
@@ -460,18 +479,105 @@ html[data-app-theme="light"] #iiNotificationsDialog {
     return inbox;
   }
 
+  function noticeTarget(notice) {
+    const item = String(notice.item_id || '');
+    const period = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(item) ? item : '';
+    const revision = /^[a-z0-9_-]{1,100}$/i.test(item) ? item : '';
+    switch (notice.section) {
+      case 'schedule':
+        return typeof openMySchedule === 'function' && (() => openMySchedule(true));
+      case 'shiftSwap':
+        return /^[a-f0-9]{24}$/.test(item) && typeof openShiftSwapDetail === 'function' && (() => openShiftSwapDetail(item));
+      case 'refarb':
+      case 'refarbManager': {
+        if (typeof openRefarb !== 'function') return null;
+        const manager = notice.section === 'refarbManager';
+        return (manager ? typeof rfUiManager === 'function' && rfUiManager() : typeof rfUiAssigned === 'function' && rfUiAssigned())
+          && (() => openRefarb(manager));
+      }
+      case 'salary':
+        return typeof openMySalary === 'function' && (() => openMySalary(period));
+      case 'agency':
+        return typeof openMyPayout === 'function' && (() => openMyPayout('agency', period));
+      case 'payrollReview':
+      case 'payoutReview':
+        return typeof managementAllowed === 'function' && managementAllowed() && typeof openPayrollManagement === 'function'
+          && (() => openPayrollManagement(revision, notice.section === 'payoutReview' ? 'swap' : 'salary'));
+      case 'employees':
+        return typeof managementAllowed === 'function' && managementAllowed() && typeof openAdminEmployees === 'function'
+          && (() => openAdminEmployees());
+      case 'returnsPersonal':
+        return typeof openReturnsHub === 'function' && (() => openReturnsHub('pending'));
+      case 'tmcRequest':
+        return typeof openTmcRequest === 'function' && (() => openTmcRequest());
+      case 'tmcManage':
+        return typeof managementAllowed === 'function' && managementAllowed() && typeof openTmcRequestsManagement === 'function'
+          && (() => openTmcRequestsManagement());
+      case 'hours':
+        return typeof openMyHours === 'function' && (() => openMyHours());
+      case 'debts':
+        return typeof openActDebts === 'function' && (() => openActDebts());
+      default:
+        return null;
+    }
+  }
+
   function canShowPush() {
     return !document.hidden && !document.documentElement.hasAttribute('data-ii-startup')
       && document.body.dataset.viewAuth !== 'true' && !!openInboxEntry;
   }
 
-  function showPendingNotification(session) {
-    if (!pendingNotificationId || session.focusedId !== pendingNotificationId || !canShowPush()) return;
+  async function showPendingNotification(user, session, retry = false) {
+    if (!pendingNotificationId || !canShowPush()) return;
     const id = pendingNotificationId;
-    if (!openInboxEntry(id)) {
-      session.focusedId = null;
-      showResult('Уведомление недоступно для этой учётной записи.', 'Уведомления');
+    if (session.entries?.some(notice => String(notice.id) === id)) {
+      session.opening?.controller.abort();
+      session.opening = null;
+      session.openError = null;
+      session.focusedId = id;
+      renderInbox();
+      if (openInboxEntry(id)) clearPendingNotification();
+      return;
     }
+    if (session.opening?.id === id || (!retry && session.openError === id)) return;
+    session.opening?.controller.abort();
+    const controller = new AbortController();
+    const opening = { id, controller };
+    session.opening = opening;
+    session.openError = null;
+    showInbox?.();
+    renderInbox();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    try {
+      const result = await request(user, 'open', {notificationId: id}, controller.signal);
+      if (inbox !== session || session.opening !== opening || pendingNotificationId !== id) return;
+      if (result.notification === null) {
+        clearPendingNotification();
+        showResult('Уведомление недоступно для этой учётной записи.', 'Уведомления');
+        return;
+      }
+      if (String(result.notification?.id) !== id) throw new Error('Получено другое уведомление.');
+      session.focusedId = id;
+      if (!(session.entries || []).some(notice => String(notice.id) === id)) {
+        session.entries = [result.notification, ...(session.entries || [])];
+      }
+    } catch (_) {
+      if (inbox === session && session.opening === opening && pendingNotificationId === id) session.openError = id;
+    } finally {
+      clearTimeout(timeout);
+      if (session.opening === opening) {
+        session.opening = null;
+        if (inbox === session) {
+          renderInbox();
+          if (!session.openError && pendingNotificationId === id && canShowPush() && openInboxEntry(id)) {
+            clearPendingNotification();
+          }
+        }
+      }
+    }
+  }
+
+  function clearPendingNotification() {
     pendingNotificationId = null;
     try { localStorage.removeItem(pendingNotificationKey); } catch (_) {}
   }
@@ -484,9 +590,8 @@ html[data-app-theme="light"] #iiNotificationsDialog {
       if (force) session.refreshAgain = true;
       return;
     }
-    showPendingNotification(session);
-    const requestedId = canShowPush() ? pendingNotificationId : null;
-    const focusId = requestedId || (document.getElementById('iiNotificationsDialog')?.open ? session.focusedId : null);
+    void showPendingNotification(user, session, force);
+    const focusId = document.getElementById('iiNotificationsDialog')?.open ? session.focusedId : null;
     if (session.controller) {
       if (force || (focusId && session.attemptedFocusId !== focusId)) session.refreshAgain = true;
       return;
@@ -495,7 +600,7 @@ html[data-app-theme="light"] #iiNotificationsDialog {
     session.refreshAgain = false;
     const now = Date.now();
     const repeated = session.attemptedFocusId === focusId && now - session.attemptedAt < 5000;
-    if (!force && (repeated || (!requestedId && now - session.checkedAt < inboxRefreshAge))) return;
+    if (!force && (repeated || now - session.checkedAt < inboxRefreshAge)) return;
     session.attemptedAt = now;
     session.attemptedFocusId = focusId;
     session.error = false;
@@ -508,9 +613,10 @@ html[data-app-theme="light"] #iiNotificationsDialog {
       const result = await request(user, 'inbox', focusId ? { focusId } : {}, controller.signal);
       if (inbox !== session || account()?.key !== user.key || revision !== session.revision) return;
       if (!Array.isArray(result.notifications)) throw new Error('Не удалось загрузить уведомления.');
-      session.entries = result.notifications;
+      const focused = session.entries?.find(entry => String(entry.id) === session.focusedId);
+      session.entries = focused && !result.notifications.some(entry => String(entry.id) === session.focusedId)
+        ? [...result.notifications, focused] : result.notifications;
       session.unread = readCount(result.unreadCount, session.entries);
-      session.focusedId = focusId;
       session.checkedAt = Date.now();
       persistInbox(session);
     } catch (_) {
@@ -520,7 +626,7 @@ html[data-app-theme="light"] #iiNotificationsDialog {
       session.controller = null;
       if (inbox === session) {
         renderInbox();
-        showPendingNotification(session);
+        void showPendingNotification(user, session);
         if (session.refreshAgain) {
           session.refreshAgain = false;
           void refreshInbox(true);
@@ -591,7 +697,7 @@ html[data-app-theme="light"] #iiNotificationsDialog {
     summary.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
       suppressClick = false;
-      if (pointer || card.dataset.deleteState || !swipeFace.contains(event.target)) return;
+      if (pointer || card.dataset.deleteState || card.closest('[data-bulk-select]') || !swipeFace.contains(event.target)) return;
       pointer = {
         id: event.pointerId, x: event.clientX, y: event.clientY,
         threshold: Math.min(96, Math.max(52, card.clientWidth * .25)),
@@ -781,10 +887,109 @@ html[data-app-theme="light"] #iiNotificationsDialog {
     empty.append(retry);
     const live = element('span', 'ii-inbox-sr');
     live.setAttribute('role', 'status');
-    dialog.append(list, live);
+    const heading = dialog.querySelector('.ii-notifications-heading');
+    const close = dialog.querySelector('.ii-notifications-close');
+    if (!heading || !close) return;
+    const actions = element('div', 'ii-bulk-actions');
+    const selectButton = element('button', 'ii-bulk-select', 'Выбрать');
+    selectButton.type = 'button';
+    const count = element('span', 'ii-bulk-count');
+    const deleteButton = element('button', 'ii-bulk-remove', '🗑');
+    deleteButton.type = 'button';
+    deleteButton.setAttribute('aria-label', 'Удалить выбранные уведомления');
+    actions.append(selectButton, count, deleteButton);
+    close.before(actions);
+    const bulkBar = element('div', 'ii-bulk-bar');
+    bulkBar.hidden = true;
+    const bulkLine = element('div', 'ii-bulk-bar-line');
+    const bulkText = element('span');
+    bulkText.setAttribute('role', 'status');
+    const bulkUndo = element('button', '', 'Отмена');
+    bulkUndo.type = 'button';
+    const bulkProgress = element('progress');
+    bulkProgress.max = inboxUndoMs;
+    bulkProgress.setAttribute('aria-label', 'Время на отмену');
+    bulkLine.append(bulkText, bulkUndo);
+    bulkBar.append(bulkLine, bulkProgress);
+    dialog.append(list, bulkBar, live);
     const rows = new Map();
+    const selected = new Set();
+    let selecting = false;
+    let bulkError = '';
     let displayedOwner = null;
     const formatDate = new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' });
+    function clearSelection() {
+      selected.clear();
+      selecting = false;
+    }
+    function flipSelection(id) {
+      if (selected.has(id)) selected.delete(id);
+      else selected.add(id);
+      selecting = selected.size > 0;
+      renderInbox();
+    }
+    selectButton.onclick = () => {
+      if (selecting) clearSelection();
+      else selecting = true;
+      renderInbox();
+    };
+    dialog.addEventListener('close', () => {
+      clearSelection();
+      renderInbox();
+    });
+    bulkUndo.onclick = () => {
+      const pending = inbox?.bulk;
+      if (!pending || pending.sending) return;
+      clearTimeout(pending.timer);
+      clearInterval(pending.tick);
+      inbox.bulk = null;
+      live.textContent = 'Удаление отменено.';
+      renderInbox();
+    };
+    deleteButton.onclick = () => {
+      const user = account();
+      const session = selectInbox(user);
+      if (!session || session.bulk || !selected.size) return;
+      const ids = new Set(selected);
+      clearSelection();
+      bulkError = '';
+      const deadline = Date.now() + inboxUndoMs;
+      const pending = {ids, deadline, sending: false};
+      session.bulk = pending;
+      pending.tick = setInterval(() => {
+        if (inbox !== session) { clearInterval(pending.tick); return; }
+        bulkProgress.value = Math.max(0, deadline - Date.now());
+      }, 100);
+      pending.timer = setTimeout(async () => {
+        clearInterval(pending.tick);
+        if (inbox !== session || account()?.key !== user.key) return;
+        pending.sending = true;
+        renderInbox();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15_000);
+        try {
+          await request(user, 'dismissMany', {notificationIds: [...ids]}, controller.signal);
+          if (inbox !== session || account()?.key !== user.key) return;
+          const entries = session.entries || [];
+          session.unread = Math.max(0, session.unread - entries.filter(entry => ids.has(String(entry.id)) && !entry.read_at).length);
+          session.entries = entries.filter(entry => !ids.has(String(entry.id)));
+          session.revision++;
+          if (session.controller) session.refreshAgain = true;
+          persistInbox(session);
+          live.textContent = 'Выбранные уведомления удалены.';
+        } catch (_) {
+          if (inbox === session) bulkError = 'Не удалось подтвердить удаление. Попробуйте снова.';
+        } finally {
+          clearTimeout(timeout);
+          if (inbox === session) {
+            session.bulk = null;
+            renderInbox();
+          }
+        }
+      }, inboxUndoMs);
+      renderInbox();
+      bulkUndo.focus({preventScroll:true});
+    };
 
     renderInbox = () => {
       renderUnreadBadge();
@@ -795,8 +1000,23 @@ html[data-app-theme="light"] #iiNotificationsDialog {
         rows.clear();
         list.replaceChildren();
         live.textContent = '';
+        bulkError = '';
+        clearSelection();
       }
-      const entries = inbox?.entries || [];
+      const opening = inbox?.opening || inbox?.openError;
+      const bulk = inbox?.bulk;
+      const entries = opening ? [] : (inbox?.entries || []).filter(entry => !bulk?.ids.has(String(entry.id)));
+      dialog.toggleAttribute('data-bulk-select', selecting);
+      count.hidden = !selected.size;
+      count.textContent = selected.size ? 'Выбрано ' + selected.size : '';
+      deleteButton.hidden = !selected.size;
+      selectButton.hidden = android || (!selecting && (!entries.length || !!bulk));
+      selectButton.textContent = selecting ? 'Отмена' : 'Выбрать';
+      bulkBar.hidden = !bulk && !bulkError;
+      bulkText.textContent = bulk ? (bulk.sending ? 'Удаляем…' : 'Удалено ' + bulk.ids.size) : bulkError;
+      bulkUndo.hidden = !bulk || bulk.sending;
+      bulkProgress.hidden = !bulk || bulk.sending;
+      if (bulk) bulkProgress.value = Math.max(0, bulk.deadline - Date.now());
       const nextIds = new Set(entries.map(notice => String(notice.id)));
       for (const [id, row] of rows) {
         if (!nextIds.has(id) && row.card.dataset.deleteState !== 'collapsing') {
@@ -820,7 +1040,50 @@ html[data-app-theme="light"] #iiNotificationsDialog {
           const title = element('span', 'ii-inbox-row-title');
           const arrow = element('span', 'dropdown-arrow', '▼');
           arrow.setAttribute('aria-hidden', 'true');
+          const check = element('input', 'ii-bulk-checkbox');
+          check.type = 'checkbox';
+          check.setAttribute('aria-label', 'Выбрать уведомление');
+          check.hidden = true;
+          check.addEventListener('click', event => event.stopPropagation());
+          check.addEventListener('change', () => flipSelection(id));
+          let held = false;
+          let hold = null;
+          let origin = null;
+          function cancelHold() { clearTimeout(hold); hold = null; }
+          summary.addEventListener('pointerdown', event => {
+            held = false;
+            if (event.pointerType !== 'touch' || selecting || inbox?.bulk || card.dataset.deleteState) return;
+            origin = [event.clientX, event.clientY];
+            hold = setTimeout(() => {
+              held = true;
+              flipSelection(id);
+            }, 500);
+          });
+          summary.addEventListener('pointermove', event => {
+            if (hold && Math.hypot(event.clientX - origin[0], event.clientY - origin[1]) > 9) cancelHold();
+          });
+          for (const event of ['pointerup', 'pointercancel', 'pointerleave']) summary.addEventListener(event, cancelHold);
+          summary.addEventListener('contextmenu', event => { if (held || selecting) event.preventDefault(); });
+          summary.addEventListener('click', event => {
+            if (event.target === check) return;
+            if (held || selecting) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              if (!held) flipSelection(id);
+              held = false;
+            }
+          }, true);
           const body = element('p');
+          const targetButton = element('button', 'ii-inbox-open-section', 'Открыть раздел');
+          targetButton.type = 'button';
+          targetButton.addEventListener('click', () => {
+            const user = account();
+            if (selecting || !user || inbox?.owner !== JSON.stringify([user.endpoint, user.key]) || !row.notice) return;
+            const open = noticeTarget(row.notice);
+            if (!open) return;
+            dialog.close();
+            void open();
+          });
           const footer = element('div', 'ii-inbox-row-footer');
           const time = element('time');
           const remove = element('button', 'ii-inbox-delete', 'Удалить');
@@ -835,24 +1098,30 @@ html[data-app-theme="light"] #iiNotificationsDialog {
           const progress = element('span', 'ii-inbox-progress');
           progress.setAttribute('aria-hidden', 'true');
           pending.append(inboxBin(), countdown, undo, progress);
-          swipeFace.append(title, arrow);
+          swipeFace.append(title, arrow, check);
           summary.append(swipeTrack, swipeFace);
           footer.append(time, remove);
-          details.append(summary, body, footer);
+          details.append(summary, body, targetButton, footer);
           const error = element('p', 'ii-inbox-delete-error');
           error.hidden = true;
           error.setAttribute('role', 'alert');
           card.append(details, pending, error);
-          row = { card, details, summary, swipeFace, title, body, time, remove, pending, undo, countdown, progress, live, error, notice: null };
-          row.dispose = setupInboxDeletion(dialog, row, id);
+          row = { card, details, summary, swipeFace, title, arrow, check, body, targetButton, time, remove, pending, undo, countdown, progress, live, error, notice: null };
+          const disposeDelete = setupInboxDeletion(dialog, row, id);
+          row.dispose = () => { cancelHold(); disposeDelete(); };
           details.addEventListener('toggle', () => {
             if (details.open && dialog.open && card.isConnected && rows.get(id) === row) void markInboxRead(id);
           });
           rows.set(id, row);
         }
+        row.check.hidden = !selecting;
+        row.check.checked = selected.has(id);
+        row.arrow.hidden = selecting;
+        if (selecting) row.details.open = false;
         row.card.toggleAttribute('data-read', Boolean(notice.read_at) || inbox.reading.has(id));
+        row.targetButton.hidden = !noticeTarget(notice);
         if (!row.notice || row.notice.title !== notice.title || row.notice.body !== notice.body
-          || row.notice.created_at !== notice.created_at) {
+          || row.notice.created_at !== notice.created_at || row.notice.section !== notice.section || row.notice.item_id !== notice.item_id) {
           row.notice = notice;
           const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
           const lines = String(notice.body || '').trim().split(/\r?\n/);
@@ -875,9 +1144,15 @@ html[data-app-theme="light"] #iiNotificationsDialog {
         position = row.card.nextSibling;
       }
       empty.hidden = rows.size > 0;
-      retry.hidden = !inbox?.error;
+      retry.hidden = !inbox?.error && !inbox?.openError;
       if (empty.hidden) return;
-      if (!inbox) {
+      if (inbox?.opening) {
+        status.textContent = 'Уведомления';
+        message.textContent = 'Открываем уведомление…';
+      } else if (inbox?.openError) {
+        status.textContent = 'Не удалось открыть уведомление';
+        message.textContent = 'Проверьте подключение и нажмите «Повторить».';
+      } else if (!inbox) {
         status.textContent = 'Уведомления';
         message.textContent = 'Войдите в приложение, чтобы увидеть уведомления.';
       } else if (inbox.entries) {
@@ -891,13 +1166,16 @@ html[data-app-theme="light"] #iiNotificationsDialog {
         message.textContent = 'Загружаем…';
       }
     };
-    openInboxEntry = id => {
-      const row = rows.get(id);
-      if (!row) return false;
+    showInbox = () => {
       if (!dialog.open) {
         dialog.showModal();
         bellButton()?.setAttribute('aria-expanded', 'true');
       }
+    };
+    openInboxEntry = id => {
+      const row = rows.get(id);
+      if (!row) return false;
+      showInbox();
       row.details.open = true;
       row.summary.focus({ preventScroll: true });
       row.card.scrollIntoView({ block: 'start' });
