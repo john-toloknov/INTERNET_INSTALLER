@@ -3205,10 +3205,18 @@ html[data-app-layout=desktop] #screen-management-debts { max-width:var(--view-wi
 .return-selection-row #retKitDropdown > .dropdown-list { width:100%; }
 .return-selection-row #retKitDropdown .checkbox-label { min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .return-reason-picker { margin-bottom:12px; }
-.return-reason-picker .sx-field + .sx-field { margin-top:10px; }
+.return-reason-picker .sx-field + .sx-field { margin-top:12px; }
+.return-reason-picker .sx-field > label { margin:0 0 6px; }
 .return-reason-picker .dropdown-select-btn { width:100%; white-space:normal; text-align:left; }
 .return-reason-picker .dropdown-list { max-height:240px; overflow-y:auto; }
-.return-reason-picker textarea { margin:0; }
+.return-reason-picker textarea { display:block; width:100%; margin:0; font-family:inherit; font-weight:400; }
+html[data-app-layout] .return-reason-picker textarea { font-size:14px; }
+.return-reason-picker textarea::placeholder { font-weight:400; }
+.my-stock-defect { padding:0 12px 12px; }
+.my-stock-defect > .btn { width:auto; min-height:44px; }
+.my-stock-defect-form { display:grid; gap:10px; margin-top:10px; }
+.my-stock-defect-form .return-reason-picker { margin:0; }
+.my-stock-defect-state { margin:0; color:var(--text-secondary); }
 #egContent{container-type:inline-size;container-name:games-content}
 #vsWarehouseState.vs-message-loading{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:28px}
 #vsWarehouseState.vs-message-loading>.pw-hourglass{font-size:20px;color:var(--accent-ink)}.staff-board-table tbody>tr.is-selected>*{background:#d5efa0!important;color:#132600!important;box-shadow:inset 0 1px #92c335,inset 0 -1px #92c335}.staff-board-table tbody>tr{cursor:pointer}.city-debt-person[hidden]{display:none!important}.dropdown-arrow{display:inline-block;transition:transform .18s}.custom-dropdown.open>.dropdown-select-btn>.dropdown-arrow{transform:rotate(180deg)}[data-pu-metric]{border-bottom:3px solid var(--pu-metric)!important}[data-pu-metric=good]{--pu-metric:#43a333}[data-pu-metric=mild]{--pu-metric:#d1bd28}[data-pu-metric=warn]{--pu-metric:#ee8b17}[data-pu-metric=bad]{--pu-metric:#e54444}[data-pu-metric=bonus]{--pu-metric:#10aa8d}[data-pu-metric=none]{--pu-metric:#8799aa}
@@ -13091,9 +13099,10 @@ function sxReturnReason(kind,onChange){
  const other='Другая причина';
  const common=[...new Set([...SX_REASONS.router,...SX_REASONS.stb])].filter(reason=>reason!==other).concat(other);
  const options=()=>SX_REASONS[kind()]||common;
- const wrap=sxNode('div','return-reason-picker'),detailField=sxNode('label','sx-field');
+ const wrap=sxNode('div','return-reason-picker'),detailField=sxNode('div','sx-field');
  const detail=sxNode('textarea');detail.rows=3;detail.placeholder='Опишите причину возврата';
- detailField.append(sxNode('span','','Опишите другую причину'),detail);
+ const caption=sxNode('label','','Опишите другую причину');
+ detail.id='return-reason-detail-'+(++sxInstance);caption.htmlFor=detail.id;detailField.append(caption,detail);
  let original='';
  const choice=sxChoice('Причина возврата',options,()=>{
   original='';
@@ -13186,11 +13195,28 @@ function retHubCard(r){
  function field(label,value){const row=sxNode('div','return-hub-detail');row.append(sxNode('b','',label+' '),document.createTextNode(String(value||'—')));extra.append(row);}
  field('Источник:',(r.source||'—')+(r.ticket?' · Заявка №'+r.ticket:''));field('Адрес:',r.address);field('Комплектация:',r.kit);field('Причина возврата:',r.reason);if(r.boxNumber)field('Коробка №',r.boxNumber);
  details.append(summary,extra);card.append(details);
- if(r.state==='pending'){
-  const actions=sxNode('div','return-hub-card-actions'),button=sxNode('button','btn main-btn return-hub-submit','📦 Сдать');button.type='button';button.setAttribute('aria-label','Сдать оборудование '+model+', серийный номер '+r.series);
-  button.onclick=()=>{openReturnEquipmentForm();retDraftState.items=[r];retDraftApply(r);};actions.append(sxNode('span','return-hub-pending','⏳ Ожидает оформления'),button);card.append(actions);
+ if(r.state==='pending'||r.state==='confirming'&&r.stockDefect){
+  const actions=sxNode('div','return-hub-card-actions'),button=sxNode('button','btn main-btn return-hub-submit',r.state==='confirming'?'🔄 Проверить сдачу':'📦 Сдать');button.type='button';button.setAttribute('aria-label','Сдать оборудование '+model+', серийный номер '+r.series);
+  button.onclick=()=>{if(r.stockDefect){if(r.state==='confirming')retConfirmStockDefect(r,button);else ctConfirm('Сдать оборудование?',model+' · '+r.series+'\nПодтвердите фактическую передачу оборудования.',()=>retConfirmStockDefect(r,button));return;}openReturnEquipmentForm();retDraftState.items=[r];retDraftApply(r);};
+  actions.append(sxNode('span','return-hub-pending',r.state==='confirming'?'⏳ Сдача оформляется':'⏳ Ожидает оформления'),button);card.append(actions);
  }else if(r.state==='confirming'){const notice=sxNode('div','return-hub-card-actions');notice.append(sxNode('span','return-hub-pending','⏳ Оформление проверяется. Обновите список.'));card.append(notice);}
  return card;
+}
+async function retConfirmStockDefect(record,button){
+ const owner=managementOwnerKey(),url=CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ if(button.disabled){clearTimeout(timer);return;}
+ button.disabled=true;
+ try{
+  const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:controller.signal,body:JSON.stringify({action:'stockDefectConfirm',draftId:record.id,draftVersion:record.version})});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();if(owner!==managementOwnerKey())return;
+  if(data.status!=='success'&&data.status!=='pending')throw Error(data.message||'Не удалось оформить сдачу');
+  myStockRead=null;invalidateEquipmentSnapshots();retHubState.loadedAt=0;
+  if(data.status==='success'){const card=[...document.querySelectorAll('#myEquipmentList [data-stock-return-id]')].find(node=>node.dataset.stockReturnId===record.id);card?.closest('.act-debts-entry')?.remove();}
+  await retHubLoad(true);
+  if(owner===managementOwnerKey())showBeelineModal(data.status==='success'?'Возврат оформлен':'Сдача проверяется',data.message||'',data.status==='success'?'✅':'⏳');
+ }catch(e){if(owner===managementOwnerKey())showBeelineModal('Сдача оборудования',e.name==='AbortError'?'Обновите список и проверьте эту сдачу.':e.message,'⚠️');}
+ finally{clearTimeout(timer);button.disabled=false;}
 }
 function retHubRender(){
  const hub=retHubInit();if(!hub)return;hub.nav.replaceChildren();
@@ -14058,7 +14084,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
     let actDebtsPending = null;
     const ACT_DEBTS_CACHE_MS = 60000;
     // Выполняет запрос город чтение Jsonp.
-    function requestCityReadJsonp(url, fields, prefix) {
+    function requestCityReadJsonp(url, fields, prefix, timeout=60000) {
         return new Promise((resolve, reject) => {
             const callback = prefix + (window.crypto?.randomUUID?.().replaceAll('-', '') || Math.random().toString(36).slice(2));
             const script = document.createElement('script');
@@ -14069,7 +14095,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
                 clearTimeout(timer); script.remove(); delete window[callback];
                 if (error) reject(error); else resolve(data);
             };
-            const timer = setTimeout(() => finish(new Error('Сервер города не ответил. Попробуйте обновить список.')), 60000);
+            const timer = setTimeout(() => finish(new Error('Сервер города не ответил. Попробуйте обновить список.')), timeout);
             window[callback] = data => finish(null, data);
             script.onerror = () => finish(new Error('Не удалось подключиться к скрипту вашего города.'));
             const target = new URL(url);
@@ -14256,7 +14282,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         list.appendChild(state);
     }
     // Показывает свои оборудование.
-    function renderMyEquipmentBeforeWarehouse(items){iiRenderEquipmentGroups(document.getElementById('myEquipmentList'),items);}
+    function renderMyEquipmentBeforeWarehouse(items){iiRenderEquipmentGroups(document.getElementById('myEquipmentList'),items,true);}
     // Показывает свои оборудование.
     function openMyEquipment() {
         if (currentUser?.role === 'Стажер') return;
@@ -14267,47 +14293,70 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         switchScreen('screen-my-equipment');
         loadMyEquipment();
     }
-    // Получает свои оборудование.
-    async function loadMyEquipment() {
-        const request = ++myEquipmentRequest;
-        const user = currentUser;
-        const owner=managementOwnerKey(),previous=document.getElementById('myEquipmentList').dataset.owner===owner;
-        const name = user?.fullName;
-        const city = user?.city;
-        const url = CITIES_CONFIG[city]?.reportsScriptUrl;
-        if(!previous){document.getElementById('myEquipmentCount').textContent = '—';document.getElementById('myEquipmentBreakdown').replaceChildren();}
-        document.getElementById('myEquipmentSubtitle').textContent = previous?'Обновляем остатки…':'Ищем ваши остатки';
-        document.getElementById('myEquipmentUser').textContent = name && city ? name + ' · ' + city : '';
-        if(!previous)document.getElementById('myEquipmentList').innerHTML = liveLoading('Проверяем оборудование и кабель...');
-        try {
-            if (!name || !city || !isConfiguredCityUrl(url)) throw new Error('Нет данных пользователя или ссылки скрипта его города.');
-            const response = await requestMyEquipment(url, name, city, {fresh:true});
-            if (request !== myEquipmentRequest || owner!==managementOwnerKey() || currentUser?.fullName !== name || currentUser?.city !== city) return;
-            if (response?.status !== 'success' || !Array.isArray(response.items) || response.city !== city)
-                throw new Error(response?.message || 'Не удалось прочитать остатки оборудования.');
-            document.getElementById('myEquipmentCount').textContent = response.items.length+(response.consumables?.length||0);
-            document.getElementById('myEquipmentSubtitle').textContent = response.items.length||response.consumables?.length ? 'Позиций в наличии' : 'Остатков нет';
-            document.getElementById('myEquipmentList').dataset.owner=owner;
-            const counts = { 'Кабель': 0, 'Роутеры': 0, 'Приставки': 0 };
-            let cableMeters = 0;
-            for (const item of response.items) {
-                if (!Object.hasOwn(counts, item.type)) continue;
-                counts[item.type]++;
-                if (item.type === 'Кабель') cableMeters += Number(String(item.meters ?? 0).replace(',', '.')) || 0;
-            }
-            const breakdown = document.getElementById('myEquipmentBreakdown');breakdown.replaceChildren();
-            breakdown.appendChild(actDebtsNode('span', '', 'Кабель: ' + counts['Кабель']));
-            breakdown.appendChild(actDebtsNode('span', '', 'Метраж: ' + new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(cableMeters) + ' м'));
-            breakdown.appendChild(actDebtsNode('span', '', 'Роутеры: ' + counts['Роутеры']));
-            breakdown.appendChild(actDebtsNode('span', '', 'Приставки: ' + counts['Приставки']));
-            if (response.items.length || response.consumables?.length) renderMyEquipment(response.items,response.consumables||[]);
-            else renderMyEquipment([],[]);
-        } catch (error) {
-            if (request !== myEquipmentRequest) return;
-            if(owner!==managementOwnerKey())return;
-            document.getElementById('myEquipmentSubtitle').textContent = previous?'⚠️ Обновление не выполнено. Показаны ранее загруженные остатки.':'Не удалось загрузить';
-            if(!previous)myEquipmentState('⚠️', error.message || 'Ошибка загрузки. Нажмите «Обновить».');
+    let myStockRead=null;
+    function readMyStockPart(url,city,part){
+        return requestCityReadJsonp(url,{action:'getMyEquipment',city,self:'1',stockView:'1',equipmentPart:part},'__beelineMyEquipmentCallback_',28000)
+            .then(result=>{
+                if(result?.status!=='success'||result.city!==city||!Array.isArray(result.items))throw Error(result?.message||'Не удалось прочитать остатки');
+                return result;
+            });
+    }
+    function paintMyStock(response,owner,subtitle){
+        const available=response.items.filter(item=>!item.returnState);
+        const count=available.length+(response.consumables?.length||0);
+        document.getElementById('myEquipmentCount').textContent=count;
+        document.getElementById('myEquipmentSubtitle').textContent=subtitle||(count?'Позиций в наличии':'Остатков нет');
+        document.getElementById('myEquipmentList').dataset.owner=owner;
+        const counts={'Кабель':0,'Роутеры':0,'Приставки':0};
+        let cableMeters=0;
+        for(const item of available){
+            if(!Object.hasOwn(counts,item.type))continue;
+            counts[item.type]++;
+            if(item.type==='Кабель')cableMeters+=Number(String(item.meters??0).replace(',','.'))||0;
         }
+        const breakdown=document.getElementById('myEquipmentBreakdown');
+        breakdown.replaceChildren(...['Кабель: '+counts['Кабель'],'Метраж: '+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(cableMeters)+' м','Роутеры: '+counts['Роутеры'],'Приставки: '+counts['Приставки']].map(text=>actDebtsNode('span','',text)));
+        renderMyEquipment(response.items,response.consumables||[]);
+    }
+    // Оборудование показывается по первому ответу, расходники загружаются параллельно.
+    async function loadMyEquipment(){
+        const request=++myEquipmentRequest,user=currentUser,owner=managementOwnerKey();
+        const list=document.getElementById('myEquipmentList'),previous=list.dataset.owner===owner;
+        const current=()=>request===myEquipmentRequest&&owner===managementOwnerKey();
+        const url=CITIES_CONFIG[user?.city]?.reportsScriptUrl;
+        if(!previous){
+            document.getElementById('myEquipmentCount').textContent='—';
+            document.getElementById('myEquipmentBreakdown').replaceChildren();
+            list.innerHTML=liveLoading('Проверяем оборудование и кабель…');
+        }
+        const subtitle=document.getElementById('myEquipmentSubtitle');
+        subtitle.textContent=previous?'Обновляем остатки…':'Ищем ваши остатки';
+        document.getElementById('myEquipmentUser').textContent=user?.fullName&&user?.city?user.fullName+' · '+user.city:'';
+        let job;
+        try{
+            if(!user?.city||!isConfiguredCityUrl(url))throw Error('Скрипт участка не настроен');
+            if(myStockRead?.owner===owner)job=myStockRead;
+            else{
+                job={owner,stock:readMyStockPart(url,user.city,'stock'),materials:readMyStockPart(url,user.city,'materials').then(value=>({value}),error=>({error}))};
+                myStockRead=job;
+            }
+            const stock=await job.stock;
+            if(!current()||myStockRead!==job)return;
+            if(!stock.stockView){paintMyStock(stock,owner);return;}
+            paintMyStock(stock,owner,'Загружаем расходники…');
+            const materials=await job.materials;
+            if(!current()||myStockRead!==job)return;
+            const supplies=materials.value?.consumables||[];
+            if(supplies.length){
+                vsRenderConsumables(list,supplies);
+                const count=document.getElementById('myEquipmentCount');count.textContent=Number(count.textContent)+supplies.length;
+            }
+            subtitle.textContent=materials.error?'Оборудование загружено. Расходники можно обновить.':Number(document.getElementById('myEquipmentCount').textContent)?'Позиций в наличии':'Остатков нет';
+        }catch(error){
+            if(!current())return;
+            subtitle.textContent=previous?'⚠️ Обновление не выполнено. Показаны ранее загруженные остатки.':'Не удалось загрузить';
+            if(!previous)myEquipmentState('⚠️',error.message);
+        }finally{if(job&&request===myEquipmentRequest&&myStockRead===job)myStockRead=null;}
     }
 
     // Получает отчёт статус один раз.
@@ -15282,7 +15331,7 @@ async function handleReturnEquipment(e) {
 
         if(res.status==='confirmationRequired'&&res.code==='RETURN_REPEAT_CONFIRMATION'){retShowRepeat_(res,returnFingerprint,e.target,owner);return;}
         if (res.status === 'success') {
-            retHubState.loadedAt=0;invalidateEquipmentSnapshots();retDraftState.completed=true;retDraftState.epoch++;clearTimeout(retDraftState.timer);
+            retHubState.loadedAt=0;myStockRead=null;invalidateEquipmentSnapshots();retDraftState.completed=true;retDraftState.epoch++;clearTimeout(retDraftState.timer);
             if (document.documentElement.dataset.appLayout === 'desktop') openReturnEquipmentForm();
             showBeelineModal("Успешно", "Возврат оборудования успешно зарегистрирован!", "✅", 
                 `<button class="btn main-btn" onclick="returnEquipmentSavedContinue();" style="margin-top:0;">Понятно</button>`
@@ -18156,8 +18205,8 @@ html[data-app-layout=mobile] #pprReportsPanel:has(.pr-selection:not([hidden])){p
 .pr-editor-row>.pr-field,.pr-editor-row>.my-report-field{grid-column:auto!important;width:auto!important;min-width:0;margin:0!important;align-self:end;padding:0!important}
 .pr-editor-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.6fr) 96px}
 .pr-editor-meta{grid-template-columns:140px 140px minmax(0,1fr) 132px minmax(0,1fr) 132px}
-.pr-editor-meta>[data-pr-col=E]{grid-column:1!important}.pr-editor-meta>[data-pr-col=F]{grid-column:2!important}.pr-editor-meta>[data-pr-col=Q]{grid-column:3!important}.pr-editor-meta>[data-pr-col=T]{grid-column:4!important}.pr-editor-meta>[data-pr-col=R]{grid-column:5!important}.pr-editor-meta>[data-pr-col=U]{grid-column:6!important}
-.pr-editor-meta>[data-pr-col=T]>span,.pr-editor-meta>[data-pr-col=U]>span{white-space:nowrap}
+.pr-editor-meta>[data-pr-col=E]{grid-column:1!important}.pr-editor-meta>[data-pr-col=F]{grid-column:2!important}.pr-editor-meta>[data-pr-field=staff1]{grid-column:3!important}.pr-editor-meta>[data-pr-field=rate1]{grid-column:4!important}.pr-editor-meta>[data-pr-field=staff2]{grid-column:5!important}.pr-editor-meta>[data-pr-field=rate2]{grid-column:6!important}
+.pr-editor-meta>[data-pr-field=rate1]>span,.pr-editor-meta>[data-pr-field=rate2]>span{white-space:nowrap}
 .pr-editor-cable{grid-template-columns:repeat(2,minmax(0,180px))}
 .pr-editor-materials{grid-template-columns:repeat(6,minmax(0,1fr)) repeat(2,minmax(0,1.5fr))}
 .pr-editor-stock{display:grid;grid-template-columns:minmax(0,180px) minmax(0,180px) repeat(6,minmax(0,.7fr)) repeat(2,minmax(0,1.3fr));gap:8px;align-items:end;min-width:0}.pr-editor-stock>.pr-editor-row{display:contents}.pr-editor-stock>.pr-editor-row>:is(.pr-field,.my-report-field){grid-column:auto!important;min-width:0}.pr-editor-row>.my-report-field>span{margin:0 0 4px}.my-report-fields.pr-arranged-editor{margin:0!important;padding:0!important}#myReportsContent:has(.pr-arranged-editor)>h3{margin:12px 0 8px}
@@ -18191,14 +18240,14 @@ html[data-app-layout=mobile] .pr-editor-main>[data-pr-col=B]{order:3;grid-column
 html[data-app-layout=mobile] .pr-editor-main>[data-pr-col=D]{order:4}
 html[data-app-layout=mobile] .pr-editor-meta>[data-pr-col=E]{order:5}
 html[data-app-layout=mobile] .pr-editor-meta>[data-pr-col=F]{order:6;grid-column:1/-1!important}
-html[data-app-layout=mobile] .pr-editor-meta>[data-pr-col=Q]{order:7;grid-column:1/-1!important}
-html[data-app-layout=mobile] .pr-editor-meta>[data-pr-col=T]{order:8}
-html[data-app-layout=mobile] .pr-editor-meta>[data-pr-col=R]{order:9;grid-column:1/-1!important}
-html[data-app-layout=mobile] .pr-editor-meta>[data-pr-col=U]{order:10}
+html[data-app-layout=mobile] .pr-editor-meta>[data-pr-field=staff1]{order:7;grid-column:1/-1!important}
+html[data-app-layout=mobile] .pr-editor-meta>[data-pr-field=rate1]{order:8}
+html[data-app-layout=mobile] .pr-editor-meta>[data-pr-field=staff2]{order:9;grid-column:1/-1!important}
+html[data-app-layout=mobile] .pr-editor-meta>[data-pr-field=rate2]{order:10}
 html[data-app-layout=mobile] .pr-editor-cable{order:11;grid-column:1/-1}
 html[data-app-layout=mobile] .pr-editor-materials{order:12;grid-column:1/-1}
 html[data-app-layout=mobile] .pr-editor-comment{order:13;grid-column:1/-1}
-html[data-app-layout=mobile] .pr-editor-comment>[data-pr-col=S]{grid-column:1/-1!important}
+html[data-app-layout=mobile] .pr-editor-comment>[data-pr-field=comment]{grid-column:1/-1!important}
 html[data-app-layout=mobile] .pr-confirm-actions.pr-edit-actions,html[data-app-layout=mobile] .my-report-save.pr-edit-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 html[data-app-layout=mobile] .pr-editor-row :is(input:not([type=checkbox]),.dropdown-select-btn,.app-date-trigger,textarea){font-size:16px;height:44px;min-height:44px;padding:10px 8px;margin:0!important;width:100%;box-sizing:border-box}
 html[data-app-layout=mobile] .pr-editor-row>:is(.pr-field,.my-report-field){display:flex;flex-direction:column;gap:6px;align-self:end;padding:0!important}
@@ -18236,7 +18285,45 @@ function prStaffName(value){return staffDropdownPerson({name:String(value||'')})
 function prStaffOption(node,value){const person=prState.staff.find(p=>p.value===value)||{name:value},details=staffDropdownPerson(person);staffDropdownOption(node,{...person,name:prStaffName(value)});const detail=node.querySelector('.staff-option-detail');if(detail){detail.textContent=details.role||'';detail.hidden=!details.role;}return node;}
 function openPprReports(){if(!prAllowed_())return;if(prState.editing)return prAskLeave();ctNavigate(async()=>{ctCloseDropdowns();ctCacheCurrent();const screen=document.getElementById('screen-admin-ppr-reports');switchScreen(screen.id);const tabs=screen.querySelector('.ct-tabs');tabs.replaceChildren();tabs.classList.toggle('pr-engineer-tabs',engineerAllowed());if(engineerAllowed())prMountEngineerTabs_(screen,'reports',tabs);for(const [key,label] of (engineerAllowed()?[]:CT_SECTIONS)){const b=ctNode('button','btn main-btn',label.replace(' FTTB/GPON','\nFTTB/GPON'));b.type='button';b.setAttribute('aria-pressed',String(key==='ppr'));b.onclick=()=>{if(prState.editing)return prAskLeave();if(key!=='ppr')ctOpenEditor('acts',key,'screen-admin-table');};tabs.append(b);}iiCtPprCounts(screen,tabs);await prLoad();});}
 function prAutosizeComment(grid){const area=grid.querySelector('textarea');if(!area)return;const fit=()=>{if(!area.isConnected)return;area.style.height='auto';area.style.height=Math.max(parseFloat(getComputedStyle(area).minHeight)||44,area.scrollHeight+area.offsetHeight-area.clientHeight)+'px';};area.addEventListener('input',fit);requestAnimationFrame(fit);if(typeof ResizeObserver!=='undefined'){let width=-1;const observer=new ResizeObserver(()=>{if(!area.isConnected){observer.disconnect();return;}if(area.clientWidth!==width){width=area.clientWidth;fit();}});observer.observe(area);}}
-function prArrangeEditor(grid){const fields=[...grid.querySelectorAll('[data-pr-col],[data-report-col]')];if(!fields.length)return;const byCol=new Map(fields.map(field=>[field.dataset.prCol||field.dataset.reportCol,field]));grid.classList.add('pr-arranged-editor');grid.replaceChildren();for(const [kind,cols] of [['main',['A','B','C','D']],['meta',['E','F','Q','T','R','U']],['cable',['G','H']],['materials',['I','J','K','L','M','P','N','O']],['comment',['S']]]){const row=ctNode('div','pr-editor-row pr-editor-'+kind);for(const col of cols){const field=byCol.get(col);if(field){field.dataset.prCol=col;const label={Q:'ФИО монтажника 1',R:'ФИО монтажника 2',T:'Часовая ставка 1',U:'Часовая ставка 2'}[col];if(label){const title=field.querySelector(':scope>span');if(title)title.textContent=label;field.querySelector('input,select,textarea')?.setAttribute('aria-label',label);}row.append(field);byCol.delete(col);}}if(row.children.length)grid.append(row);}for(const field of byCol.values())grid.append(field);const cable=grid.querySelector('.pr-editor-cable'),materials=grid.querySelector('.pr-editor-materials');if(cable&&materials){const stock=ctNode('div','pr-editor-stock');cable.before(stock);stock.append(cable,materials);}hsPrHeatLayout_(grid);prAutosizeComment(grid);}
+const PR_PERSON_LABELS={staff1:'ФИО монтажника 1',staff2:'ФИО монтажника 2',rate1:'Часовая ставка 1',rate2:'Часовая ставка 2',comment:'Комментарий'};
+function prFieldRole(label){
+ const text=String(label||'').trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+ if(/^(?:второй монтажник|фио (?:второго монтажника|монтажника\s*(?:№\s*)?2))$/.test(text))return 'staff2';
+ if(/^фио монтажника(?:\s*(?:№\s*)?1)?$/.test(text))return 'staff1';
+ if(/^(?:ставка второго монтажника|часовая ставка\s*(?:№\s*)?2(?: монтажника)?)$/.test(text))return 'rate2';
+ if(/^часовая ставка(?:\s*(?:№\s*)?1(?: монтажника)?)?$/.test(text))return 'rate1';
+ return text==='комментарий'?'comment':'';
+}
+function prStaffFieldValue(record,role){
+ const field=record.schema?.fields.find(item=>prFieldRole(item.label)===role);
+ return field?record.values[field.col]:'';
+}
+function prArrangeEditor(grid){
+ const fields=[...grid.querySelectorAll('[data-pr-col],[data-report-col]')];if(!fields.length)return;
+ const byField=new Map();
+ for(const field of fields){
+  const col=field.dataset.prCol||field.dataset.reportCol;
+  const role=prFieldRole(field.dataset.reportLabel||field.querySelector(':scope>span')?.textContent);
+  field.dataset.prCol=col;
+  if(role){
+   field.dataset.prField=role;
+   const title=field.querySelector(':scope>span');
+   if(title)title.textContent=PR_PERSON_LABELS[role];
+   field.querySelector('input,select,textarea')?.setAttribute('aria-label',PR_PERSON_LABELS[role]);
+  }
+  byField.set(role||col,field);
+ }
+ grid.classList.add('pr-arranged-editor');grid.replaceChildren();
+ for(const [kind,keys] of [['main',['A','B','C','D']],['meta',['E','F','staff1','rate1','staff2','rate2']],['cable',['G','H']],['materials',['I','J','K','L','M','P','N','O','Q','R']],['comment',['comment']]]){
+  const row=ctNode('div','pr-editor-row pr-editor-'+kind);
+  for(const key of keys){const field=byField.get(key);if(field){row.append(field);byField.delete(key);}}
+  if(row.children.length)grid.append(row);
+ }
+ for(const field of byField.values())grid.append(field);
+ const cable=grid.querySelector('.pr-editor-cable'),materials=grid.querySelector('.pr-editor-materials');
+ if(cable&&materials){const stock=ctNode('div','pr-editor-stock');cable.before(stock);stock.append(cable,materials);}
+ hsPrHeatLayout_(grid);prAutosizeComment(grid);
+}
 function prAddPhotoActions(r,actions,body,controls=[]){const blocks=body.matches('.pr-photo-blocks')?body:body.querySelector('.pr-photo-blocks');if(!blocks)return;for(const [section,title] of [['before','до'],['after','после']]){const heading=blocks.querySelector('[data-pr-section='+section+'] .pr-photo-heading');if(!heading)continue;const button=ctNode('button','btn action-btn pr-photo-add',r.photoAlbum?'📷 Добавить фото':'📷 Добавить '+title);button.type='button';button.disabled=!r.canEditPhotos;button.dataset.prPhotoAction=section;button.onclick=()=>{if(r.canEditPhotos)prChoosePhoto(r,section,null,blocks);};heading.append(button);controls.push(button);}}
 function prToolbarSync(){
  const host=prPanel();if(!host)return;
@@ -18252,9 +18339,9 @@ function prAskLeave(){prNote('Сначала сохраните изменени
 async function prLoad(force=false){if(!prAllowed_())return;if(prState.busy||prState.editing){if(prState.editing)prAskLeave();return;}const owner=managementOwnerKey(),epoch=++prState.epoch;if(prState.owner!==owner){prState.owner=owner;prState.inlineDrafts=new Map();prState.selection=new Set();prState.openCards=new Set();prState.batchPending=null;prState.hiddenUndo=null;prState.records=[];prState.staff=[];prState.filters={address:'',entrance:'',login:'',date:'',visibility:'',place:[],work:[],staff1:[],staff2:[]};if(rpMemoryOwner!==owner){prState.photos.clear();prState.photoPending.clear();prState.photoBytes=0;}prState.loaded=false;prState.active=null;}const cached=ctCacheOwner===owner?ctTabCache.get('ppr'):null;if(!force&&cached?.records){prState.records=cached.records;prState.staff=cached.staff;prState.loaded=true;}if(prState.loaded&&!force){if(!prPanel()?.children.length)prBuild();prToolbarSync();return;}prState.busy=true;prBuild();prNote('Загружаем отчёты ППР…',true);try{const result=await iiCtFetchGroup('ppr',{force});if(owner!==managementOwnerKey()||epoch!==prState.epoch)return;if(result.status!=='success'||!Array.isArray(result.records))throw Error('Сервер не подтвердил загрузку отчётов. Проверьте опубликованную версию скрипта.');prState.records=result.records;prState.staff=result.staff||[];prState.loaded=true;prState.limit=50;prBuild();prNote(prState.records.length?'':'Отчётов ППР пока нет.');}catch(e){if(owner===managementOwnerKey())prNote('⚠️ '+e.message);}finally{if(owner===managementOwnerKey()){prState.busy=false;prToolbarSync();}}}
 function prBuild(){const host=prPanel();host.replaceChildren();const top=ctNode('div','pr-toolbar'),title=ctNode('h3','','Отчёты ППР'),refresh=ctNode('button','btn action-btn app-refresh-button pr-refresh','🔄 Обновить');refresh.type='button';refresh.disabled=prState.busy;refresh.onclick=()=>prLoad(true);const tools=ctNode('div','pr-toolbar-actions'),download=ctNode('button','btn main-btn pr-toolbar-download','📥 Скачать PDF');download.type='button';download.onclick=()=>prDownload(download);const choose=ctNode('button','btn action-btn pr-select-all','☑️ Выбрать все');choose.type='button';choose.onclick=prSelectAll_;tools.append(choose,download,refresh);top.append(title,tools);const filters=ctNode('details','pr-filters ct-filter-panel'),summary=ctNode('summary'),grid=ctNode('div','pr-filter-grid');summary.append(ctNode('span','','🔎 Фильтры'),ctNode('span','dropdown-arrow','▼'));filters.append(summary,grid);const f=prState.filters;
  for(const [key,label] of [['address','Адрес'],['entrance','Подъезд'],['login','Логин'],['date','Дата']]){const wrap=ctNode('label','pr-field pr-filter-'+key),input=ctNode('input');wrap.append(ctNode('span','',label));input.type=key==='date'?'date':'search';input.value=f[key];input.setAttribute('aria-label','Фильтр: '+label);input.id='pr-filter-'+key;input.placeholder=key==='address'?'Улица, дом':key==='entrance'?'№':label;input.oninput=input.onchange=()=>{f[key]=input.value;prState.limit=50;prDraw();};wrap.append(input);if(key==='date'){const dates=ctNode('div','pr-date-filters');dates.append(wrap,prVisibilityFilter_());grid.append(dates);}else grid.append(wrap);}
- for(const [key,label,col] of [['place','Место проведения работ','B'],['work','Вид работ','C'],['staff1','ФИО монтажника 1','Q'],['staff2','ФИО монтажника 2','R']]){const options=()=>[...(key==='place'?prValues('place'):key==='work'?prValues('work'):prState.staff.filter(p=>p.installer).map(p=>p.value)),...prState.records.flatMap(r=>key.startsWith('staff')?[r.values[col]]:prSplit(r.values[col]))].filter(Boolean);const set=values=>{f[key]=values;prState.limit=50;prDraw();};if(key.startsWith('staff')){const people=[...new Set(options())].map(value=>({value,label:prStaffName(value),person:prState.staff.find(p=>p.value===value)||{name:prStaffName(value)}})),field=ctMultiFilter(label,'staffMulti',col,{options:people,values:()=>f[key],set,render:()=>{}});field.className='pr-field pr-filter-'+key;grid.append(field);}else grid.append(prMulti(label,options,()=>f[key],set));}
+ for(const [key,label,col] of [['place','Место проведения работ','B'],['work','Вид работ','C'],['staff1','ФИО монтажника 1'],['staff2','ФИО монтажника 2']]){const options=()=>[...(key==='place'?prValues('place'):key==='work'?prValues('work'):prState.staff.filter(p=>p.installer).map(p=>p.value)),...prState.records.flatMap(r=>key.startsWith('staff')?[prStaffFieldValue(r,key)]:prSplit(r.values[col]))].filter(Boolean);const set=values=>{f[key]=values;prState.limit=50;prDraw();};if(key.startsWith('staff')){const people=[...new Set(options())].map(value=>({value,label:prStaffName(value),person:prState.staff.find(p=>p.value===value)||{name:prStaffName(value)}})),field=ctMultiFilter(label,'staffMulti',col,{options:people,values:()=>f[key],set,render:()=>{}});field.className='pr-field pr-filter-'+key;grid.append(field);}else grid.append(prMulti(label,options,()=>f[key],set));}
  const actions=ctNode('div','pr-filter-actions'),reset=ctNode('button','btn danger-btn','Сбросить фильтры');reset.type='button';reset.onclick=()=>{if(prState.editing)return prAskLeave();for(const key of Object.keys(f))f[key]=Array.isArray(f[key])?[]:'';prBuild();prPanel().querySelector('.pr-filters').open=true;};actions.append(reset);filters.append(actions);const status=ctNode('p','pr-status'),count=ctNode('p','pr-count pr-muted'),list=ctNode('div','pr-list');status.setAttribute('role','status');host.append(top,filters,status,count,list);mountAppCalendars();prDraw();}
-function prMatches(r){const f=prState.filters,v=r.values,has=(value,query)=>String(value||'').toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru'));return (f.visibility==='hidden'?prIsHidden_(r):!prIsHidden_(r))&&has(v.A,f.address)&&has(v.D,f.entrance)&&has(v.E,f.login)&&(!f.date||ctNormalizeDate(v.F)===f.date)&&[['place','B'],['work','C'],['staff1','Q'],['staff2','R']].every(([key,col])=>!f[key].length||f[key].some(name=>key.startsWith('staff')?v[col]===name:prSplit(v[col]).includes(name)));}
+function prMatches(r){const f=prState.filters,v=r.values,has=(value,query)=>String(value||'').toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru'));return (f.visibility==='hidden'?prIsHidden_(r):!prIsHidden_(r))&&has(v.A,f.address)&&has(v.D,f.entrance)&&has(v.E,f.login)&&(!f.date||ctNormalizeDate(v.F)===f.date)&&[['place','B'],['work','C'],['staff1'],['staff2']].every(([key,col])=>!f[key].length||f[key].some(name=>key.startsWith('staff')?prStaffFieldValue(r,key)===name:prSplit(v[col]).includes(name)));}
 
 function prHiddenScope_(){return 'ii:ppr:hidden:v1:'+JSON.stringify([String(currentUser?.dwLogin||currentUser?.login||'').trim().toLowerCase(),String(currentUser?.city||'').trim().toLowerCase(),String(currentUser?.district||'')]);}
 function prHiddenStore_(){const scope=prHiddenScope_();if(prState.hiddenReports?.scope!==scope){let ids=[];try{const saved=JSON.parse(localStorage.getItem(scope)||'[]');if(Array.isArray(saved))ids=saved.filter(v=>typeof v==='string');}catch(ignore){}prState.hiddenReports={scope,ids:new Set(ids)};}return prState.hiddenReports;}
@@ -18539,7 +18626,7 @@ function prPhotoFetch(r,p,full){if(full)return prApi('photo',{...prPhotoIdentity
 
 
 function prPhotoBlocks(r,host,editing){if(editing&&r.canEditPhotos)pcDraft(r);const blocks=ctNode('div',r.photoAlbum?'pr-photo-blocks rp-photo-blocks':'pr-photo-blocks');for(const [section,title] of (r.photoAlbum?[['before','Фото отчет']]:[['before','До'],['after','После']])){const group=ctNode('section','pr-photo-group'),photos=(editing?pcItems(r):r.photos||[]).filter(p=>p.section===section),heading=ctNode('div','pr-photo-heading');group.dataset.prSection=section;heading.append(ctNode('strong','',title+' · '+photos.length+' фото'));group.append(heading);const list=ctNode('div','pr-photo-list');for(const p of photos){const item=ctNode('div','pr-photo-item'),frame=ctNode('div','pr-photo-frame'),button=ctNode('button','pr-photo-preview'),image=ctNode('img');button.type='button';button.disabled=true;button.setAttribute('aria-busy','true');button.setAttribute('aria-label','Увеличить фото '+title);button.innerHTML=liveLoading('Загружаем фото…');image.alt=title;const failed=()=>{if(!button.isConnected)return;button.setAttribute('aria-busy','false');button.disabled=true;button.textContent='Фото недоступно';};image.onload=()=>{if(!button.isConnected)return;button.replaceChildren(image);button.setAttribute('aria-busy','false');button.disabled=false;};image.onerror=failed;button.onclick=()=>prOpenGallery(r,section,p.key,editing);frame.append(button);item.append(frame);if(p.previewUrl)image.src=p.previewUrl;else prGetPhoto(r,p).then(data=>{if(button.isConnected)image.src=data;}).catch(failed);if(editing&&r.canEditPhotos){item.dataset.pcLocal=String(!!p.local);const edit=ctNode('button','btn action-btn pr-photo-replace','🔄 Заменить'),remove=ctNode('button','pr-photo-remove');edit.type=remove.type='button';if(p.preparing){edit.disabled=true;edit.textContent='⏳ Загружаем';edit.classList.add('pc-uploading');}remove.setAttribute('aria-label','Удалить фото '+title);remove.title='Удалить фото';edit.onclick=()=>prChoosePhoto(r,section,p,blocks);remove.onclick=()=>prConfirmPhoto(r,{kind:'remove',section,key:p.key},blocks);frame.append(remove);item.append(edit);}list.append(item);}if(!photos.length)list.append(ctNode('p','pr-muted',r.photoAlbum?'Фотографий пока нет':r.photos?.length?'Нет фотографий':'Фото не привязаны к отчёту. Для старых записей связь с Telegram могла не сохраниться.'));group.append(list);blocks.append(group);}host.append(blocks);if(editing)r._photoBlocks=blocks;if(editing)prAddPhotoActions(r,null,blocks);return blocks;}
-function prFieldEditor(r,field,changes,onchange=()=>{}){const original=String(r.values[field.col]||''),value=String(changes[field.col]??original),set=v=>{if(v===original)delete changes[field.col];else changes[field.col]=v;onchange();};if(['pprPlace','pprWork'].includes(field.type))return prMulti(field.label,()=>[...prValues(field.type==='pprPlace'?'place':'work'),...prSplit(value)],()=>prSplit(changes[field.col]??value),v=>set(v.join(', ')));if(field.type==='staff')return prStaffChoice(field,value,set);const wrap=ctNode('label','pr-field'),input=ctNode(field.col==='S'?'textarea':'input');if(input.tagName==='INPUT'){input.type=field.type==='date'?'date':'text';if(field.type==='number')input.inputMode='decimal';}input.value=field.type==='date'?ctNormalizeDate(value):value;input.setAttribute('aria-label',field.label);input.oninput=()=>set(input.value);wrap.append(ctNode('span','',field.label),input);return wrap;}
+function prFieldEditor(r,field,changes,onchange=()=>{}){const original=String(r.values[field.col]||''),value=String(changes[field.col]??original),set=v=>{if(v===original)delete changes[field.col];else changes[field.col]=v;onchange();};if(['pprPlace','pprWork'].includes(field.type))return prMulti(field.label,()=>[...prValues(field.type==='pprPlace'?'place':'work'),...prSplit(value)],()=>prSplit(changes[field.col]??value),v=>set(v.join(', ')));const role=prFieldRole(field.label);if(field.type==='staff'||role==='staff1'||role==='staff2')return prStaffChoice(field,value,set);const wrap=ctNode('label','pr-field'),input=ctNode(role==='comment'?'textarea':'input');if(input.tagName==='INPUT'){input.type=field.type==='date'?'date':'text';if(field.type==='number'||role==='rate1'||role==='rate2')input.inputMode='decimal';}input.value=field.type==='date'?ctNormalizeDate(value):value;input.setAttribute('aria-label',field.label);input.oninput=()=>set(input.value);wrap.append(ctNode('span','',field.label),input);return wrap;}
 function prEdit(r,body,card){
  if(prState.owner!==managementOwnerKey())return;const draft=prInlineDraft_(r),grid=ctNode('div','pr-editor');body.replaceChildren();
  for(const field of r.schema.fields){const editor=prFieldEditor(r,field,draft.changes,()=>prInlineSync_(r));editor.dataset.prCol=field.col;if(r.readonly.includes(field.col))editor.querySelectorAll('input,select,textarea,button').forEach(n=>n.disabled=true);grid.append(editor);}prArrangeEditor(grid);body.append(grid);prPhotoBlocks(r,body,true);
@@ -19719,14 +19806,59 @@ function iiRenderTmrManagement(root,data){
 }
 
 </script><script>
-function iiRenderEquipmentGroups(list,items) {
+function myStockDefectCard(entry){
+ const block=sxNode('div','my-stock-defect'),owner=managementOwnerKey();
+ if(entry.returnState){
+  if(entry.returnId)block.dataset.stockReturnId=entry.returnId;
+  block.append(sxNode('p','my-stock-defect-state',entry.returnState==='confirming'?'⏳ Сдача оформляется':'⏳ Ожидает сдачи'));
+  const go=sxNode('button','btn action-btn','Открыть возвраты');go.type='button';go.onclick=()=>openReturnsHub('pending');block.append(go);
+  return block;
+ }
+ const open=sxNode('button','btn danger-btn','Брак');
+ open.type='button';open.setAttribute('aria-expanded','false');block.append(open);
+ open.onclick=()=>{
+  if(block.querySelector('form'))return;
+  open.setAttribute('aria-expanded','true');open.hidden=true;
+  const form=sxNode('form','my-stock-defect-form'),kind=entry.type==='Приставки'?'stb':'router';
+  const kit=sxKit(kind,()=>{}),reason=sxReturnReason(()=>kind,()=>{});
+  const error=sxNode('p','my-stock-defect-state');error.setAttribute('role','status');
+  const mac=sxNode('input');
+  if(!entry.mac){mac.required=true;mac.autocomplete='off';mac.placeholder='Введите MAC с корпуса';mac.setAttribute('aria-label','MAC адрес');mac.oninput=()=>{mac.value=deviceInputMac(mac.value);};form.append(mac);}
+  form.append(kit.wrap,sxNode('p','my-stock-defect-state','Статус · Брак'),reason.wrap);
+  const actions=sxNode('div','common-nav-row'),cancel=sxNode('button','btn danger-btn','Отмена'),save=sxNode('button','btn main-btn','К сдаче');
+  cancel.type='button';save.type='submit';actions.append(cancel,save);form.append(error,actions);block.append(form);
+  cancel.onclick=()=>{form.remove();open.hidden=false;open.setAttribute('aria-expanded','false');open.focus();};
+  form.onsubmit=async event=>{
+   event.preventDefault();if(save.disabled||owner!==managementOwnerKey())return;
+   const address=deviceInputMac(entry.mac||mac.value),description=reason.get();
+   if(!/^[A-F0-9]{12}$/.test(address)||!kit.get()||!description){error.textContent='Проверьте MAC, комплектацию и причину возврата.';return;}
+   save.disabled=cancel.disabled=true;error.textContent='Сохраняем предварительный возврат…';
+   const url=CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+   try{
+    const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:controller.signal,body:JSON.stringify({action:'stockDefectDraft',type:entry.type,series:entry.serial,issueVersion:entry.issueVersion,mac:address,kit:kit.get(),reason:description})});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const data=await response.json();
+    if(data.status!=='success')throw Error(data.message||'Не удалось сохранить возврат');
+    if(owner!==managementOwnerKey())return;
+    form.remove();
+    const count=document.getElementById('myEquipmentCount');
+    if(/^\d+$/.test(count.textContent))count.textContent=Math.max(0,Number(count.textContent)-1);
+    block.replaceWith(myStockDefectCard({...entry,returnState:'pending',returnId:data.id}));
+    retHubState.loadedAt=0;invalidateEquipmentSnapshots();
+   }catch(e){if(owner===managementOwnerKey())error.textContent=e.name==='AbortError'?'Ответ не получен. Повторите «К сдаче» для этой выдачи.':e.message;}
+   finally{clearTimeout(timer);save.disabled=cancel.disabled=false;}
+  };
+ };
+ return block;
+}
+function iiRenderEquipmentGroups(list,items,personal=false) {
         list.replaceChildren();
         for (const type of ['Роутеры', 'Приставки', 'Кабель']) {
             const entries = items.filter(item => item.type === type);
 
             const group = actDebtsNode('section', 'act-debts-group');
             const title = actDebtsNode('div', 'act-debts-group-title', type);
-            title.appendChild(actDebtsNode('span', '', entries.length));
+            title.appendChild(actDebtsNode('span', '', personal?entries.filter(item=>!item.returnState).length:entries.length));
             group.appendChild(title);
             for (const entry of entries) {
                 const card = actDebtsNode('details', 'act-debts-entry');
@@ -19747,6 +19879,7 @@ function iiRenderEquipmentGroups(list,items) {
                     details.appendChild(row);
                 }
                 card.appendChild(details);
+                if(personal&&(entry.returnState||entry.canMarkDefect))card.appendChild(myStockDefectCard(entry));
                 group.appendChild(card);
             }
             if (!entries.length) group.appendChild(actDebtsNode('div','hours-empty','В наличии нет'));
