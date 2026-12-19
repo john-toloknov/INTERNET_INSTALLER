@@ -211,7 +211,9 @@ html[data-app-theme="light"] #iiNotificationsDialog {
   animation:iiInboxBinLid .85s ease-in-out infinite alternate
 }
 #iiNotificationsDialog .ii-inbox-card[data-delete-state="sending"] .ii-inbox-pending .ii-inbox-bin,
-#iiNotificationsDialog .ii-inbox-card[data-delete-state="sending"] .ii-inbox-pending .ii-inbox-bin-lid {
+#iiNotificationsDialog .ii-inbox-card[data-delete-state="sending"] .ii-inbox-pending .ii-inbox-bin-lid,
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="sending"] .ii-inbox-bin,
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="sending"] .ii-inbox-bin-lid {
   animation:none
 }
 @keyframes iiInboxBinPulse { 50% { transform:scale(1.13) } }
@@ -260,10 +262,15 @@ html[data-app-theme="light"] #iiNotificationsDialog {
 #iiNotificationsDialog .ii-bulk-checkbox { flex:0 0 20px; width:20px; height:20px; margin:0; accent-color:var(--accent); cursor:pointer }
 #iiNotificationsDialog [hidden].ii-bulk-checkbox, #iiNotificationsDialog [hidden].ii-bulk-bar { display:none }
 #iiNotificationsDialog[data-bulk-select] .ii-inbox-swipe-face > .dropdown-arrow { display:none !important }
-#iiNotificationsDialog .ii-bulk-bar { margin:0 14px 14px; padding:10px; border:1px solid var(--card-border); border-radius:10px; background:var(--surface-dark); flex:none }
-#iiNotificationsDialog .ii-bulk-bar-line { display:flex; gap:12px; align-items:center; justify-content:space-between }
-#iiNotificationsDialog .ii-bulk-bar button { color:var(--accent-ink); background:transparent; cursor:pointer; border:0; font-weight:700; padding:6px }
-#iiNotificationsDialog .ii-bulk-bar progress { width:100%; height:4px; accent-color:var(--accent) }
+#iiNotificationsDialog .ii-bulk-bar { margin:0 16px 14px; flex:none }
+#iiNotificationsDialog .ii-bulk-bar [hidden] { display:none }
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="error"] {
+  display:block; background:var(--surface-dark); color:var(--danger); padding:10px;
+}
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="error"][hidden] { display:none }
+@media (prefers-reduced-motion:reduce) {
+  #iiNotificationsDialog .ii-bulk-bar *, #iiNotificationsDialog .ii-bulk-bar *::before {animation:none!important}
+}
 `;
   document.head.append(bulkStyle);
   function showResult(message, title = 'Личные уведомления') {
@@ -511,9 +518,19 @@ html[data-app-theme="light"] #iiNotificationsDialog {
       case 'payoutReview':
         return typeof managementAllowed === 'function' && managementAllowed() && typeof openPayrollManagement === 'function'
           && { label: '💵 Агентское вознаграждение', open: () => openPayrollManagement(revision, 'swap') };
+      case 'gameMatch':
+        return /^mk_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(item)
+          && typeof openEntertainment === 'function'
+          && { label: '🎮 Открыть матч', open: () => openEntertainment(item) };
       case 'employees':
         return typeof managementAllowed === 'function' && managementAllowed() && typeof openAdminEmployees === 'function'
           && { label: '👤 Список сотрудников', open: () => openAdminEmployees() };
+      case 'pprPlans':
+        return typeof openPprPlans === 'function'
+          && { label: '📈 Планы по ППР', open: () => openPprPlans() };
+      case 'managementEvent':
+        return typeof engineerEventAllowed === 'function' && engineerEventAllowed() && typeof openManagementEvent === 'function'
+          && { label: '📣 Мероприятия', open: () => openManagementEvent() };
       case 'returnsPersonal':
         return typeof openReturnsHub === 'function'
           && { label: '📦 Возврат оборудования', open: () => openReturnsHub('pending') };
@@ -910,18 +927,15 @@ html[data-app-theme="light"] #iiNotificationsDialog {
     deleteButton.setAttribute('aria-label', 'Удалить выбранные уведомления');
     actions.append(selectButton, count, deleteButton);
     close.before(actions);
-    const bulkBar = element('div', 'ii-bulk-bar');
+    const bulkBar = element('div', 'ii-inbox-pending ii-bulk-bar');
     bulkBar.hidden = true;
-    const bulkLine = element('div', 'ii-bulk-bar-line');
-    const bulkText = element('span');
-    bulkText.setAttribute('role', 'status');
-    const bulkUndo = element('button', '', 'Отмена');
+    const bulkBin = inboxBin();
+    const bulkText = element('span', 'ii-inbox-pending-status');
+    const bulkUndo = element('button', 'ii-inbox-undo', 'Отмена');
     bulkUndo.type = 'button';
-    const bulkProgress = element('progress');
-    bulkProgress.max = inboxUndoMs;
-    bulkProgress.setAttribute('aria-label', 'Время на отмену');
-    bulkLine.append(bulkText, bulkUndo);
-    bulkBar.append(bulkLine, bulkProgress);
+    const bulkProgress = element('span', 'ii-inbox-progress');
+    bulkProgress.setAttribute('aria-hidden', 'true');
+    bulkBar.append(bulkBin, bulkText, bulkUndo, bulkProgress);
     dialog.append(list, bulkBar, live);
     const rows = new Map();
     const selected = new Set();
@@ -932,6 +946,12 @@ html[data-app-theme="light"] #iiNotificationsDialog {
     function clearSelection() {
       selected.clear();
       selecting = false;
+    }
+    function paintBulkCountdown(pending) {
+      const remaining = Math.max(0, pending.deadline - Date.now());
+      const label = 'Удаление через ' + Math.max(1, Math.ceil(remaining / 1000)) + ' с · Выбрано ' + pending.ids.size;
+      if (bulkText.textContent !== label) bulkText.textContent = label;
+      bulkProgress.style.transform = 'scaleX(' + Math.min(1, remaining / inboxUndoMs) + ')';
     }
     function flipSelection(id) {
       if (selected.has(id)) selected.delete(id);
@@ -967,9 +987,10 @@ html[data-app-theme="light"] #iiNotificationsDialog {
       const deadline = Date.now() + inboxUndoMs;
       const pending = {ids, deadline, sending: false};
       session.bulk = pending;
+      live.textContent = 'Выбранные уведомления будут удалены через 5 секунд.';
       pending.tick = setInterval(() => {
         if (inbox !== session) { clearInterval(pending.tick); return; }
-        bulkProgress.value = Math.max(0, deadline - Date.now());
+        paintBulkCountdown(pending);
       }, 100);
       pending.timer = setTimeout(async () => {
         clearInterval(pending.tick);
@@ -1024,10 +1045,12 @@ html[data-app-theme="light"] #iiNotificationsDialog {
       selectButton.hidden = android || (!selecting && (!entries.length || !!bulk));
       selectButton.textContent = selecting ? 'Отмена' : 'Выбрать';
       bulkBar.hidden = !bulk && !bulkError;
-      bulkText.textContent = bulk ? (bulk.sending ? 'Удаляем…' : 'Удалено ' + bulk.ids.size) : bulkError;
+      bulkBar.dataset.deleteState = bulk ? (bulk.sending ? 'sending' : 'waiting') : 'error';
+      bulkBin.hidden = !bulk;
       bulkUndo.hidden = !bulk || bulk.sending;
       bulkProgress.hidden = !bulk || bulk.sending;
-      if (bulk) bulkProgress.value = Math.max(0, bulk.deadline - Date.now());
+      if (bulk && !bulk.sending) paintBulkCountdown(bulk);
+      else bulkText.textContent = bulk ? 'Удаляем…' : bulkError;
       const nextIds = new Set(entries.map(notice => String(notice.id)));
       for (const [id, row] of rows) {
         if (!nextIds.has(id) && row.card.dataset.deleteState !== 'collapsing') {

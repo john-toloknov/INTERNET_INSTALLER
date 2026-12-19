@@ -321,7 +321,7 @@ html[data-app-layout=mobile] .sx-choices{grid-template-columns:minmax(0,1fr)}
 html[data-app-layout=mobile] .return-hub-content .return-hub-card-actions{gap:8px}
 html[data-app-layout=mobile] .return-hub-content .return-hub-submit{min-height:44px;min-width:100px}
 #screen-return-equipment>.card{max-width:100%!important}.return-hub-list[hidden],#screen-return-equipment form[hidden]{display:none!important}
-html[data-app-layout=mobile] .return-hub-tabs{gap:5px}.return-hub-tabs .btn[aria-pressed=false]{box-shadow:none}html[data-app-layout=mobile] .return-hub-tabs .btn{font-size:11px!important;padding:8px 4px!important}
+html[data-app-layout=mobile] .return-hub-tabs{grid-template-columns:minmax(0,1fr);gap:6px}.return-hub-tabs .btn[aria-pressed=false]{box-shadow:none}
 html[data-app-layout=mobile] .return-hub-tools{flex-wrap:wrap}html[data-app-layout=mobile] .return-hub-tools input{flex-basis:100%}
 
 /* Поиск серийного номера: закрытие и сообщения без перекрытия MAC. */
@@ -2036,6 +2036,9 @@ html[data-app-layout=desktop] #pprPlansList{grid-template-columns:repeat(3,minma
     .universal-scanner-card { width: 100%; max-width: calc(100vw - 20px); padding: 9px; border-radius: 14px; overflow-x: hidden; }
     .universal-reader-wrap { height: min(42vh, 200px); min-height: 165px; }
     .universal-scanner-actions { grid-template-columns: 1fr; }
+    .universal-scanner-modal[data-rf-batch] .universal-scanner-actions:has(#universal-confirm-btn:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .universal-scanner-modal[data-rf-batch] #universal-confirm-btn {order:1;}
+    .universal-scanner-modal[data-rf-batch] #universal-rescan-btn {grid-column:1/-1;}
     .scanner-reticle { height: 88px; width: 76%; }
 }
 @media (max-width:360px) {
@@ -3216,6 +3219,19 @@ html[data-app-layout] .return-reason-picker textarea { font-size:14px; }
 .my-stock-defect > .btn { width:auto; min-height:44px; }
 .my-stock-defect-form { display:grid; gap:10px; margin-top:10px; }
 .my-stock-defect-form .return-reason-picker { margin:0; }
+.my-stock-defect-form .return-reason-picker .dropdown-list {
+  position:static; width:100%; box-sizing:border-box; max-height:min(320px,46dvh);
+  margin-top:4px; overflow-y:auto;
+}
+#myEquipmentList .act-debts-entry>summary:has(.my-equipment-controls) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px;
+}
+#myEquipmentList .act-debts-entry>summary>.my-equipment-controls {
+  grid-column:2; grid-row:1 / span 3; align-self:center; display:flex; align-items:center;
+  gap:7px; flex:none;
+}
+#myEquipmentList .my-equipment-controls .ii-art-info {position:static;inset:auto;margin:0!important;}
+#myEquipmentList .my-equipment-controls .act-debts-arrow {margin:0;}
 .my-stock-defect-state { margin:0; color:var(--text-secondary); }
 #egContent{container-type:inline-size;container-name:games-content}
 #vsWarehouseState.vs-message-loading{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:28px}
@@ -3870,6 +3886,30 @@ html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions .ct-
 #cityTableEditor .pu-count-toolbar .ctr-export-controls[hidden]{display:none!important}
 #cityTableEditor .pu-count-toolbar .ctr-export-months{width:145px!important;min-width:0!important;flex:0 1 145px!important;margin:0!important}
 #cityTableEditor .pu-count-toolbar .ctr-export-months>.dropdown-select-btn,#cityTableEditor .pu-count-toolbar .ctr-export-controls>.btn{height:34px!important;min-height:34px!important;padding:6px 9px!important;margin:0!important;box-sizing:border-box!important;font:600 12px/20px Arial,sans-serif!important;white-space:nowrap}
+/* Кнопки высотой как «Выдать» и «Обновить» в разделе «Таблица». */
+html[data-app-layout] :is(
+  #screen-my-equipment .act-debts-toolbar>.app-refresh-button,
+  #screen-my-equipment .my-stock-defect>.btn,
+  #screen-return-equipment :is(.return-hub-tabs,.return-hub-tools)>.btn,
+  #screen-return-equipment .return-hub-card-actions>.return-hub-submit,
+  #screen-admin-table .ct-act-selection>.btn,
+  #screen-shift-swaps :is(.common-nav-row,.shift-swap-action-row)>.btn,
+  #shiftSwapContent .shift-swap-verify,
+  #beelineModal .rr-preview-actions>.btn,
+  #beelineModal .management-delivery-actions>.btn,
+  #beelineModal .rr-selection-row>.btn,
+  #screen-refarb :is(.rf-toolbar,.rf-scan-heading)>.btn,
+  #screen-admin-refarb :is(.rf-toolbar,.rf-scan-heading)>.btn,
+  #screen-refarb .rf-save,#screen-admin-refarb .rf-save,
+  #screen-refarb .rf-card-extra>.rf-card-confirm,#screen-admin-refarb .rf-card-extra>.rf-card-confirm
+){
+  box-sizing:border-box!important;height:34px!important;min-height:34px!important;
+  padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;
+}
+html[data-app-layout=desktop] #screen-admin-work-schedule :is(.gs-main-toolbar,.gs-vacation-actions)>button.btn{
+  box-sizing:border-box!important;height:34px!important;min-height:34px!important;
+  padding:4px 9px!important;font-size:12px!important;
+}
 #cityTableEditor .pu-count-toolbar .ctr-export-controls>.btn{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;flex:0 0 auto!important}
 #cityTableEditor .pu-return-status-row{display:flex!important;align-items:center!important;flex-wrap:nowrap;gap:6px!important;padding:0 14px 12px;margin:0!important}
 #cityTableEditor .pu-return-status-row>.ctr-badge,#cityTableEditor .pu-return-status-row>.ctr-equipment-status,#cityTableEditor .pu-return-status-row>.pu-return-confirm{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:26px!important;height:26px!important;box-sizing:border-box!important;border:1px solid #758b45;border-radius:7px!important;padding:4px 7px!important;margin:0!important;font:600 12px/16px Arial,sans-serif!important;white-space:nowrap}
@@ -3900,12 +3940,44 @@ html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns]>.pu-count-to
 html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns]>.pu-count-toolbar>#ctrExportControls{grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
 html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns] #ctrExportControls>.rr-download{grid-column:1/-1!important}
 #cityTableEditor[data-ct-part=returns] #ctrExportControls>:is(.rc-checklist-download,.rr-download)[aria-busy=true]{background:#70787f!important;border-color:#70787f!important;color:#fff!important;opacity:1!important;cursor:wait!important;gap:8px;box-shadow:none!important}
-.rr-preview-person,.rr-delivery-person{padding:12px;margin-top:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-dark);text-align:left}
-.rr-person-option{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;margin:0!important;text-transform:none!important}
-.rr-person-option>input{flex:none;width:18px!important;height:18px!important;min-height:18px!important;margin:0!important;accent-color:var(--accent)}
-.rr-person-option>span{display:flex;flex-direction:column;gap:4px;min-width:0}.rr-person-option strong{font-size:14px;overflow-wrap:anywhere}.rr-person-option small{font-size:12px}
-.rr-preview-person details{margin-top:12px}.rr-preview-person details p{font-size:12px;overflow-wrap:anywhere}.rr-preview-actions{display:flex;flex-wrap:wrap;gap:12px}
-.rr-delivery-person{display:flex;flex-direction:column;gap:6px}.rr-delivery-person>strong{overflow-wrap:anywhere}.rr-delivery-reason{color:var(--danger);overflow-wrap:anywhere}.rr-selection-total{font-weight:600}
+html[data-app-layout] #beelineModal:has(.rr-preview,#managementDeliveryBody[data-returns]) .beeline-modal-card{
+ display:flex;flex-direction:column;overflow:hidden;
+}
+#beelineModal:has(.rr-preview,#managementDeliveryBody[data-returns]) #beelineModalText{
+ min-height:0;overflow:auto;padding-right:8px;scrollbar-gutter:stable;text-align:left;
+}
+#beelineModal:has(.rr-preview,#managementDeliveryBody[data-returns]) #beelineModalButtons{flex:none}
+.rr-preview-person,.rr-delivery-person{
+ position:relative;padding:7px 9px;margin-top:7px;border:1px solid var(--card-border);
+ border-radius:10px;background:var(--surface-dark);text-align:left;
+}
+.rr-person-option{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important;padding-right:29px;text-transform:none!important}
+.rr-person-option>input{flex:none;width:18px!important;height:18px!important;min-height:18px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
+.rr-person-option>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rr-person-option strong{font-size:13px;overflow-wrap:anywhere}.rr-person-option small{font-size:11px}
+.rr-preview-person summary{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:26px;height:25px;list-style:none;cursor:pointer}
+.rr-preview-person summary::-webkit-details-marker{display:none}
+.rr-preview-person summary::marker{content:''}
+.rr-preview-person details[open] summary .dropdown-arrow{transform:rotate(180deg)}
+.rr-preview-person details p{margin:5px 0 1px;font-size:12px;overflow-wrap:anywhere}
+.rr-preview-actions,.management-delivery-actions:has(.rr-status-close){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rr-preview-actions>.btn,.management-delivery-actions:has(.rr-status-close)>.btn{width:100%;margin:0!important}
+.rr-selection-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rr-selection-row .rr-selection-total{font-size:12px;line-height:1.25;margin:0;font-weight:600}
+.rr-selection-row>.btn{flex:none;width:auto!important;margin:0!important}
+.rr-delivery-person{display:flex;flex-direction:column;gap:3px}
+.rr-delivery-person>strong{font-size:13px;overflow-wrap:anywhere}
+.rr-delivery-person-meta{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px}
+.rr-delivery-reason{color:var(--danger);overflow-wrap:anywhere;margin:4px 0 0}
+#managementDeliveryBody[data-returns] .management-delivery-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+}
+#managementDeliveryBody[data-returns] .management-delivery-item{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;
+ min-height:34px;padding:4px 5px;box-sizing:border-box;font-size:clamp(9px,2.5vw,12px);
+}
+#managementDeliveryBody[data-returns] .management-delivery-item>span{min-width:0;line-height:1.1;overflow-wrap:anywhere}
+#managementDeliveryBody[data-returns] .management-delivery-item>strong{font-size:12px;line-height:1;flex:none}
 html[data-app-layout] #cityTableEditor[data-ct-part=returns]>.pu-count-toolbar .ctr-export-months>.dropdown-select-btn{padding-inline:12px!important;justify-content:space-between;text-align:left}
 #cityTableEditor[data-ct-part=returns] .ctr-export-months>.dropdown-select-btn>.dropdown-arrow{position:static!important;margin:0!important;flex-shrink:0}
 html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns] .ctr-export-months>.dropdown-select-btn>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4590,6 +4662,8 @@ html[data-app-layout] #screen-admin-themes .admin-themes-actions>.btn{display:in
 html[data-app-layout=mobile] #screen-admin>.management-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
 html[data-app-layout=mobile] #screen-admin>.management-menu>:not(button),html[data-app-layout=mobile] #screen-admin #ufFrontMenuButton{grid-column:1/-1}
 html[data-app-layout=mobile] #screen-admin>.management-menu>button.btn:not(#ufFrontMenuButton){width:100%;min-width:0;min-height:48px!important;box-sizing:border-box;margin:0!important;padding:10px 7px!important;font-size:13px!important;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:normal;align-self:stretch}
+html[data-app-layout=mobile] #screen-admin>.management-menu>button.btn:not(#ufFrontMenuButton){height:48px!important}
+html[data-app-layout=desktop] #screen-admin>.management-menu>button.btn:not(#ufFrontMenuButton){min-height:92px;padding:18px!important}
 html[data-app-layout=mobile] #screen-admin>.management-menu>button[hidden]{display:none!important}
 html[data-app-layout=mobile] #screen-admin #managementStatus:empty{display:none}
 
@@ -4740,9 +4814,12 @@ html[data-app-layout=mobile] .rf-grid{grid-template-columns:repeat(2,minmax(0,1f
 .rf-card-grid>.rf-field{grid-column:1/-1}
 .rf-root .rf-card-grid .rf-card-extra>.rf-card-reason>textarea{height:46px;min-height:46px;max-width:100%;resize:vertical;line-height:20px;padding:12px;box-sizing:border-box}
 :is(#screen-refarb,#screen-admin-refarb) .rf-card-extra>.rf-card-confirm{width:auto!important;min-width:0;margin:0!important;padding:10px 12px!important;height:46px!important;min-height:46px!important;box-sizing:border-box;white-space:nowrap;font-size:12px!important}
-html[data-app-layout=mobile] .rf-card-main,html[data-app-layout=mobile] .rf-card-extra{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-html[data-app-layout=mobile] .rf-card-main>.rf-field:nth-child(n+3){grid-column:1/-1}
-html[data-app-layout=mobile] .rf-card-extra>.rf-card-reason,html[data-app-layout=mobile] .rf-card-extra>.rf-card-confirm{grid-column:1/-1;width:100%!important}
+html[data-app-layout=mobile] .rf-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-app-layout=mobile] .rf-card-grid :is(.rf-card-main,.rf-card-extra){display:contents}
+html[data-app-layout=mobile] .rf-card-main>.rf-span2{grid-column:1/-1}
+html[data-app-layout=mobile] .rf-card-extra>.rf-field:not(.rf-card-reason){order:1}
+html[data-app-layout=mobile] .rf-card-grid>.rf-field,html[data-app-layout=mobile] .rf-card-extra>.rf-card-confirm{grid-column:1/-1;order:2}
+html[data-app-layout=mobile] .rf-card-extra>.rf-card-confirm{width:100%!important}
 .rf-grid .rf-field>input:not(.app-date-input),.rf-grid .rf-field>.app-date-control>.app-date-trigger,.rf-grid .rf-dropdown>.dropdown-trigger{height:46px;min-height:46px;box-sizing:border-box;margin:0;padding:10px 12px;font-size:13px;line-height:20px;border:1px solid var(--ui-border-414141,#414141);border-radius:10px;background:var(--surface-dark);color:var(--text-main)}
 .rf-grid .rf-field>textarea{min-height:78px;resize:vertical}
 .rf-grid .app-date-chevron{font-size:11px}
@@ -4856,7 +4933,11 @@ html[data-app-layout=mobile] .rf-record>.rf-record-head{height:auto;min-height:4
  html:not([data-app-layout=desktop]) .rf-record-head>.dropdown-arrow{grid-column:3;grid-row:1/3;font-size:14px;justify-self:center}
  html:not([data-app-layout=desktop]) .rf-record-head .rf-delete{grid-column:4;grid-row:1/3;padding:4px 7px!important;min-width:28px!important}
  html:not([data-app-layout=desktop]) .rf-bulk{gap:10px;padding:10px}
- html:not([data-app-layout=desktop]) .rf-bulk>.rf-delete-selected{flex:1 1 60%}
+ html:not([data-app-layout=desktop]) .rf-bulk>.rf-selection-count{flex-basis:100%;margin:0}
+ html:not([data-app-layout=desktop]) .rf-bulk>:is(.rf-delete-selected,.rf-selection-clear){
+   flex:1 1 0;min-width:0;min-height:34px;padding:4px 6px!important;font-size:11px!important;
+   white-space:normal;line-height:1.2
+ }
  html:not([data-app-layout=desktop]) .rf-model-summary>summary{padding:10px;font-size:13px;gap:7px}
  html:not([data-app-layout=desktop]) .rf-model-item{padding:8px 10px;font-size:12px}
 }
@@ -4949,21 +5030,25 @@ html[data-app-layout] .view-header>.app-settings-button{grid-column:3;grid-row:1
 html[data-app-layout] .view-header>.app-notifications-button{position:absolute;right:56px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:8px;border:1px solid var(--card-border);border-radius:14px;background:var(--surface-dark);color:var(--accent-ink,var(--accent));cursor:pointer;box-sizing:border-box;touch-action:manipulation;box-shadow:none}
 html[data-app-layout=mobile] .view-header>.app-notifications-button{top:2px;transform:none}
 body[data-view-auth=true] .view-header>.app-notifications-button{display:none}
-#iiNotificationsDialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 24px 80px #0006;box-sizing:border-box;overflow:auto;font-family:inherit;overscroll-behavior:contain;color-scheme:inherit}
+html[data-app-layout=mobile] :is(#screen-refarb,#screen-admin-refarb) .rf-transfer-selection>.btn,
+html[data-app-layout=mobile] #beelineModal .rf-worker-actions>.btn {
+  height:34px!important;min-height:34px!important;padding:5px 7px!important;font-size:11px!important;line-height:1.2;white-space:normal;
+}
+#iiNotificationsDialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 24px 80px #0006;box-sizing:border-box;overflow:hidden;font-family:inherit;overscroll-behavior:contain;color-scheme:inherit}
 #iiNotificationsDialog::backdrop{background:rgba(10,14,18,.6)}
 html[data-app-layout=desktop] #iiNotificationsDialog {
   width:min(var(--app-document-modal-width),calc(100vw - 32px));
   max-height:min(calc(100dvh - 32px),calc(60dvh + 160px));
   overflow:hidden;
 }
-html[data-app-layout=desktop] #iiNotificationsDialog[open] { display:flex; flex-direction:column }
-html[data-app-layout=desktop] #iiNotificationsDialog .ii-notifications-heading { flex:none }
-html[data-app-layout=desktop] #iiNotificationsDialog .ii-personal-inbox {
+#iiNotificationsDialog[open] { display:flex; flex-direction:column }
+#iiNotificationsDialog .ii-notifications-heading { flex:none }
+#iiNotificationsDialog[open] .ii-personal-inbox {
   flex:0 1 auto; min-height:0; min-width:0; margin:12px 12px 12px 16px;
   padding:0 8px 1px 0; grid-auto-rows:max-content; align-content:start;
   overflow:auto; overscroll-behavior:contain;
 }
-html[data-app-layout=desktop] #iiNotificationsDialog .ii-personal-inbox:empty { margin:0; padding:0 }
+#iiNotificationsDialog[open] .ii-personal-inbox:empty { margin:0; padding:0 }
 #iiNotificationsDialog .ii-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-bottom:1px solid var(--card-border)}
 #iiNotificationsDialog h2{margin:0;font-size:20px;line-height:1.3;color:var(--text-main)}
 #iiNotificationsDialog .ii-notifications-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--danger,#e4454f);border-radius:12px;background:transparent;color:var(--danger,#e4454f);font:inherit;font-size:28px;line-height:1;cursor:pointer}
@@ -5300,7 +5385,8 @@ html[data-app-layout=mobile] #screen-admin-work-schedule .gs-staff-filter .dropd
 html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar>button.btn{width:100%!important;min-width:0!important;max-width:100%;height:auto!important;min-height:38px!important;box-sizing:border-box;margin:0!important;border-radius:9px!important;padding:5px 2px!important;font-size:clamp(10px,3.1vw,13px)!important;line-height:1.2!important;white-space:nowrap!important}
 html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar>#gsAddEmployee{min-height:38px!important;font-size:13px!important}
 html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar>button.btn[hidden]{display:none!important}
-html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar>.btn .gs-action-icon{display:none}
+html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar>.btn .gs-action-icon{display:inline}
+html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar>:is(#gsReload,#gsSave){white-space:normal!important}
 html[data-app-layout=mobile] #screen-admin-work-schedule.engineer-readonly .gs-main-toolbar>#gsReload{grid-column:1/-1}
 @media(max-width:340px){html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar{column-gap:4px}}
 html[data-app-layout=mobile] #screen-admin-work-schedule #gsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
@@ -13222,11 +13308,11 @@ function sxEditorMount(root,record,schema,values,setValue){
  sxAttach(root,{scan:root.dataset.ctActs!=='true',type:()=>record.sheet,comment:()=>String(values()[commentCol]||''),setComment:v=>{comment.value=v;setValue(commentCol,v);},commentNode:()=>comment,provided:(kind,index)=>{const title=(kind==='stb'?'Приставка ':'Роутер ')+index,v=values();return {model:String(v[col(title+' · Модель')]||''),sn:deviceInputSerial(v[col(title+' · S/N')]||''),mac:deviceInputMac(v[col(title+' · MAC')]||'')};},host:(kind,index)=>{const node=find((kind==='stb'?'Приставка ':'Роутер ')+index+' · MAC');return node?.closest('.my-report-device-fields,.ct-device')||node?.parentElement?.parentElement;}});
 }
 // Единый раздел возвратов, без переноса и копирования полей формы.
-const retHubState={tab:'form',items:[],owner:'',epoch:0,loadedAt:0,loading:false,error:'',limit:50};
+const retHubState={tab:'form',items:[],today:'',owner:'',epoch:0,loadedAt:0,loading:false,error:'',limit:50};
 function retHubInit(){const root=document.getElementById('screen-return-equipment'),card=root?.querySelector('.card'),form=root?.querySelector('form');if(!root||!card||!form)return null;if(root.retHub)return root.retHub;root.querySelector('h2').textContent='📦 Возврат оборудования';const nav=sxNode('div','return-hub-tabs'),list=sxNode('section','return-hub-list'),tools=sxNode('div','return-hub-tools'),search=sxNode('input'),refresh=sxNode('button','btn action-btn app-refresh-button','🔄 Обновить'),content=sxNode('div','return-hub-content'),back=sxNode('div','common-nav-row');nav.setAttribute('role','group');nav.setAttribute('aria-label','Разделы возврата оборудования');search.type='search';search.placeholder='Серийник, MAC, модель, заявка или адрес';search.setAttribute('aria-label','Поиск возвратов');search.oninput=()=>{retHubState.limit=50;retHubRender();};refresh.type='button';refresh.onclick=()=>retHubLoad(true);tools.append(search,refresh);for(const [text,id] of [['🔙 Назад','screen-installer-menu'],['🔚 Главное меню','screen-main']]){const b=sxNode('button','btn danger-btn',text);b.type='button';b.onclick=()=>switchScreen(id);back.append(b);}list.append(tools,content,back);card.prepend(nav);card.append(list);root.retHub={root,card,form,nav,list,search,content,refresh};return root.retHub;}
 function openReturnsHub(tab='form'){if(!currentUser||currentUser.role==='Стажер')return;if(tab==='form')return openReturnEquipmentForm();const hub=retHubInit();if(!hub)return;retHubSelect(tab);switchScreen('screen-return-equipment');}
 function retHubSelect(tab,load=true){const hub=retHubInit();if(!hub)return;retHubState.tab=tab;retHubState.limit=50;hub.form.hidden=tab!=='form';hub.list.hidden=tab==='form';retHubRender();if(load)retHubLoad();}
-async function retHubLoad(force=false){const owner=managementOwnerKey();if(retHubState.owner!==owner){retHubState.items=[];retHubState.owner=owner;retHubState.loadedAt=0;retHubState.error='';}if(!force&&Date.now()-retHubState.loadedAt<30000)return retHubRender();const epoch=++retHubState.epoch;retHubState.loading=true;retHubState.error='';retHubRender();try{const url=CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl;if(!isConfiguredCityUrl(url))throw new Error('Скрипт участка не настроен');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);let data;try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'returnOverview'}),signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();}finally{clearTimeout(timer);}if(owner!==managementOwnerKey()||epoch!==retHubState.epoch)return;if(data.status!=='success'||!Array.isArray(data.items))throw new Error(data.message||'Не удалось загрузить возвраты');retHubState.items=data.items;retHubState.loadedAt=Date.now();}catch(e){if(owner===managementOwnerKey()&&epoch===retHubState.epoch)retHubState.error=e.name==='AbortError'?'Не получен ответ. Нажмите «Обновить».':e.message;}finally{if(owner===managementOwnerKey()&&epoch===retHubState.epoch){retHubState.loading=false;retHubRender();}}}
+async function retHubLoad(force=false){const owner=managementOwnerKey();if(retHubState.owner!==owner){retHubState.items=[];retHubState.today='';retHubState.owner=owner;retHubState.loadedAt=0;retHubState.error='';}if(!force&&Date.now()-retHubState.loadedAt<30000)return retHubRender();const epoch=++retHubState.epoch;retHubState.loading=true;retHubState.error='';retHubRender();try{const url=CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl;if(!isConfiguredCityUrl(url))throw new Error('Скрипт участка не настроен');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);let data;try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'returnOverview'}),signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();}finally{clearTimeout(timer);}if(owner!==managementOwnerKey()||epoch!==retHubState.epoch)return;if(data.status!=='success'||!Array.isArray(data.items))throw new Error(data.message||'Не удалось загрузить возвраты');retHubState.items=data.items;retHubState.today=data.today||'';retHubState.loadedAt=Date.now();}catch(e){if(owner===managementOwnerKey()&&epoch===retHubState.epoch)retHubState.error=e.name==='AbortError'?'Не получен ответ. Нажмите «Обновить».':e.message;}finally{if(owner===managementOwnerKey()&&epoch===retHubState.epoch){retHubState.loading=false;retHubRender();}}}
 function retHubCard(r){
  const card=sxNode('article','return-check-entry return-hub-record'),details=sxNode('details','return-hub-details'),summary=sxNode('summary'),extra=sxNode('div','return-check-extra');
  const status=String(r.status||'').trim(),model=String(r.model||'Оборудование').replace(/\|+$/,'').trim(),icon=/rasse001|zxv10b860h/.test(model.toLowerCase().replace(/[^a-z0-9]/g,''))?'📺':'🛜';
@@ -13262,9 +13348,19 @@ async function retConfirmStockDefect(record,button){
  }catch(e){if(owner===managementOwnerKey())showBeelineModal('Сдача оборудования',e.name==='AbortError'?'Обновите список и проверьте эту сдачу.':e.message,'⚠️');}
  finally{clearTimeout(timer);button.disabled=false;}
 }
+function retHubMonthCount(items,today){
+ const current=/^\d{4}-\d{2}-\d{2}$/.test(today)?today:ctIssueToday();
+ const month=current.slice(0,7);
+ return items.filter(record=>{
+  if(record.state!=='confirmed')return false;
+  const parts=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(record.date||'').trim());
+  const date=parts?parts[3]+'-'+parts[2]+'-'+parts[1]:String(record.date||'').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(date)&&date.startsWith(month+'-')&&date<=current;
+ }).length;
+}
 function retHubRender(){
  const hub=retHubInit();if(!hub)return;hub.nav.replaceChildren();
- for(const [id,label] of [['form','📝 Оформить возврат'],['pending','⏳ Ожидают оформления'],['confirmed','✅ Оформленные возвраты']]){const b=sxNode('button','btn '+(retHubState.tab===id?'main-btn':'action-btn'),label+(id==='form'?'':' · '+retHubState.items.filter(r=>id==='pending'?['pending','confirming'].includes(r.state):r.state==='confirmed').length));b.type='button';b.setAttribute('aria-pressed',String(retHubState.tab===id));b.onclick=()=>retHubSelect(id);hub.nav.append(b);}
+ for(const [id,label] of [['form','📝 Оформить возврат'],['pending','⏳ Ожидают оформления'],['confirmed','✅ Оформленные возвраты']]){const b=sxNode('button','btn '+(retHubState.tab===id?'main-btn':'action-btn'),label+(id==='form'?'':' · '+(id==='pending'?retHubState.items.filter(r=>['pending','confirming'].includes(r.state)).length:retHubMonthCount(retHubState.items,retHubState.today))));b.type='button';b.setAttribute('aria-pressed',String(retHubState.tab===id));b.onclick=()=>retHubSelect(id);hub.nav.append(b);}
  hub.refresh.disabled=retHubState.loading;if(retHubState.tab==='form')return;hub.content.replaceChildren();
  if(retHubState.loading){hub.content.innerHTML=liveLoading('Загружаем возвраты…','📦');return;}
  if(retHubState.error){hub.content.append(sxNode('p','', '⚠️ '+retHubState.error));return;}
@@ -14347,7 +14443,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
     }
     function paintMyStock(response,owner,subtitle){
         const available=response.items.filter(item=>!item.returnState);
-        const count=available.length+(response.consumables?.length||0);
+        const count=available.length+renderMyEquipment(response.items,response.consumables||[]);
         document.getElementById('myEquipmentCount').textContent=count;
         document.getElementById('myEquipmentSubtitle').textContent=subtitle||(count?'Позиций в наличии':'Остатков нет');
         document.getElementById('myEquipmentList').dataset.owner=owner;
@@ -14360,7 +14456,6 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         }
         const breakdown=document.getElementById('myEquipmentBreakdown');
         breakdown.replaceChildren(...['Кабель: '+counts['Кабель'],'Метраж: '+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(cableMeters)+' м','Роутеры: '+counts['Роутеры'],'Приставки: '+counts['Приставки']].map(text=>actDebtsNode('span','',text)));
-        renderMyEquipment(response.items,response.consumables||[]);
     }
     // Оборудование показывается по первому ответу, расходники загружаются параллельно.
     async function loadMyEquipment(){
@@ -14391,9 +14486,9 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
             const materials=await job.materials;
             if(!current()||myStockRead!==job)return;
             const supplies=materials.value?.consumables||[];
-            if(supplies.length){
-                vsRenderConsumables(list,supplies);
-                const count=document.getElementById('myEquipmentCount');count.textContent=Number(count.textContent)+supplies.length;
+            if(!materials.error){
+                const count=document.getElementById('myEquipmentCount');
+                count.textContent=stock.items.filter(item=>!item.returnState).length+vsRenderConsumables(list,supplies);
             }
             subtitle.textContent=materials.error?'Оборудование загружено. Расходники можно обновить.':Number(document.getElementById('myEquipmentCount').textContent)?'Позиций в наличии':'Остатков нет';
         }catch(error){
@@ -16003,13 +16098,13 @@ async function openShiftSwapDetail(id,response){
   const dates=Array.isArray(r.dates)?r:await shiftSwapRequest('returnDates',{id});if(!shiftSwapViewCurrent(version))return;
   shiftSwapDates=dates.dates||[];
   const partnerWorks=q.firstStatuses?.[0]==='Р';
-  el.innerHTML+=`<p>Выберите ответную дату: ${partnerWorks?'вы работаете, а инициатор отдыхает. В этот день он выйдет за вас.':'вы отдыхаете, а инициатор работает. В этот день вы выйдете за него.'}</p><div class="custom-dropdown ppr-staff-dropdown"><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapReturnSearch" placeholder="🔍 Выберите ответную дату" onclick="openSearchDropdown(event,'shiftSwapReturnList')" oninput="document.getElementById('shiftSwapReturnDate').value='';filterShiftSwapDates(this.value);openSearchDropdown(event,'shiftSwapReturnList')"><input type="hidden" id="shiftSwapReturnDate"><div class="dropdown-list" id="shiftSwapReturnList"></div></div><div class="common-nav-row"><button type="button" class="btn main-btn" onclick="proposeShiftSwapDate()">📅 Предложить дату</button><button type="button" class="btn main-btn" onclick="shiftSwapAction('decline')">❌ Отклонить</button></div>`;
+  el.innerHTML+=`<p>Выберите ответную дату: ${partnerWorks?'вы работаете, а инициатор отдыхает. В этот день он выйдет за вас.':'вы отдыхаете, а инициатор работает. В этот день вы выйдете за него.'}</p><div class="custom-dropdown ppr-staff-dropdown"><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapReturnSearch" placeholder="🔍 Выберите ответную дату" onclick="openSearchDropdown(event,'shiftSwapReturnList')" oninput="document.getElementById('shiftSwapReturnDate').value='';filterShiftSwapDates(this.value);openSearchDropdown(event,'shiftSwapReturnList')"><input type="hidden" id="shiftSwapReturnDate"><div class="dropdown-list" id="shiftSwapReturnList"></div></div><div class="common-nav-row"><button type="button" class="btn danger-btn" onclick="shiftSwapAction('decline')">❌ Отклонить</button><button type="button" class="btn main-btn" onclick="proposeShiftSwapDate()">📅 Предложить дату</button></div>`;
   filterShiftSwapDates('');initUnifiedDropdownArrows();
  }
- if(q.state==='proposed'&&q.isInitiator)el.innerHTML+=`<p>Коллега предложил ответную дату. Подтвердите обе замены здесь или в Telegram.</p><div class="common-nav-row"><button type="button" class="btn main-btn" onclick="shiftSwapAction('approve')">✅ Согласен</button><button type="button" class="btn main-btn" onclick="shiftSwapAction('decline')">❌ Отклонить</button></div>`;
+ if(q.state==='proposed'&&q.isInitiator)el.innerHTML+=`<p>Коллега предложил ответную дату. Проверьте обе даты и подтвердите обмен.</p><div class="common-nav-row"><button type="button" class="btn danger-btn" onclick="shiftSwapAction('decline')">❌ Отклонить</button><button type="button" class="btn main-btn" onclick="shiftSwapAction('approve')">✅ Подтвердить обмен</button></div>`;
  if(q.state==='proposed'&&q.isPartner)el.innerHTML+='<p>📨 Ответная дата отправлена инициатору. Ожидаем его подтверждения.</p>';
  if(q.state==='approved')el.innerHTML+='<p>✅ Обе замены записаны в график. Количество смен сохранено.</p>';
- if(q.state==='applying'&&q.isInitiator)el.innerHTML+=`<p>Проверяем результат записи. Повторная проверка не меняет смены второй раз.</p><button type="button" class="btn main-btn" onclick="shiftSwapAction('approve')">🔄 Проверить завершение</button>`;
+ if(q.state==='applying'&&q.isInitiator)el.innerHTML+=`<p>Проверяем результат записи. Повторная проверка не меняет смены второй раз.</p><button type="button" class="btn main-btn shift-swap-verify" onclick="shiftSwapAction('approve')">🔄 Проверить завершение</button>`;
  startShiftSwapAutoRefresh('detail',id,q);
  return true;
  }catch(e){if(shiftSwapViewCurrent(version))el.textContent='⚠️ '+e.message;return false;}
@@ -16102,6 +16197,7 @@ function renderManagementDelivery(delivery,error=''){
   const pending=managementCount(delivery.pending),problems=managementCount(delivery.failed)+managementCount(delivery.skipped)+managementCount(delivery.unknown);
   phase.textContent=pending?'⏳ Отправка продолжается…':problems?'⚠️ Обработка завершена. Доставлены не все сообщения.':managementCount(delivery.total)?'✅ Все сообщения отправлены':'ℹ️ Нет сообщений для отправки';
   root.appendChild(phase);
+  root.toggleAttribute('data-returns',managementDeliverySummary.startsWith('Возврат оборудования ·'));
   const grid=document.createElement('div');grid.className='management-delivery-grid';
   [['📨','Сообщений','total'],['✅','Отправлено','sent'],['⏳','В очереди','pending'],['❌','Ошибок','failed'],['👤',Array.isArray(delivery.people)?'Пропущено':'Без Telegram ID','skipped'],['🔎','Требуют проверки','unknown']].forEach(([icon,label,key])=>{
    const card=document.createElement('div');card.className='management-delivery-item';
@@ -16119,7 +16215,8 @@ function openManagementDelivery(){
  const root=document.createElement('div');root.id='managementDeliveryBody';
  const actions=document.createElement('div');actions.className='management-delivery-actions';
  const refresh=document.createElement('button');refresh.type='button';refresh.className='btn main-btn';refresh.textContent='🔄 Проверить статус';refresh.onclick=()=>managementWatch(managementGroup);
- const close=document.createElement('button');close.type='button';close.className='btn danger-btn';close.textContent='✖️ Закрыть';close.onclick=()=>{stopManagementPoll();closeBeelineModal();};actions.append(refresh,close);
+ const close=document.createElement('button');close.type='button';close.className='btn danger-btn';close.textContent='🔙 Закрыть';close.onclick=()=>{stopManagementPoll();closeBeelineModal();};
+  if(managementDeliverySummary.startsWith('Возврат оборудования ·')){close.classList.add('rr-status-close');actions.append(close,refresh);}else actions.append(refresh,close);
  showBeelineModalNode('📨 Статус рассылки',root,'⚙️',actions);renderManagementDelivery(managementLastDelivery);managementWatch(managementGroup);
 }
 let rrNotifyState={owner:'',pending:null,last:null},rrPreviewVersion=0;
@@ -16136,24 +16233,24 @@ function rrReturnLayout_(){
 function rrRenderDeliveryPeople_(root,delivery){
  if(!Array.isArray(delivery?.people))return;const list=ctNode('div','rr-delivery-people');list.append(ctNode('h4','','Получатели'));
  const labels={sent:'✅ Отправлено',pending:'⏳ В очереди',failed:'❌ Ошибка',skipped:'⏭️ Пропущено',unknown:'🔎 Требует проверки'};
- for(const person of delivery.people){const card=ctNode('div','rr-delivery-person');card.dataset.deliveryStatus=person.status;card.append(ctNode('strong','',person.name),ctNode('span','',labels[person.status]||person.status));if(person.count)card.append(ctNode('small','','Оборудование: '+person.count+' шт.'));if(person.error)card.append(ctNode('small','rr-delivery-reason',person.error));list.append(card);}root.append(list);
- const hint=root.querySelector('.management-delivery-hint');if(hint)hint.textContent=managementCount(delivery.pending)?'Можно закрыть окно: отправка продолжится. Статус доступен в окне уведомлений возвратов.':'Статус «Отправлено» подтверждён Telegram. Причины ошибок и пропусков указаны у сотрудников. Неподтверждённые отправки автоматически не повторяются.';
+ for(const person of delivery.people){const card=ctNode('div','rr-delivery-person');card.dataset.deliveryStatus=person.status;const meta=ctNode('div','rr-delivery-person-meta');meta.append(ctNode('span','',labels[person.status]||person.status),ctNode('span','','Оборудование: '+(person.count||0)+' шт.'));card.append(ctNode('strong','',person.name),meta);if(person.error)card.append(ctNode('small','rr-delivery-reason',person.error));list.append(card);}root.append(list);
+ const hint=root.querySelector('.management-delivery-hint');if(hint)hint.textContent=managementCount(delivery.pending)?'Можно закрыть окно: отправка продолжится. Статус доступен в окне уведомлений возвратов.':'Статус «Отправлено» подтверждён выбранным каналом. Причины ошибок и пропусков указаны у сотрудников. Неподтверждённые отправки автоматически не повторяются.';
 }
 async function rrOpenNotify_(){
  if(!managementAllowed()||ctState.busy)return;const owner=rrUiOwner_();if(rrNotifyState.owner!==owner)rrNotifyState={owner,pending:rrPendingRead_(),last:null};
- if(rrNotifyState.pending)return rrPendingDialog_();const version=++rrPreviewVersion,body=ctNode('div','rr-preview');body.id='rrPreviewBody';body.innerHTML=liveLoading('Собираем несданное оборудование…');const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','Закрыть');close.type='button';close.onclick=closeBeelineModal;actions.append(close);showBeelineModalNode('✉️ Напомнить о сдаче возвратов',body,'',actions);
+ if(rrNotifyState.pending)return rrPendingDialog_();const version=++rrPreviewVersion,body=ctNode('div','rr-preview');body.id='rrPreviewBody';body.innerHTML=liveLoading('Собираем несданное оборудование…');const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть');close.type='button';close.onclick=closeBeelineModal;actions.append(close);showBeelineModalNode('✉️ Напомнить о сдаче возвратов',body,'',actions);
  const valid=()=>owner===rrUiOwner_()&&version===rrPreviewVersion&&document.getElementById('rrPreviewBody')===body&&document.getElementById('beelineModal').style.display!=='none';
  try{const data=await managementRequest('returnsPreview');if(!valid())return;body.replaceChildren();body.append(ctNode('p','','Несданное оборудование за все месяцы. Каждому выбранному сотруднику придёт только его список.'));
   if(rrNotifyState.last){const history=ctNode('button','btn action-btn','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(rrNotifyState.last.result,rrNotifyState.last.summary);body.append(history);}
   if(!data.people.length){body.append(ctNode('p','','✅ Оборудования, ожидающего сдачи, нет.'));return;}
-  const selectedNames=Array.isArray(ctFilters['ФИО монтажника'])?ctFilters['ФИО монтажника']:[],nameKey=v=>String(v||'').split(',')[0].trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),selected=new Set(data.people.filter(p=>!selectedNames.length||selectedNames.some(name=>nameKey(name)===nameKey(p.name))).map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Выбрать всех'),send=ctNode('button','btn main-btn','✉️ Отправить уведомления');all.type=send.type='button';body.append(all,totals);
+  const selectedNames=Array.isArray(ctFilters['ФИО монтажника'])?ctFilters['ФИО монтажника']:[],nameKey=v=>String(v||'').split(',')[0].trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),selected=new Set(data.people.filter(p=>!selectedNames.length||selectedNames.some(name=>nameKey(name)===nameKey(p.name))).map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Выбрать всех'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
   const sync=()=>{const people=data.people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+people.length+' · Устройств: '+people.reduce((n,p)=>n+p.count,0);all.textContent=selected.size===data.people.length?'Снять выбор':'Выбрать всех';send.disabled=!people.length;};
   for(const person of data.people){const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span');check.type='checkbox';check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);identity.append(ctNode('strong','',person.name),ctNode('small','','Ожидает сдачи: '+person.count+' шт.'));label.append(check,identity);card.append(label);
    if(!person.telegram)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.telegramError||'Не заполнен Telegram ID')));
-   const details=ctNode('details'),head=ctNode('summary','','Оборудование · '+person.count);details.append(head);for(const item of person.items||[])details.append(ctNode('p','',item.model+' · S/N '+item.serial+(item.date?' · '+item.date:'')));card.append(details);body.append(card);
+   const details=ctNode('details'),head=ctNode('summary');head.setAttribute('aria-label','Оборудование: '+person.name);const arrow=ctNode('span','dropdown-arrow','▼');arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head);for(const item of person.items||[])details.append(ctNode('p','',item.model+' · S/N '+item.serial+(item.date?' · '+item.date:'')));card.append(details);body.append(card);
   }
   all.onclick=()=>{const clear=selected.size===data.people.length;for(const [input,login]of inputs){input.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
-  send.onclick=()=>{if(!valid()||!selected.size)return;rrNotifyState.pending={owner,id:'rr_notify_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};rrPendingStore_(rrNotifyState.pending);rrSend_();};actions.prepend(send);sync();
+  send.onclick=()=>{if(!valid()||!selected.size)return;rrNotifyState.pending={owner,id:'rr_notify_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};rrPendingStore_(rrNotifyState.pending);rrSend_();};actions.append(send);sync();
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=rrOpenNotify_;actions.prepend(retry);}}
 }
 function rrPendingDialog_(error=''){
@@ -17982,7 +18079,7 @@ const VS_PPR_IDS={heatShrinkSmall:'tr-pprheatShrinkSmall',heatShrinkLarge:'tr-pp
 let vsScreenState={busy:false,warehouses:[],manager:false,owner:'',requestId:null},vsReportStock=null;
 function vsManagerAllowed(){return ['Супервайзер','Старший Техник','Владелец'].includes(currentUser?.role);}
 async function vsApi(operation,fields={}){const user=currentUser,owner=managementOwnerKey(),url=CITIES_CONFIG[user?.city]?.reportsScriptUrl;if(!user||!isConfiguredCityUrl(url))throw new Error('Не настроен скрипт участка');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'virtualWarehouse',operation,city:user.city,actorLogin:user.dwLogin,actorPassword:user.password,...fields}),mode:'cors',credentials:'omit',redirect:'follow',cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(data.status!=='success'){const e=new Error(data.message||'Не удалось прочитать склад');e.confirmed=true;throw e;}return data;}finally{clearTimeout(timer);}}
-function vsRenderConsumables(list,materials){const materialOrder=II_TMR_MATERIAL_KEYS,positive=(materials||[]).filter(m=>m.quantity>0).sort((a,b)=>{const x=materialOrder.indexOf(a.key),y=materialOrder.indexOf(b.key);return (x<0?999:x)-(y<0?999:y);}),group=actDebtsNode('section','act-debts-group vs-consumables'),title=actDebtsNode('div','act-debts-group-title','Расходные материалы');title.append(actDebtsNode('span','',positive.length));group.append(title);for(const m of positive){const card=actDebtsNode('div','vs-material-card'),name=actDebtsNode('span','',m.name),amount=actDebtsNode('strong','',m.quantity+' '+m.unit);card.append(name,amount,iiAssetInfo_(m.name||m.key));if(m.min&&m.available<m.min){card.classList.add('vs-low');card.append(actDebtsNode('small','','На исходе · минимум '+m.min+' '+m.unit));}if(m.reserved)card.append(actDebtsNode('small','','Доступно '+m.available+' · ожидает списания '+m.reserved));group.append(card);}if(!positive.length)group.append(actDebtsNode('div','hours-empty','Расходных материалов в наличии нет'));list.append(group);}
+function vsRenderConsumables(list,materials){const materialOrder=II_TMR_MATERIAL_KEYS,positive=(materials||[]).filter(m=>m.quantity>0).sort((a,b)=>{const x=materialOrder.indexOf(a.key),y=materialOrder.indexOf(b.key);return (x<0?999:x)-(y<0?999:y);}),group=actDebtsNode('section','act-debts-group vs-consumables'),title=actDebtsNode('div','act-debts-group-title','Расходные материалы');title.append(actDebtsNode('span','',positive.length));group.append(title);for(const m of positive){const card=actDebtsNode('div','vs-material-card'),name=actDebtsNode('span','',m.name),amount=actDebtsNode('strong','',m.quantity+' '+m.unit);card.append(name,amount,iiAssetInfo_(m.name||m.key));if(m.min&&m.available<m.min){card.classList.add('vs-low');card.append(actDebtsNode('small','','На исходе · минимум '+m.min+' '+m.unit));}if(m.reserved)card.append(actDebtsNode('small','','Доступно '+m.available+' · ожидает списания '+m.reserved));group.append(card);}if(!positive.length)group.append(actDebtsNode('div','hours-empty','Расходных материалов в наличии нет'));const previous=list.querySelector(':scope > .vs-consumables');if(previous)previous.replaceWith(group);else list.append(group);return positive.length;}
 function vsMountScreen(){if(document.getElementById('screen-virtual-warehouse'))return;const screen=ctNode('div','app-screen uniform-screen');screen.id='screen-virtual-warehouse';screen.append(ctNode('h2','','📦 Виртуальные склады участка'));const card=ctNode('div','card'),toolbar=ctNode('div','vs-toolbar'),search=ctNode('input');search.type='search';search.placeholder='Поиск по сотруднику или номеру склада';search.id='vsWarehouseSearch';search.oninput=vsRenderWarehouses;const refresh=ctNode('button','btn action-btn app-refresh-button','🔄 Обновить');refresh.type='button';refresh.onclick=vsLoadWarehouses;toolbar.append(search,refresh);const state=ctNode('p');state.id='vsWarehouseState';state.setAttribute('aria-live','polite');const list=ctNode('div');list.id='vsWarehouseList';const nav=ctNode('div','common-nav-row'),back=ctNode('button','btn danger-btn','🔙 Назад'),home=ctNode('button','btn danger-btn','🔚 Главное меню');back.onclick=()=>switchScreen('screen-main');home.onclick=()=>switchScreen('screen-main');nav.append(back,home);card.append(toolbar,state,list,nav);screen.append(card);document.getElementById('screen-admin-table-home').parentNode.append(screen);}
 async function openVirtualWarehouse(){if(!vsManagerAllowed()){showBeelineModal('Доступ ограничен','Раздел доступен супервайзеру и старшему технику своего участка.','🔒');return;}vsMountScreen();switchScreen('screen-virtual-warehouse');if(vsScreenState.owner!==tmrOwner()||vsScreenState.dirty)await vsLoadWarehouses();}
 function vsMessage(text,loading=false){const el=document.getElementById('vsWarehouseState');if(!el)return;el.replaceChildren();el.classList.toggle('vs-message-loading',!!loading);el.setAttribute('aria-busy',String(!!loading));if(loading)el.append(pwHourglass());el.append(document.createTextNode(text));}
@@ -18088,7 +18185,7 @@ function vsAfterTmrRender(){}
 function vsInitUi(){document.getElementById('tr-reportType')?.addEventListener('change',vsRefreshReportLimits);for(const id of ['tr-installerName','tr-pprInstaller1'])document.getElementById(id)?.addEventListener('change',vsRefreshReportLimits);const reportScreen=document.getElementById('screen-technician-reports');if(reportScreen)new MutationObserver(()=>{if(reportScreen.classList.contains('active'))setTimeout(vsRefreshReportLimits,100);}).observe(reportScreen,{attributes:true,attributeFilter:['class']});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vsInitUi);else vsInitUi();
 
-function renderMyEquipment(items,consumables=[]){renderMyEquipmentBeforeWarehouse(items);vsRenderConsumables(document.getElementById('myEquipmentList'),consumables);}
+function renderMyEquipment(items,consumables=[]){renderMyEquipmentBeforeWarehouse(items);return vsRenderConsumables(document.getElementById('myEquipmentList'),consumables);}
 function tmrUiForm(item,disabled){disabled=disabled||!!(item?.oneC||item?.entered||item?.cancelled);const grid=ctNode('div','tmr-grid tmr-request-grid'),data=tmrUi.data,date=tmrField('',item?.date||data.today,true);date.wrap.classList.add('tmr-form-date');if(!tmrUi.manager){date.wrap.querySelector('span').remove();date.input.type='date';date.input.min=date.input.max=date.input.value;date.input.setAttribute('aria-label','Дата заявки');date.input.classList.add('tmr-request-calendar');grid.append(date.wrap);}const cable=tmrCablePicker(data.cableOptions,item?.cables||[],disabled),cableLabel=ctNode('div','tmr-field tmr-cable');cableLabel.append(ctNode('span','','Наименование кабеля'),cable);grid.append(cableLabel);const inputs={},fields=[...TMR_UI_FIELDS.slice(0,2),...iiTmrMaterialFields()];for(const [key,label] of fields){const unit=VS_UI_FIELDS.find(f=>f[0]===key)?.[2]||'шт.',field=tmrField(label+' · '+unit,item?.quantities[key]||'');field.wrap.classList.add('tmr-quantity');field.input.type='number';field.input.inputMode='numeric';field.input.min='0';field.input.max='999999';field.input.step='1';field.input.placeholder='0';field.input.disabled=disabled;inputs[key]=field.input;grid.append(field.wrap);}grid.tmrDate=date.wrap;grid.tmrValues=()=>({cables:cable.tmrValues(),quantities:Object.fromEntries(TMR_UI_FIELDS.map(([key])=>[key,inputs[key].value===''?0:Number(inputs[key].value)]))});return grid;}
 function tmrRender(){tmrRenderBeforeWarehouse();vsAfterTmrRender();}
 function vsWatchTmrCards(){for(const id of ['screen-tmc-requests-management','screen-tmc-request']){const root=document.getElementById(id);if(root)new MutationObserver(()=>{if(tmrUi.manager&&root.id==='screen-tmc-requests-management')vsAfterTmrRender();}).observe(root,{childList:true,subtree:true});}}
@@ -18741,21 +18838,21 @@ async function rfReadApiResponse(response){
  if(!result||typeof result!=='object'||Array.isArray(result)||!['success','error'].includes(result.status))throw new Error('Скрипт вернул неверный формат данных Рефарба. Проверьте адрес и версию публикации.');
  return result;
 }
-async function rfApi(operation,fields={},timeout=operation==='list'?90000:60000){
+async function rfApi(operation,fields={},timeout=operation==='list'?30000:60000){
  const user=currentUser,owner=managementOwnerKey(),url=CITIES_CONFIG[user?.city]?.refarbScriptUrl;
  if(!user||!isConfiguredCityUrl(url))throw new Error('Для этого участка не заполнен refarbScriptUrl в карте городов');
  if(frontendDistricts().filter(c=>c.refarbScriptUrl===url).length!==1)throw new Error('Адрес рефарба повторяется у нескольких участков. У каждого участка должен быть свой адрес');
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout),attempts=operation==='list'?10:3;let readRetries=0;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout),attempts=operation==='list'?2:3;let readRetries=0;
  try{for(let attempt=0;attempt<attempts;attempt++){
   if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');
   try{
-   const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'refarb',operation,...fields,force:false}),credentials:'omit',mode:'cors',redirect:'follow',cache:'no-store',signal:controller.signal}),result=await rfReadApiResponse(response);
+   const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'refarb',operation,...fields}),credentials:'omit',mode:'cors',redirect:'follow',cache:'no-store',signal:controller.signal}),result=await rfReadApiResponse(response);
    if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');
    if(result.status!=='success'){const error=new Error(result.message||'Операция не выполнена');error.code=result.code;error.confirmed=!['REJECT_PENDING','BUSY','RECOVERY'].includes(result.code);throw error;}return result;
   }catch(error){
    const busy=error.code==='BUSY'&&(operation==='list'||typeof fields.requestId==='string'),retryRead=operation==='list'&&error.retryRead&&readRetries++<1;
    if(attempt+1<attempts&&(busy||retryRead)&&!controller.signal.aborted&&owner===managementOwnerKey()){
-    if(busy)rfNote(operation==='list'?'Ожидаем завершения сохранения склада…':'Сохраняем… Склад занят, повторяем тот же запрос.',true);
+    if(busy)rfNote(operation==='list'?'Обновляем список рефарба…':'Сохраняем… Склад занят, повторяем тот же запрос.',true);
     await new Promise((resolve,reject)=>{const abort=()=>{clearTimeout(delay);controller.signal.removeEventListener('abort',abort);reject(new DOMException('Ожидание прервано','AbortError'));},delay=setTimeout(()=>{controller.signal.removeEventListener('abort',abort);resolve();},Math.min(3000,1000*(attempt+1)));controller.signal.addEventListener('abort',abort,{once:true});});continue;
    }throw error;
   }
@@ -18833,22 +18930,42 @@ function rfResetFilters(){
 }
 function rfBuild(){
  const root=rfRoot();root.replaceChildren();const toolbar=rfElement('div','rf-toolbar'),month=rfField('Месяц',rfUi.month,'month');month.wrap.classList.add('rf-month');month.input.setAttribute('aria-label','Месяц рефарба');month.input.onchange=()=>{if(rfUi.pending){month.input.value=rfUi.month;rfNote('Сначала проверьте результат предыдущего сохранения');return;}rfUi.month=month.input.value;rfLoad();};toolbar.append(month.wrap);
- toolbar.append(rfButton('🔄 Обновить',()=>rfLoad(),'btn action-btn app-refresh-button'));
+ toolbar.append(rfButton('🔄 Обновить',()=>rfLoad(true),'btn action-btn app-refresh-button'));
  if(rfUi.manager){toolbar.append(rfButton('📥 Скачать Excel',event=>rfDownloadUi(false,event.currentTarget),'btn action-btn rf-download'));const archive=rfButton('📥 Excel закрытия',event=>rfDownloadUi(true,event.currentTarget),'btn action-btn rf-download');archive.dataset.rfArchive='true';toolbar.append(archive);}
  const state=rfElement('div','rf-message');state.setAttribute('role','status');state.setAttribute('aria-live','polite');const counters=rfElement('div','rf-counters'),info=rfElement('div','rf-hint'),scan=rfElement('div','rf-scan'),payment=rfElement('div','rf-payment');
  const filters=rfBuildFilters();
- const bulk=rfElement('div','rf-bulk'),lists=rfElement('div','rf-lists'),save=rfButton('💾 Сохранить всю пачку',rfSave,'btn main-btn rf-save'),nav=rfElement('div','common-nav-row');nav.append(rfButton('🔙 Назад',()=>rfUi.manager?openAdminPanel():switchScreen('screen-main'),'btn danger-btn'),rfButton('🔚 Главное меню',()=>switchScreen('screen-main'),'btn danger-btn'));
+ const bulk=rfElement('div','rf-bulk'),lists=rfElement('div','rf-lists'),save=rfButton('💾 Завершить',rfSave,'btn main-btn rf-save'),nav=rfElement('div','common-nav-row');nav.append(rfButton('🔙 Назад',()=>rfUi.manager?openAdminPanel():switchScreen('screen-main'),'btn danger-btn'),rfButton('🔚 Главное меню',()=>switchScreen('screen-main'),'btn danger-btn'));
  if(rfUi.manager)root.append(toolbar,state,counters,info,scan,payment,filters,bulk,lists,save,nav);else root.append(toolbar,state,counters,info,scan,filters,lists,save,payment,nav);rfRefreshFilterModels();rfRender();
 }
-async function rfLoad(force=false){
+async function rfLoad(force=false,refreshAttempt=0){
  if(rfUi.busy)return rfUi.loadingTask;
- const state=rfUi,owner=managementOwnerKey(),version=++state.version;state.busy=true;rfNote('Загружаем рефарб…',true);rfBusyControls();
+ const state=rfUi,owner=managementOwnerKey(),version=++state.version,requested=state.month;
+ clearTimeout(state.refreshTimer);state.busy=true;rfNote(state.data?'Обновляем рефарб…':'Загружаем рефарб…',true);rfBusyControls();
+ const active=()=>rfUi===state&&version===state.version&&owner===managementOwnerKey();
+ const retry=()=>{
+  if(refreshAttempt>=3)return;
+  const month=state.month;
+  state.refreshTimer=setTimeout(()=>{
+   if(active()&&!state.pending&&state.month===month&&rfRoot()?.closest('.app-screen')?.classList.contains('active')){
+    void rfLoad(false,refreshAttempt+1);
+   }
+  },3500*(refreshAttempt+1));
+ };
  const task=(async()=>{try{
-  const data=await rfApi('list',{month:state.month,force});if(rfUi!==state||version!==state.version||owner!==managementOwnerKey())return;
-  if(state.data&&state.data.month!==data.month)state.selected?.clear();state.data=data;rfPruneSelection();state.month=data.month;state.loadedAt=data.refreshPending?0:Date.now();
-  const month=rfRoot()?.querySelector('input[type=month]');if(month)month.value=data.month;state.limit=100;rfRender();rfNote(data.refreshPending?'⚠️ '+data.refreshMessage:'');
- }catch(e){if(rfUi===state&&owner===managementOwnerKey())rfNote('⚠️ '+e.message);}
- finally{if(rfUi===state&&owner===managementOwnerKey()&&version===state.version){state.busy=false;state.loadingTask=null;rfBusyControls();}}})();
+  const data=await rfApi('list',{month:requested,force});if(!active())return;
+  const monthChanged=state.data?.month!==data.month;
+  if(monthChanged)state.selected?.clear();
+  state.data=data;rfPruneSelection();state.month=data.month;state.loadedAt=data.refreshPending?0:Date.now();
+  const month=rfRoot()?.querySelector('input[type=month]');if(month)month.value=data.month;
+  if(monthChanged)state.limit=100;
+  rfRender();
+  rfNote(data.refreshPending?(refreshAttempt<3?data.refreshMessage:'Показан последний список. Нажмите «Обновить» для проверки.'):'');
+  if(data.refreshPending)retry();
+ }catch(e){
+  if(!active())return;
+  if(e.code==='BUSY'&&refreshAttempt<3){rfNote('Список обновляется. Повторяем загрузку…',true);retry();}
+  else rfNote(e.code==='BUSY'?'Список ещё обновляется. Нажмите «Обновить».':'⚠️ '+e.message);
+ }finally{if(active()){state.busy=false;state.loadingTask=null;rfBusyControls();}}})();
  state.loadingTask=task;return task;
 }
 function rfBusyControls(){
@@ -18899,7 +19016,7 @@ function rfConfirmRemoveSelectedBatch(){
  const actions=rfElement('div','common-nav-row rf-clear-actions');actions.append(rfButton('Отмена',closeBeelineModal,'btn danger-btn'),rfButton('Подтвердить',()=>{if(owner!==managementOwnerKey()||rfUi.data!==data||rfUi.busy||rfUi.pending)return;closeBeelineModal();for(const id of ids){rfUi.drafts.delete(id);rfUi.selected?.delete(id);rfUi.batchSelected.delete(id);}rfRemember();rfRenderRows();rfNote('Из формы убрано строк: '+ids.length);},'btn main-btn'));showBeelineModalNode('Убрать выбранные из формы?',body,'⚠️',actions);
 }
 function rfConfirmRejectReturn(id){const r=rfUi.data?.pending.find(r=>r.id===id);if(r)rfConfirmRejectReturns([{id:r.id,version:r.version}]);}
-function rfConfirmRejectSelected(){rfTransferSelections();rfConfirmRejectReturns([...rfUi.incomingSelected].map(([id,version])=>({id,version})),true);}
+function rfConfirmRejectSelected(){rfTransferSelections();if(rfUi.incomingSelected.size>500){rfNote('За один раз можно оформить в брак до 500 устройств.');return;}rfConfirmRejectReturns([...rfUi.incomingSelected].map(([id,version])=>({id,version})),true);}
 function rfConfirmRejectReturns(selection,bulk=false){
  if(rfUi.busy||rfUi.pending||!selection.length)return;const lookup=new Map(rfUi.data.pending.map(r=>[r.id,r]));
  if(selection.some(v=>{const r=lookup.get(v.id);return !r||r.version!==v.version||r.completed||r.sourceExcluded||!r.sourceKey;})){rfNote('Список изменился. Обновите очередь и выделите устройства заново.');return;}
@@ -18953,7 +19070,7 @@ function rfOpenBatchCamera(host,sn,mac,initial='serial'){
  const flow={label:()=>stage==='serial'?'Серийный номер · устройство '+(rfBatchDrafts().length+1):'MAC-адрес · устройство '+(rfBatchDrafts().length+1),confirmText:()=>stage==='serial'?'✅ Верно → MAC':'✅ Верно → следующее',
   validate:value=>{if(!valid())return 'Сеанс изменился. Закройте сканер.';const code=normal(value);if(code===lastConfirmed)return false;return stage==='serial'?(/^[A-Z0-9._\/-]{3,100}$/.test(code)?'':'Проверьте серийный номер.'): /^[A-F0-9]{12}$/.test(code)&&/[1-9A-F]/.test(code)?'':'MAC должен содержать 12 символов A–F и 0–9.';},
   rescan:()=>{lastConfirmed='';},
-  close:()=>{host._rfCancelAutoInput?.();if(universalScanLocked&&input().isConnected){input().value=before;input().dispatchEvent(new Event('input',{bubbles:true}));}host._rfCameraActive=false;},
+  close:()=>{host._rfCancelAutoInput?.();if(universalScanLocked&&input().isConnected){input().value=before;input().dispatchEvent(new Event('input',{bubbles:true}));}host._rfCameraActive=false;document.getElementById('universal-scanner-modal')?.removeAttribute('data-rf-batch');},
   confirm:()=>{if(!valid()){closeUniversalScanner();return;}const code=normal(input().value);lastConfirmed=code;
    if(stage==='serial'){sn.value=code;sn.dispatchEvent(new Event('input',{bubbles:true}));stage='mac';before=mac.value;activeTargetInputId=mac.id;}
    else{mac.value=code;mac.dispatchEvent(new Event('input',{bubbles:true}));if(!host._rfAcceptScan?.()){updateUniversalScannerUI(host.querySelector('.rf-scan-message')?.textContent||'Проверьте устройство.',true);return;}stage='serial';before=sn.value;activeTargetInputId=sn.id;}
@@ -18961,11 +19078,11 @@ function rfOpenBatchCamera(host,sn,mac,initial='serial'){
   }
  };
  document.querySelectorAll('.custom-dropdown.open').forEach(d=>setDropdownOpen(d,false));
- openUniversalScanner(input().id,code=>{input().value=normal(code);input().dispatchEvent(new Event('input',{bubbles:true}));},flow);host._rfCameraActive=true;
+ openUniversalScanner(input().id,code=>{input().value=normal(code);input().dispatchEvent(new Event('input',{bubbles:true}));},flow);document.getElementById('universal-scanner-modal')?.setAttribute('data-rf-batch','');host._rfCameraActive=true;
 }
 function rfRenderScan(){
  const host=rfRoot().querySelector('.rf-scan'),d=rfUi.data;if(host._rfCameraActive)closeUniversalScanner();host._rfCancelAutoInput?.();host.replaceChildren();host.hidden=!rfCanPrepareBatch();if(host.hidden)return;
- const heading=rfElement('div','rf-scan-heading');heading.append(rfElement('h3','','Сканирование пачки'),rfButton('Очистить форму',rfConfirmClearForm,'btn danger-btn rf-clear-form'));host.append(heading,rfElement('p','rf-hint','Серийный номер → Enter, затем MAC-адрес. После 12 символов MAC-адреса или Enter появится следующая пустая строка. В таблицу вся пачка записывается кнопкой «Сохранить всю пачку».'));
+ const heading=rfElement('div','rf-scan-heading');heading.append(rfElement('h3','','Сканирование пачки'),rfButton('Очистить форму',rfConfirmClearForm,'btn danger-btn rf-clear-form'));host.append(heading,rfElement('p','rf-hint','Серийный номер → Enter, затем MAC-адрес. После 12 символов MAC-адреса или Enter появится следующая пустая строка. В таблицу вся пачка записывается кнопкой «Завершить».'));
  const grid=rfElement('div','rf-grid'),origin=rfField('Источник','ОПиО','text',[['ОПиО','ОПиО'],['Техник','Техник']]),sn=rfField('Серийный номер',''),mac=rfField('MAC-адрес','');sn.wrap.classList.add('rf-scan-code');mac.wrap.classList.add('rf-scan-code');sn.input.dataset.rfScanSn='true';mac.input.dataset.rfScanMac='true';sn.input.spellcheck=mac.input.spellcheck=false;
  sn.input.placeholder='Сканируйте следующий серийный номер';mac.input.placeholder='Сканируйте MAC-адрес';
  const detectedModel=rfField('Модель по серийному номеру','');detectedModel.wrap.classList.add('rf-scan-model');
@@ -18997,13 +19114,13 @@ function rfRenderScan(){
  mac.input.addEventListener('input',()=>{clearTimeout(autoTimer);if(host._rfCameraActive)return;if(rfUiMac(mac.input.value).length===12&&rfUiSerial(sn.input.value).length>=3){const serial=sn.input.value,address=mac.input.value;autoTimer=setTimeout(()=>{if(sn.input.value===serial&&mac.input.value===address)accept();},140);}});
  const defaults=rfElement('div','rf-scan-origin rf-full'),queue=rfElement('div','rf-scan-queue rf-full'),next=rfElement('div','rf-scan-next rf-full'),message=rfElement('div','rf-scan-message rf-hint rf-full');message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  const inputs=rfElement('div','rf-scan-inputs rf-full');for(const [field,stage] of [[sn,'serial'],[mac,'mac']]){const row=rfElement('div','sx-code rf-code-input-row'),camera=rfButton('📷',()=>rfOpenBatchCamera(host,sn.input,mac.input,stage),'btn-scan sx-scan rf-camera-btn');camera.setAttribute('aria-label',stage==='serial'?'Сканировать серийный номер':'Сканировать MAC-адрес');field.input.before(row);row.append(field.input,camera);}inputs.append(sn.wrap,mac.wrap,detectedModel.wrap);
- const required=rfElement('p','rf-model-required-note rf-full');required.setAttribute('role','status');const save=rfButton('💾 Сохранить всю пачку',rfSave,'btn main-btn rf-save-batch rf-full');defaults.append(origin.wrap);grid.append(defaults,queue,next,inputs,message,required,save);host.append(grid);if(!d.canAdd){origin.wrap.hidden=inputs.hidden=true;defaults.hidden=!rfBatchDrafts().length;}rfRefreshScanQueue();
+ const required=rfElement('p','rf-model-required-note rf-full');required.setAttribute('role','status');const save=rfButton('💾 Завершить',rfSave,'btn main-btn rf-save-batch rf-full');defaults.append(origin.wrap);grid.append(defaults,queue,next,inputs,message,required,save);host.append(grid);if(!d.canAdd){origin.wrap.hidden=inputs.hidden=true;defaults.hidden=!rfBatchDrafts().length;}rfRefreshScanQueue();
 }
 function rfExcludedReturns(){return new Set((rfUi.data?.excludedReturns||[]).map(r=>r.id));}
 function rfBatchDrafts(){const d=rfUi.data;if(!d)return [];const ids=new Set([...d.rows,...d.pending].map(r=>r.id)),excluded=rfExcludedReturns();return [...rfUi.drafts.values()].filter(r=>!excluded.has(r.id)&&(ids.has(r.id)||r.month===d.month));}
 function rfUpdateSaveButtons(){
  const rows=rfBatchDrafts(),count=rows.length,missing=rows.filter(r=>!String(r.model||'').trim()).length,root=rfRoot();
- root?.querySelectorAll('.rf-save,.rf-save-batch').forEach(b=>{b.textContent='💾 Сохранить всю пачку'+(count?' · '+count:'');b.disabled=!count||!!missing||rfUi.busy||!!rfUi.pending;b.dataset.rfPermanentDisabled=String(!count||!!missing);});
+ root?.querySelectorAll('.rf-save,.rf-save-batch').forEach(b=>{b.textContent='💾 Завершить'+(count?' · '+count:'');b.disabled=!count||!!missing||rfUi.busy||!!rfUi.pending;b.dataset.rfPermanentDisabled=String(!count||!!missing);});
  root?.querySelectorAll('.rf-model-required-note').forEach(note=>{note.hidden=!missing;note.textContent=missing?'Укажите модель у '+missing+' '+(missing%10===1&&missing%100!==11?'устройства':'устройств')+'.':'';});
  root?.querySelectorAll('[data-rf-queue-field=model],[data-rf-field=model]').forEach(input=>{const row=input.closest('[data-rf-queued-id],[data-rf-id]'),r=rfUi.drafts.get(row?.dataset.rfQueuedId||row?.dataset.rfId),invalid=!!r&&!String(r.model||'').trim();input.closest('.rf-field')?.classList.toggle('rf-model-missing',invalid);input.setAttribute('aria-invalid',String(invalid));});
 }
@@ -19038,7 +19155,7 @@ function rfRenderRows(){
  const root=rfRoot(),d=rfUi.data;if(!d)return;const host=root.querySelector('.rf-lists');rfUi.expanded||=new Map();host.querySelectorAll('details.rf-record').forEach(card=>rfUi.expanded.set(card.dataset.rfId,card.open));host.replaceChildren();let all=new Map([...d.pending,...d.rows].map(r=>[r.id,r]));
  const excluded=rfExcludedReturns();for(const [id,r] of rfUi.drafts){if(!excluded.has(id)&&(all.has(id)||r.month===d.month))all.set(id,r);}
  const queued=rfCanPrepareBatch()?new Set(rfBatchDrafts().map(r=>r.id)):new Set(),rows=[...all.values()].filter(r=>!queued.has(r.id)&&rfMatchesFilters(r)),pending=rows.filter(r=>!r.completed||rfUi.drafts.has(r.id)&&!d.rows.some(v=>v.id===r.id)),done=rows.filter(r=>!pending.includes(r));pending.sort((a,b)=>Number(b.id===rfUi.lastAddedId)-Number(a.id===rfUi.lastAddedId));
- let shown=0;for(const [title,items] of [['Поступившие возвраты и новые строки',pending],['Выполненные устройства',done]]){host.append(rfElement('h3','rf-section-title',title+' · '+items.length));if(!items.length)host.append(rfElement('p','rf-empty','Нет устройств'));for(const item of items){if(shown++>=rfUi.limit)continue;host.append(rfRecordCard(item));}}
+ let shown=0;for(const [title,items] of [['Поступившие возвраты',pending],['Выполненные устройства',done]]){host.append(rfElement('h3','rf-section-title',title+' · '+items.length));if(!items.length)host.append(rfElement('p','rf-empty','Нет устройств'));for(const item of items){if(shown++>=rfUi.limit)continue;host.append(rfRecordCard(item));}}
  if(rows.length>rfUi.limit)host.append(rfButton('Показать ещё',()=>{rfUi.limit+=100;rfRenderRows();}));
  rfUpdateSaveButtons();rfRefreshScanQueue();
  rfSyncDropdowns(host);rfRenderBulk();rfBusyControls();
@@ -19073,14 +19190,14 @@ function rfRecordCard(base){
  const sn=field('sn','Серийный номер'),mac=field('mac','MAC-адрес'),model=field('model','Модель');model.wrap.classList.add('rf-span2');rfModelSuggestions(model);model.input.title=r.model||'';
  sn.input.addEventListener('change',()=>{sn.input.value=rfUiSerial(sn.input.value);touch('sn',sn.input.value);});
  sn.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sn.input.value=rfUiSerial(sn.input.value);touch('sn',sn.input.value);mac.input.focus();}});
- const date=field('date','Дата','date');if(!r.completed&&!dirty)date.input.value=rfWorkDate();main.append(sn.wrap,mac.wrap,model.wrap,date.wrap);
+ const date=field('date','Дата','date');date.wrap.classList.add('rf-card-date');if(!r.completed&&!dirty)date.input.value=rfWorkDate();main.append(sn.wrap,mac.wrap,model.wrap,date.wrap);
  const origin=field('origin','Источник','text',[['ОПиО','ОПиО'],['Техник','Техник']]),operation=field('operation','Демонтаж / Замена','text',[['Демонтаж','Демонтаж'],['Замена','Замена']]),psu=field('psu','Блок питания','text',[['','Уточнить'],[0,'0 · б/у есть'],[1,'1 · нужен новый']]),box=field('box','Коробка','text',[['','Уточнить'],[0,'0 · б/у есть'],[1,'1 · нужна новая']]),reason=field('reason','Причина возврата','textarea');
  reason.input.rows=1;reason.wrap.classList.add('rf-card-reason');if(r.sourceKey){origin.input.disabled=true;operation.input.value='Демонтаж';operation.input.disabled=true;}
  extra.append(origin.wrap,operation.wrap,psu.wrap,box.wrap,reason.wrap);
  if(rfUi.manager&&rfUi.data.worker){const opts=[['','Выберите исполнителя'],[rfUi.data.worker.login,rfUi.data.worker.name]];if(r.owner&&r.owner!==rfUi.data.worker.login)opts.push([r.owner,r.ownerName||r.owner]);const owner=rfField('Исполнитель',r.owner||'','text',opts);owner.wrap.classList.add('rf-span2');owner.input.disabled=!editable;owner.input.onchange=()=>touch('owner',owner.input.value);grid.append(owner.wrap);}
  card.append(grid);
  if(dirty&&r.createdAt){const actions=rfElement('div','rf-inline');if(conflict)actions.append(rfElement('p','rf-warning rf-hint',fresh?'Строка изменена другим пользователем. Ваш ввод сохранён локально.':'Строка удалена или больше недоступна. Ваш ввод сохранён локально.'));actions.append(rfButton('Отменить мою правку',()=>{rfUi.drafts.delete(r.id);rfRemember();rfRenderRows();}));if(conflict&&fresh)actions.append(rfButton('Применить мой ввод к актуальной строке',()=>{rfUi.drafts.set(r.id,{...r,version:fresh.version,createdAt:fresh.createdAt,sourceKey:fresh.sourceKey,owner:rfUi.manager?r.owner:fresh.owner});rfRemember();rfRenderRows();rfNote('Правка подготовлена на основе актуальной версии. Проверьте данные и сохраните список.');}));card.append(actions);}
- if(!r.completed||!r.createdAt){const confirm=rfButton(dirty?'✅ В списке сохранения':'✅ Записать в список',()=>{touch('completed',true);rfRenderRows();});confirm.disabled=!editable||(!r.completed&&!rfCanPrepareBatch());confirm.classList.add('rf-card-confirm');extra.append(confirm);}
+ if(!r.completed||!r.createdAt){const confirm=rfButton(dirty?'✅ В списке сохранения':'✅ Записать',()=>{touch('completed',true);rfRenderRows();});confirm.disabled=!editable||(!r.completed&&!rfCanPrepareBatch());confirm.classList.add('rf-card-confirm');extra.append(confirm);}
  return card;
 }
 async function rfSave(){
@@ -19589,7 +19706,7 @@ function egCloseGame(render=true,options={}){
  if(render&&egVisible()){egRender();void egLoad();egStartPoll();}return true;
 }
 async function egLaunch(mode,matchId='',options={}){
- if(egInviteState.transition&&matchId!==egInviteState.transition.matchId){egMessage('Дождитесь запуска принятой игры.',true);return;}egCloseInviteForGame_();if(egCloseGame(false)===false)return;egStopPoll();const epoch=++egLaunchEpoch,owner=egOwner();egGame={owner,epoch,frame:null,matchId};const root=document.getElementById('egContent');root.replaceChildren();root.append(egNode('p','⏳ Подготавливаем '+EG_GAMES[egState.game||'umk3'].title+'…','eg-muted'),egButton('↩ Назад',()=>egCloseGame()));
+ if(egCloseGame(false)===false)return;egStopPoll();const epoch=++egLaunchEpoch,owner=egOwner();egGame={owner,epoch,frame:null,matchId};const root=document.getElementById('egContent');root.replaceChildren();root.append(egNode('p','⏳ Подготавливаем '+EG_GAMES[egState.game||'umk3'].title+'…','eg-muted'),egButton('↩ Назад',()=>egCloseGame()));
  try{
   const r=await egApi({op:'launch',mode,matchId,game:egState.game||'umk3'});if(epoch!==egLaunchEpoch||owner!==egOwner()||!egGame)return;if(egState.game&&egState.game!=='umk3'&&r.config.game!==egState.game)throw Error('Для этой игры сначала обновите скрипт «Сотрудники».');
   const config=r.config;config.localSaveEnabled=config.saveVersion===1&&!!window.IIGameProgress&&!egState.localError;config.localSaveError=egState.localError||'';config.mobileNavigation=document.documentElement.dataset.appLayout==='mobile';if(config.relay)config.relay.mobileHost=config.mobileNavigation||/Android|iPhone|iPad/i.test(navigator.userAgent);config.theme=document.documentElement.dataset.appTheme==='light'?'light':'dark';
@@ -19680,45 +19797,13 @@ function egCommonModal_(title,content,actions,icon='🎮',onClose=()=>{}){
  const finish=(reason='external')=>{if(closed)return;closed=true;observer.disconnect();onClose(reason);};const handle={dataset:{owner:egOwner()},element:root,content,get open(){return !closed&&root.dataset.egModal===token&&root.style.display!=='none'&&root.contains(content);},close(reason='close'){if(closed)return;const own=root.dataset.egModal===token&&root.contains(content);if(own){delete root.dataset.egModal;closeBeelineModal();}finish(reason);}};
  const observer=new MutationObserver(()=>{if(!handle.open)finish();});observer.observe(root,{attributes:true,attributeFilter:['style'],childList:true,subtree:false});return handle;
 }
-function egCommonModalOpen_(){const root=document.getElementById('beelineModal');return !!document.querySelector('dialog[open]')||!!root&&getComputedStyle(root).display!=='none';}
-function egCloseInviteForGame_(){egInviteState.dialog?.close('defer');}
-
-const egInviteState={owner:'',nextAt:0,inFlight:null,controller:null,items:[],dismissed:new Set(),dialog:null,requests:new Map(),transition:null};
-function egInviteKey_(m){return m.id+'|'+m.session;}
-function egInviteReset_(){egInviteState.controller?.abort();egInviteState.dialog?.close();egInviteState.owner=egOwner();egInviteState.nextAt=0;egInviteState.inFlight=null;egInviteState.transition=null;egInviteState.items=[];egInviteState.dismissed.clear();egInviteState.requests.clear();try{const saved=JSON.parse(sessionStorage.getItem('ii-game-invites-seen:'+egOwner())||'[]');saved.slice(-100).forEach(key=>egInviteState.dismissed.add(key));}catch{}}
-function egInviteDismiss_(m){egInviteState.dismissed.add(egInviteKey_(m));try{sessionStorage.setItem('ii-game-invites-seen:'+egOwner(),JSON.stringify([...egInviteState.dismissed].slice(-100)));}catch{}}
-function egInviteMayShow_(){return currentUser&&egGameModalContext_()&&!document.hidden&&!egGame&&!egInviteState.transition&&!egState.busy&&!egState.pending&&!egCommonModalOpen_()&&!document.querySelector('#screen-login.active,#screen-registration.active');}
-function egInviteShow_(m,errorMessage=''){
- if(!egInviteMayShow_())return;
- const owner=egOwner(),key=egInviteKey_(m),title=EG_GAMES[m.game]?.title||'Игра',body=egNode('div'),text=egNode('p',m.host.name+(m.resuming?' предлагает продолжить ':' приглашает вас в ')+title+'.'),message=egNode('p',errorMessage),actions=egNode('div',undefined,'ct-confirm-actions eg-invite-actions');body.append(text);if(errorMessage)body.append(message);let dialog;
- async function act(op){
-  if(owner!==egOwner()||egGame||egInviteState.transition)return;
-  const transition={owner,key,op,matchId:m.id};egInviteState.transition=transition;actions.querySelectorAll('button').forEach(b=>b.disabled=true);
-  // Закрытие синхронное: ожидание сервера и загрузка игры проходят уже без окна поверх экрана.
-  egInviteDismiss_(m);dialog.close();
-  const requestKey=key+'|'+op;let fields=egInviteState.requests.get(requestKey);if(!fields){fields={op,matchId:m.id,session:m.session,requestId:'eg_'+crypto.randomUUID(),requestTime:Date.now()};egInviteState.requests.set(requestKey,fields);}
-  try{
-   const r=await egApi(fields);if(owner!==egOwner()||egInviteState.transition!==transition)return;egInviteState.nextAt=Date.now()+15000;
-   if(op==='accept'&&r.match&&['accepted','playing'].includes(r.match.state)){await openEntertainment(m.id,r.match);if(owner===egOwner()&&egInviteState.transition===transition)await egLaunch('match',m.id);}
-  }catch(error){if(owner!==egOwner()||egInviteState.transition!==transition)return;egInviteState.transition=null;egInviteState.nextAt=Date.now()+15000;egInviteShow_(m,error.message||'Не получено подтверждение. Повторите действие.');}
-  finally{if(egInviteState.transition===transition)egInviteState.transition=null;}
- }
- const decline=egButton('❌ Отклонить',()=>act('decline'),'danger-btn'),later=egButton('🔙 Позже',()=>{egInviteDismiss_(m);dialog.close();},'danger-btn'),accept=egButton('✅ Принять',()=>act('accept'));accept.classList.add('eg-modal-wide');actions.append(decline,later,accept);
- dialog=egCommonModal_(m.resuming?'Продолжить прохождение?':'Приглашение в игру',body,actions,'🎮',reason=>{if(reason!=='defer'&&owner===egOwner())egInviteDismiss_(m);if(egInviteState.dialog===dialog)egInviteState.dialog=null;});dialog.dataset.invite=key;egInviteState.dialog=dialog;
+const egGameModalContextWatcher=new MutationObserver(()=>{
+ if(!egGameModalContext_())egState.resultDialog?.close();
+});
+for(const id of ['screen-main','screen-entertainment']){
+ const screen=document.getElementById(id);
+ if(screen)egGameModalContextWatcher.observe(screen,{attributes:true,attributeFilter:['class']});
 }
-function egInviteShowNext_(){if(!egInviteMayShow_())return;const m=egInviteState.items.find(m=>m.expiresAt>Date.now()&&!egInviteState.dismissed.has(egInviteKey_(m)));if(m)egInviteShow_(m);}
-async function egPollInvites_(force=false){
- if(egInviteState.owner!==egOwner())egInviteReset_();if(!currentUser||document.hidden||egGame||egInviteState.transition||egInviteState.inFlight||!force&&Date.now()<egInviteState.nextAt)return;
- const owner=egOwner(),controller=new AbortController(),ticket={};egInviteState.controller=controller;egInviteState.inFlight=ticket;egInviteState.nextAt=Date.now()+15000;
- try{const r=await egApi({op:'invites'},controller.signal);if(owner!==egOwner())return;egInviteState.items=Array.isArray(r.invites)?r.invites.filter(m=>m.guest?.login===egLogin()&&EG_GAMES[m.game]):[];
-  const dialog=egInviteState.dialog;if(dialog?.open&&!egInviteState.transition&&!egInviteState.items.some(m=>egInviteKey_(m)===dialog.dataset.invite))dialog.close();egInviteShowNext_();
- }catch(error){if(owner===egOwner()&&error.name!=='AbortError')egInviteState.nextAt=Date.now()+30000;}
- finally{if(egInviteState.inFlight===ticket){egInviteState.inFlight=null;egInviteState.controller=null;}}
-}
-const egInviteWatcher=setInterval(()=>{if(egInviteState.owner!==egOwner())egInviteReset_();if(!currentUser)return;if(egGame)egCloseInviteForGame_();if(egState.resultDialog&&!egState.resultDialog.open)egState.resultDialog=null;egInviteShowNext_();if(!document.hidden&&!egGame&&!egInviteState.transition)void egPollInvites_();},1000);
-const egGameModalContextWatcher=new MutationObserver(()=>{if(!egGameModalContext_()){egInviteState.dialog?.close('defer');egState.resultDialog?.close();}});
-for(const id of ['screen-main','screen-entertainment']){const screen=document.getElementById(id);if(screen)egGameModalContextWatcher.observe(screen,{attributes:true,attributeFilter:['class']});}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){egInviteState.nextAt=0;void egPollInvites_();}});
 
 document.addEventListener('click',e=>document.querySelectorAll('#screen-entertainment .custom-dropdown.open').forEach(box=>{if(!box.contains(e.target))setDropdownOpen(box,false);}));
 queueMicrotask(()=>{if(currentUser&&document.getElementById('screen-main')?.classList.contains('active'))maybeOpenGameDeepLink();});
@@ -19858,7 +19943,7 @@ function myStockDefectCard(entry){
   const go=sxNode('button','btn action-btn','Открыть возвраты');go.type='button';go.onclick=()=>openReturnsHub('pending');block.append(go);
   return block;
  }
- const open=sxNode('button','btn danger-btn','Брак');
+ const open=sxNode('button','btn danger-btn','❗️ Брак');
  open.type='button';open.setAttribute('aria-expanded','false');block.append(open);
  open.onclick=()=>{
   if(block.querySelector('form'))return;
@@ -19868,8 +19953,8 @@ function myStockDefectCard(entry){
   const error=sxNode('p','my-stock-defect-state');error.setAttribute('role','status');
   const mac=sxNode('input');
   if(!entry.mac){mac.required=true;mac.autocomplete='off';mac.placeholder='Введите MAC с корпуса';mac.setAttribute('aria-label','MAC адрес');mac.oninput=()=>{mac.value=deviceInputMac(mac.value);};form.append(mac);}
-  form.append(kit.wrap,sxNode('p','my-stock-defect-state','Статус · Брак'),reason.wrap);
-  const actions=sxNode('div','common-nav-row'),cancel=sxNode('button','btn danger-btn','Отмена'),save=sxNode('button','btn main-btn','К сдаче');
+  form.append(kit.wrap,reason.wrap);
+  const actions=sxNode('div','common-nav-row'),cancel=sxNode('button','btn danger-btn','❌ Отмена'),save=sxNode('button','btn main-btn','✅ Продолжить');
   cancel.type='button';save.type='submit';actions.append(cancel,save);form.append(error,actions);block.append(form);
   cancel.onclick=()=>{form.remove();open.hidden=false;open.setAttribute('aria-expanded','false');open.focus();};
   form.onsubmit=async event=>{
@@ -19889,7 +19974,7 @@ function myStockDefectCard(entry){
     if(/^\d+$/.test(count.textContent))count.textContent=Math.max(0,Number(count.textContent)-1);
     block.replaceWith(myStockDefectCard({...entry,returnState:'pending',returnId:data.id}));
     retHubState.loadedAt=0;invalidateEquipmentSnapshots();
-   }catch(e){if(owner===managementOwnerKey())error.textContent=e.name==='AbortError'?'Ответ не получен. Повторите «К сдаче» для этой выдачи.':e.message;}
+   }catch(e){if(owner===managementOwnerKey())error.textContent=e.name==='AbortError'?'Ответ не получен. Повторите «Продолжить» для этой выдачи.':e.message;}
    finally{clearTimeout(timer);save.disabled=cancel.disabled=false;}
   };
  };
@@ -19911,8 +19996,14 @@ function iiRenderEquipmentGroups(list,items,personal=false) {
                 const meta = actDebtsNode('span', 'act-debts-meta');
                 meta.appendChild(actDebtsNode('span', 'act-debts-date', (type === 'Приставки' ? 'STB: ' : 'Серийный номер: ') + (entry.serial || 'Не указан')));
                 if (type === 'Кабель') meta.appendChild(actDebtsNode('span', 'act-debts-status', '● ' + entry.meters + ' м'));
-                meta.appendChild(actDebtsNode('span', 'act-debts-arrow', '▼'));
-                summary.appendChild(meta);summary.appendChild(iiAssetInfo_(entry.name));
+                const arrow=actDebtsNode('span','act-debts-arrow','▼');
+                const info=iiAssetInfo_(entry.name);
+                if(personal){
+                    const controls=actDebtsNode('span','my-equipment-controls');
+                    controls.append(info,arrow);summary.append(meta,controls);
+                }else{
+                    meta.append(arrow);summary.append(meta,info);
+                }
                 if (type !== 'Кабель' && String(entry.mac || '').trim()) summary.appendChild(actDebtsNode('span', 'act-debts-date my-equipment-mac', 'MAC адрес: ' + String(entry.mac).trim().toUpperCase()));
                 card.appendChild(summary);
                 const details = actDebtsNode('dl', 'act-debts-details');
@@ -20033,6 +20124,6 @@ function puNativeLoading(title,message){managementRequestModal(title,message,tru
 
 </script>
 
-<script defer src="./assets/notification-inbox-ui.js"></script>
+<script defer src="./assets/notification-inbox-ui.js?v=2"></script>
 </body>
 </html>
