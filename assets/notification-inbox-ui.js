@@ -239,6 +239,9 @@ html[data-app-theme="light"] #iiNotificationsDialog {
   color:#152006; font-family:inherit; font-size:13px;
   font-weight:700; line-height:1.2; text-align:center; white-space:normal; overflow-wrap:anywhere; cursor:pointer
 }
+html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
+  justify-self:end; width:max-content; max-width:100%; padding-inline:12px;
+}
 #iiNotificationsDialog .ii-inbox-open-section:focus-visible { outline:2px solid var(--accent-ink,var(--accent)); outline-offset:2px }
 #iiNotificationsDialog p.ii-inbox-delete-error {
   padding:8px 12px 10px; color:var(--danger-text,#fb8a85); font-size:13px

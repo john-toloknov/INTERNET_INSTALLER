@@ -2031,14 +2031,18 @@ html[data-app-layout=desktop] #pprPlansList{grid-template-columns:repeat(3,minma
 .universal-scanner-actions .btn {
     width: 100%;
 }
+.universal-scanner-modal[data-rf-batch] .universal-scanner-actions .btn {
+    box-sizing:border-box; height:34px!important; min-height:34px!important;
+    margin:0!important; padding:3px 7px!important; font-size:12px!important; line-height:1.15;
+}
+.universal-scanner-modal[data-rf-batch] #universal-confirm-btn {order:1;}
+.universal-scanner-modal[data-rf-batch] #universal-rescan-btn {order:2;grid-column:1/-1;}
 @media (max-width:520px) {
     .universal-scanner-modal { padding: 8px; overflow-x: hidden; }
     .universal-scanner-card { width: 100%; max-width: calc(100vw - 20px); padding: 9px; border-radius: 14px; overflow-x: hidden; }
     .universal-reader-wrap { height: min(42vh, 200px); min-height: 165px; }
     .universal-scanner-actions { grid-template-columns: 1fr; }
     .universal-scanner-modal[data-rf-batch] .universal-scanner-actions:has(#universal-confirm-btn:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr));}
-    .universal-scanner-modal[data-rf-batch] #universal-confirm-btn {order:1;}
-    .universal-scanner-modal[data-rf-batch] #universal-rescan-btn {grid-column:1/-1;}
     .scanner-reticle { height: 88px; width: 76%; }
 }
 @media (max-width:360px) {
@@ -3223,12 +3227,15 @@ html[data-app-layout] .return-reason-picker textarea { font-size:14px; }
   position:static; width:100%; box-sizing:border-box; max-height:min(320px,46dvh);
   margin-top:4px; overflow-y:auto;
 }
+.my-stock-defect-form .return-reason-picker .custom-dropdown:not(.open)>.dropdown-list {
+  display:none!important;
+}
 #myEquipmentList .act-debts-entry>summary:has(.my-equipment-controls) {
   display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px;
 }
 #myEquipmentList .act-debts-entry>summary>.my-equipment-controls {
-  grid-column:2; grid-row:1 / span 3; align-self:center; display:flex; align-items:center;
-  gap:7px; flex:none;
+  grid-column:2; grid-row:1 / span 3; align-self:center; display:grid;
+  justify-items:center; gap:3px;
 }
 #myEquipmentList .my-equipment-controls .ii-art-info {position:static;inset:auto;margin:0!important;}
 #myEquipmentList .my-equipment-controls .act-debts-arrow {margin:0;}
@@ -3898,10 +3905,11 @@ html[data-app-layout] :is(
   #beelineModal .rr-preview-actions>.btn,
   #beelineModal .management-delivery-actions>.btn,
   #beelineModal .rr-selection-row>.btn,
-  #screen-refarb :is(.rf-toolbar,.rf-scan-heading)>.btn,
-  #screen-admin-refarb :is(.rf-toolbar,.rf-scan-heading)>.btn,
+  #screen-refarb .rf-toolbar>.btn,
+  #screen-admin-refarb .rf-toolbar>.btn,
   #screen-refarb .rf-save,#screen-admin-refarb .rf-save,
-  #screen-refarb .rf-card-extra>.rf-card-confirm,#screen-admin-refarb .rf-card-extra>.rf-card-confirm
+  #screen-refarb :is(.rf-batch-actions,.rf-card-actions)>.btn,
+  #screen-admin-refarb :is(.rf-batch-actions,.rf-card-actions)>.btn
 ){
   box-sizing:border-box!important;height:34px!important;min-height:34px!important;
   padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;
@@ -4805,23 +4813,25 @@ html[data-app-layout=mobile] .rf-grid{grid-template-columns:repeat(2,minmax(0,1f
 .rf-toolbar>.btn{min-height:46px}
 .rf-field>label{display:block!important;margin:0!important;font-size:11px;line-height:16px;color:var(--ui-fg-bbbbbb,#bbb)}
 .rf-grid .rf-field{align-self:start}
-.rf-record>.rf-grid{align-items:start;gap:12px}
-.rf-record>.rf-grid.rf-card-grid{grid-template-columns:minmax(0,1fr)}
-.rf-card-main,.rf-card-extra{display:grid;gap:12px;align-items:end;min-width:0}
-.rf-card-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.2fr) minmax(130px,.8fr)}
-.rf-card-extra{grid-template-columns:minmax(100px,.8fr) minmax(130px,.9fr) minmax(120px,.85fr) minmax(120px,.85fr) minmax(160px,1.8fr) auto}
+.rf-record>.rf-grid.rf-card-grid{grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}
+.rf-card-main,.rf-card-extra{display:grid;gap:8px;align-items:end;min-width:0}
+.rf-card-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+.rf-card-extra,.rf-batch-actions,.rf-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rf-card-grid :is(.rf-card-main,.rf-card-extra)>.rf-field{grid-column:auto;min-width:0;align-self:end}
+.rf-card-grid .rf-card-extra>.rf-field{align-self:stretch;justify-content:space-between}
 .rf-card-grid>.rf-field{grid-column:1/-1}
-.rf-root .rf-card-grid .rf-card-extra>.rf-card-reason>textarea{height:46px;min-height:46px;max-width:100%;resize:vertical;line-height:20px;padding:12px;box-sizing:border-box}
-:is(#screen-refarb,#screen-admin-refarb) .rf-card-extra>.rf-card-confirm{width:auto!important;min-width:0;margin:0!important;padding:10px 12px!important;height:46px!important;min-height:46px!important;box-sizing:border-box;white-space:nowrap;font-size:12px!important}
-html[data-app-layout=mobile] .rf-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-html[data-app-layout=mobile] .rf-card-grid :is(.rf-card-main,.rf-card-extra){display:contents}
-html[data-app-layout=mobile] .rf-card-main>.rf-span2{grid-column:1/-1}
-html[data-app-layout=mobile] .rf-card-extra>.rf-field:not(.rf-card-reason){order:1}
-html[data-app-layout=mobile] .rf-card-grid>.rf-field,html[data-app-layout=mobile] .rf-card-extra>.rf-card-confirm{grid-column:1/-1;order:2}
-html[data-app-layout=mobile] .rf-card-extra>.rf-card-confirm{width:100%!important}
+.rf-root .rf-card-grid .rf-card-reason>textarea{width:100%;max-width:100%;resize:vertical}
+html[data-app-layout=mobile] .rf-card-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-app-layout=mobile] .rf-card-grid .rf-card-main>.rf-span2{grid-column:1/-1}
+.rf-card-actions{margin-top:10px}
+.rf-card-actions:has(>.btn:only-child){grid-template-columns:minmax(0,1fr)}
+.rf-root :is(.rf-batch-actions,.rf-card-actions)>.btn{width:100%!important;min-width:0;margin:0!important;white-space:normal}
+.rf-card-grid .rf-field{gap:4px}
 .rf-grid .rf-field>input:not(.app-date-input),.rf-grid .rf-field>.app-date-control>.app-date-trigger,.rf-grid .rf-dropdown>.dropdown-trigger{height:46px;min-height:46px;box-sizing:border-box;margin:0;padding:10px 12px;font-size:13px;line-height:20px;border:1px solid var(--ui-border-414141,#414141);border-radius:10px;background:var(--surface-dark);color:var(--text-main)}
 .rf-grid .rf-field>textarea{min-height:78px;resize:vertical}
+.rf-root .rf-card-grid .rf-field :is(input:not(.app-date-input),textarea,.app-date-trigger,.rf-dropdown>.dropdown-trigger){
+  box-sizing:border-box;height:36px;min-height:36px;margin:0;padding:6px 9px;font-size:12px;line-height:1.25;
+}
 .rf-grid .app-date-chevron{font-size:11px}
 .rf-grid .rf-kit{align-items:start;gap:12px}
 .rf-grid>.btn{min-height:46px;margin:0!important}
@@ -4856,7 +4866,6 @@ html[data-app-layout=mobile] .rf-root .rf-code-input-row>input{font-size:16px}
 html[data-app-layout=mobile] .rf-root .rf-code-input-row>.rf-camera-btn{display:inline-flex;flex:0 0 42px;width:42px!important;min-width:42px;height:46px;min-height:46px;font-size:17px}
 .rf-scan-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .rf-scan-heading>h3{margin:0;text-align:left}
-.rf-root .rf-scan-heading>.rf-clear-form{width:auto!important;min-width:0;margin:0!important;padding:8px 12px!important;min-height:38px;font-size:12px;white-space:nowrap}
 #beelineModal .rf-clear-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:none!important;margin:0!important;padding:0;box-sizing:border-box}
 .rf-clear-actions>.btn{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:10px 8px!important;box-sizing:border-box}
 html[data-app-layout] :is(#screen-refarb,#screen-admin-refarb) .rf-scan-queued-row>.rf-queue-remove{width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;font:24px/1 Arial,sans-serif!important;align-self:end}
@@ -4869,7 +4878,6 @@ html[data-app-layout] :is(#screen-refarb,#screen-admin-refarb) .rf-scan-queued-r
 .rf-scan-next{font-size:12px;color:var(--accent-ink);font-weight:700;line-height:1.5}
 .rf-scan-message:empty{display:none}
 .rf-scan-message{margin:0;color:var(--accent-ink);font-size:13px}
-.rf-save-batch{margin:0!important;min-height:46px}
 html[data-app-layout=mobile] .rf-span4{grid-column:1/-1}
 html[data-app-layout=mobile] .rf-record>.rf-grid,html[data-app-layout=mobile] .rf-grid .rf-kit{gap:10px}
 html[data-app-layout=mobile] .rf-kit{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -4948,6 +4956,13 @@ html[data-app-layout=mobile] .rf-record-head>.rf-record-model{grid-column:1;grid
 html[data-app-layout=mobile] .rf-record-head>.dropdown-arrow{grid-column:3;grid-row:1/3;font-size:14px;justify-self:center}
 html[data-app-layout=mobile] .rf-record-head .rf-delete{grid-column:4;grid-row:1/3;padding:4px 7px!important;min-width:28px!important}
 .rf-root .rf-month>label{display:none!important}
+html[data-app-layout] .rf-root .rf-month :is(.app-date-trigger,input:not(.app-date-input)){
+  box-sizing:border-box;height:34px!important;min-height:34px!important;margin:0!important;
+  padding:4px 9px!important;font-size:12px;line-height:1.2;
+}
+.rf-model-summary>summary>.rf-disclosure{
+  min-width:18px;min-height:18px;padding:0;border:0;background:none;box-shadow:none;
+}
 .rf-filters{margin:0!important;overflow:visible}
 .rf-filter-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,4fr);gap:12px;margin-top:12px;align-items:end}
 .rf-filter-grid>.rf-field,.rf-model-filter,.rf-model-filter>.ct-field{min-width:0;margin:0}
@@ -4979,7 +4994,6 @@ html[data-app-layout=mobile] .rf-transfer-selection>strong{grid-column:1/-1}
 html[data-app-layout=desktop] .rf-transfer-selection[data-rf-selection-kind=incoming]{grid-template-columns:auto repeat(3,minmax(0,1fr))!important}
 .rf-transfer-selection[data-rf-selection-kind=incoming]>.btn{white-space:normal!important;overflow-wrap:anywhere;align-self:stretch}
 html[data-app-layout=mobile] .rf-transfer-selection[data-rf-selection-kind=incoming]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-html[data-app-layout=mobile] :is(#screen-refarb,#screen-admin-refarb) .rf-transfer-selection[data-rf-selection-kind=incoming]>.btn{font-size:11px!important;line-height:15px!important;padding:8px 4px!important;min-height:62px!important;overflow-wrap:normal}
 html[data-app-layout=mobile] :is(#screen-refarb,#screen-admin-refarb)>.card.rf-root.rf-has-selection-actions{padding-bottom:260px!important}
 html[data-app-layout=mobile] .rf-scan-origin>.rf-field{flex-basis:140px;min-width:90px}
 html[data-app-layout=mobile] .rf-batch-select-all>span{min-width:0;white-space:normal;text-align:right;line-height:1.4}
@@ -5030,9 +5044,9 @@ html[data-app-layout] .view-header>.app-settings-button{grid-column:3;grid-row:1
 html[data-app-layout] .view-header>.app-notifications-button{position:absolute;right:56px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:8px;border:1px solid var(--card-border);border-radius:14px;background:var(--surface-dark);color:var(--accent-ink,var(--accent));cursor:pointer;box-sizing:border-box;touch-action:manipulation;box-shadow:none}
 html[data-app-layout=mobile] .view-header>.app-notifications-button{top:2px;transform:none}
 body[data-view-auth=true] .view-header>.app-notifications-button{display:none}
-html[data-app-layout=mobile] :is(#screen-refarb,#screen-admin-refarb) .rf-transfer-selection>.btn,
+html[data-app-layout] :is(#screen-refarb,#screen-admin-refarb) .rf-transfer-selection>.btn,
 html[data-app-layout=mobile] #beelineModal .rf-worker-actions>.btn {
-  height:34px!important;min-height:34px!important;padding:5px 7px!important;font-size:11px!important;line-height:1.2;white-space:normal;
+  height:34px!important;min-height:34px!important;padding:3px 5px!important;font-size:11px!important;line-height:1.15;white-space:normal;
 }
 #iiNotificationsDialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 24px 80px #0006;box-sizing:border-box;overflow:hidden;font-family:inherit;overscroll-behavior:contain;color-scheme:inherit}
 #iiNotificationsDialog::backdrop{background:rgba(10,14,18,.6)}
@@ -19082,7 +19096,7 @@ function rfOpenBatchCamera(host,sn,mac,initial='serial'){
 }
 function rfRenderScan(){
  const host=rfRoot().querySelector('.rf-scan'),d=rfUi.data;if(host._rfCameraActive)closeUniversalScanner();host._rfCancelAutoInput?.();host.replaceChildren();host.hidden=!rfCanPrepareBatch();if(host.hidden)return;
- const heading=rfElement('div','rf-scan-heading');heading.append(rfElement('h3','','Сканирование пачки'),rfButton('Очистить форму',rfConfirmClearForm,'btn danger-btn rf-clear-form'));host.append(heading,rfElement('p','rf-hint','Серийный номер → Enter, затем MAC-адрес. После 12 символов MAC-адреса или Enter появится следующая пустая строка. В таблицу вся пачка записывается кнопкой «Завершить».'));
+ const heading=rfElement('div','rf-scan-heading');heading.append(rfElement('h3','','Сканирование пачки'));host.append(heading,rfElement('p','rf-hint','Серийный номер → Enter, затем MAC-адрес. После 12 символов MAC-адреса или Enter появится следующая пустая строка. В таблицу вся пачка записывается кнопкой «Завершить».'));
  const grid=rfElement('div','rf-grid'),origin=rfField('Источник','ОПиО','text',[['ОПиО','ОПиО'],['Техник','Техник']]),sn=rfField('Серийный номер',''),mac=rfField('MAC-адрес','');sn.wrap.classList.add('rf-scan-code');mac.wrap.classList.add('rf-scan-code');sn.input.dataset.rfScanSn='true';mac.input.dataset.rfScanMac='true';sn.input.spellcheck=mac.input.spellcheck=false;
  sn.input.placeholder='Сканируйте следующий серийный номер';mac.input.placeholder='Сканируйте MAC-адрес';
  const detectedModel=rfField('Модель по серийному номеру','');detectedModel.wrap.classList.add('rf-scan-model');
@@ -19114,7 +19128,9 @@ function rfRenderScan(){
  mac.input.addEventListener('input',()=>{clearTimeout(autoTimer);if(host._rfCameraActive)return;if(rfUiMac(mac.input.value).length===12&&rfUiSerial(sn.input.value).length>=3){const serial=sn.input.value,address=mac.input.value;autoTimer=setTimeout(()=>{if(sn.input.value===serial&&mac.input.value===address)accept();},140);}});
  const defaults=rfElement('div','rf-scan-origin rf-full'),queue=rfElement('div','rf-scan-queue rf-full'),next=rfElement('div','rf-scan-next rf-full'),message=rfElement('div','rf-scan-message rf-hint rf-full');message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  const inputs=rfElement('div','rf-scan-inputs rf-full');for(const [field,stage] of [[sn,'serial'],[mac,'mac']]){const row=rfElement('div','sx-code rf-code-input-row'),camera=rfButton('📷',()=>rfOpenBatchCamera(host,sn.input,mac.input,stage),'btn-scan sx-scan rf-camera-btn');camera.setAttribute('aria-label',stage==='serial'?'Сканировать серийный номер':'Сканировать MAC-адрес');field.input.before(row);row.append(field.input,camera);}inputs.append(sn.wrap,mac.wrap,detectedModel.wrap);
- const required=rfElement('p','rf-model-required-note rf-full');required.setAttribute('role','status');const save=rfButton('💾 Завершить',rfSave,'btn main-btn rf-save-batch rf-full');defaults.append(origin.wrap);grid.append(defaults,queue,next,inputs,message,required,save);host.append(grid);if(!d.canAdd){origin.wrap.hidden=inputs.hidden=true;defaults.hidden=!rfBatchDrafts().length;}rfRefreshScanQueue();
+ const required=rfElement('p','rf-model-required-note rf-full');required.setAttribute('role','status');const actions=rfElement('div','rf-batch-actions rf-full');
+ actions.append(rfButton('Очистить форму',rfConfirmClearForm,'btn danger-btn rf-clear-form'),rfButton('💾 Завершить',rfSave,'btn main-btn rf-save-batch'));
+ defaults.append(origin.wrap);grid.append(defaults,queue,next,inputs,message,required,actions);host.append(grid);if(!d.canAdd){origin.wrap.hidden=inputs.hidden=true;defaults.hidden=!rfBatchDrafts().length;}rfRefreshScanQueue();
 }
 function rfExcludedReturns(){return new Set((rfUi.data?.excludedReturns||[]).map(r=>r.id));}
 function rfBatchDrafts(){const d=rfUi.data;if(!d)return [];const ids=new Set([...d.rows,...d.pending].map(r=>r.id)),excluded=rfExcludedReturns();return [...rfUi.drafts.values()].filter(r=>!excluded.has(r.id)&&(ids.has(r.id)||r.month===d.month));}
@@ -19175,7 +19191,15 @@ function rfRecordCard(base){
   check.setAttribute('aria-label','Выбрать устройство '+r.sn+(incoming?' для формы':''));pick.append(check,rfElement('span','rf-record-select-text','Выбрать устройство'));pick.onclick=e=>e.stopPropagation();pick.onkeydown=e=>e.stopPropagation();controls.append(pick);card.classList.toggle('rf-selected',check.checked);
  }
  head.append(rfElement('strong','rf-record-serial',r.sn||'Новое устройство'),rfElement('span','rf-record-model',r.model||'Укажите модель'));head.title=(r.sn||'Новое устройство')+' · '+(r.model||'Укажите модель');
- const remove=rfButton('',e=>{e.preventDefault();e.stopPropagation();if(incoming)rfConfirmRejectReturn(r.id);else rfDeleteRow(rfUi.drafts.get(r.id)||r);},'rf-delete');remove.title=incoming?'Оформить в брак':r.createdAt?'Удалить строку':'Убрать из списка';remove.setAttribute('aria-label',(incoming?'Оформить в брак устройство ':'Удалить устройство ')+r.sn);remove.hidden=incoming?!r.sourceKey:!!r.createdAt&&!rfUi.manager;remove.disabled=conflict||(!incoming&&(r.createdAt?!rfUi.manager:!editable));remove.dataset.rfPermanentDisabled=String(remove.disabled);controls.append(iiAssetInfo_(()=>rfUi.drafts.get(r.id)?.model||r.model),remove,rfArrow());head.append(controls);card.append(head);if(r.legacy&&!r.owner&&!rfUi.manager)card.append(rfElement('p','rf-record-meta','Из таблицы · только просмотр'));if(rfUi.manager)card.append(rfElement('p','rf-record-meta',r.ownerName||(!r.createdAt?currentUser.fullName:'Без исполнителя')));
+ if(!incoming&&(!r.createdAt||rfUi.manager)){
+  const remove=rfButton('',e=>{e.preventDefault();e.stopPropagation();rfDeleteRow(rfUi.drafts.get(r.id)||r);},'rf-delete');
+  remove.title=r.createdAt?'Удалить строку':'Убрать из списка';
+  remove.setAttribute('aria-label','Удалить устройство '+r.sn);
+  remove.disabled=conflict||(!r.createdAt&&!editable);
+  remove.dataset.rfPermanentDisabled=String(remove.disabled);
+  controls.prepend(remove);
+ }
+ controls.append(iiAssetInfo_(()=>rfUi.drafts.get(r.id)?.model||r.model),rfArrow());head.append(controls);card.append(head);if(r.legacy&&!r.owner&&!rfUi.manager)card.append(rfElement('p','rf-record-meta','Из таблицы · только просмотр'));if(rfUi.manager)card.append(rfElement('p','rf-record-meta',r.ownerName||(!r.createdAt?currentUser.fullName:'Без исполнителя')));
  const grid=rfElement('div','rf-grid rf-card-grid'),main=rfElement('div','rf-card-main'),extra=rfElement('div','rf-card-extra'),fields={};grid.append(main,extra);
  const touch=(key,value)=>{
   if(rfUi.busy||rfUi.pending){rfNote('Сначала проверьте предыдущее сохранение');return;}
@@ -19190,14 +19214,26 @@ function rfRecordCard(base){
  const sn=field('sn','Серийный номер'),mac=field('mac','MAC-адрес'),model=field('model','Модель');model.wrap.classList.add('rf-span2');rfModelSuggestions(model);model.input.title=r.model||'';
  sn.input.addEventListener('change',()=>{sn.input.value=rfUiSerial(sn.input.value);touch('sn',sn.input.value);});
  sn.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();sn.input.value=rfUiSerial(sn.input.value);touch('sn',sn.input.value);mac.input.focus();}});
- const date=field('date','Дата','date');date.wrap.classList.add('rf-card-date');if(!r.completed&&!dirty)date.input.value=rfWorkDate();main.append(sn.wrap,mac.wrap,model.wrap,date.wrap);
+ const date=field('date','Дата','date');if(!r.completed&&!dirty)date.input.value=rfWorkDate();main.append(sn.wrap,mac.wrap,model.wrap);
  const origin=field('origin','Источник','text',[['ОПиО','ОПиО'],['Техник','Техник']]),operation=field('operation','Демонтаж / Замена','text',[['Демонтаж','Демонтаж'],['Замена','Замена']]),psu=field('psu','Блок питания','text',[['','Уточнить'],[0,'0 · б/у есть'],[1,'1 · нужен новый']]),box=field('box','Коробка','text',[['','Уточнить'],[0,'0 · б/у есть'],[1,'1 · нужна новая']]),reason=field('reason','Причина возврата','textarea');
  reason.input.rows=1;reason.wrap.classList.add('rf-card-reason');if(r.sourceKey){origin.input.disabled=true;operation.input.value='Демонтаж';operation.input.disabled=true;}
- extra.append(origin.wrap,operation.wrap,psu.wrap,box.wrap,reason.wrap);
+ extra.append(date.wrap,reason.wrap,origin.wrap,operation.wrap,psu.wrap,box.wrap);
  if(rfUi.manager&&rfUi.data.worker){const opts=[['','Выберите исполнителя'],[rfUi.data.worker.login,rfUi.data.worker.name]];if(r.owner&&r.owner!==rfUi.data.worker.login)opts.push([r.owner,r.ownerName||r.owner]);const owner=rfField('Исполнитель',r.owner||'','text',opts);owner.wrap.classList.add('rf-span2');owner.input.disabled=!editable;owner.input.onchange=()=>touch('owner',owner.input.value);grid.append(owner.wrap);}
  card.append(grid);
  if(dirty&&r.createdAt){const actions=rfElement('div','rf-inline');if(conflict)actions.append(rfElement('p','rf-warning rf-hint',fresh?'Строка изменена другим пользователем. Ваш ввод сохранён локально.':'Строка удалена или больше недоступна. Ваш ввод сохранён локально.'));actions.append(rfButton('Отменить мою правку',()=>{rfUi.drafts.delete(r.id);rfRemember();rfRenderRows();}));if(conflict&&fresh)actions.append(rfButton('Применить мой ввод к актуальной строке',()=>{rfUi.drafts.set(r.id,{...r,version:fresh.version,createdAt:fresh.createdAt,sourceKey:fresh.sourceKey,owner:rfUi.manager?r.owner:fresh.owner});rfRemember();rfRenderRows();rfNote('Правка подготовлена на основе актуальной версии. Проверьте данные и сохраните список.');}));card.append(actions);}
- if(!r.completed||!r.createdAt){const confirm=rfButton(dirty?'✅ В списке сохранения':'✅ Записать',()=>{touch('completed',true);rfRenderRows();});confirm.disabled=!editable||(!r.completed&&!rfCanPrepareBatch());confirm.classList.add('rf-card-confirm');extra.append(confirm);}
+ if(!r.completed||!r.createdAt){
+  const actions=rfElement('div','rf-card-actions');
+  if(incoming&&r.sourceKey){
+   const reject=rfButton('❌ Брак',()=>rfConfirmRejectReturn(r.id),'btn danger-btn');
+   reject.disabled=conflict;
+   reject.dataset.rfPermanentDisabled=String(reject.disabled);
+   actions.append(reject);
+  }
+  const confirm=rfButton(dirty?'✅ В списке сохранения':'✅ Записать',()=>{touch('completed',true);rfRenderRows();},'btn main-btn');
+  confirm.disabled=!editable||(!r.completed&&!rfCanPrepareBatch());
+  confirm.dataset.rfPermanentDisabled=String(confirm.disabled);
+  actions.append(confirm);card.append(actions);
+ }
  return card;
 }
 async function rfSave(){
@@ -19670,7 +19706,7 @@ function egRenderCreate(root){
  const actions=egNode('div',undefined,'eg-actions'),notice=egNode('p','','eg-muted');
  function drawActions(){actions.replaceChildren();const previous=egState.data.matches.find(m=>m.state==='paused'&&m.host.login===egLogin()&&m.guest.login===opponent.value()&&(m.game||'umk3')===egState.game&&m.format===format);
   if(previous){notice.textContent=egLocalMatchMeta_(previous)?'С этим коллегой есть сохранённое прохождение.':'С этим коллегой есть приостановленное прохождение. На этом устройстве сохранение не найдено.';if(egLocalMatchMeta_(previous))actions.append(egButton('▶ Продолжить сохранённое',()=>egResume_(previous)));actions.append(egButton('🆕 Начать новое',()=>egCreateAndLaunch_(opponent.value(),format,previous.id)));}
-  else{notice.textContent='Коллега получит приглашение в Telegram.';actions.append(egButton('📨 Пригласить и открыть игру',()=>{if(!opponent.value()){opponent.trigger.focus();egMessage('Выберите коллегу.',true);return;}void egCreateAndLaunch_(opponent.value(),format);}));}actions.append(egButton('↩ Назад',()=>{egState.creating=false;egState.editing=false;egRender();},'danger-btn'));
+  else{notice.textContent='Приглашение придёт по выбранному коллегой каналу.';actions.append(egButton('📨 Пригласить и открыть игру',()=>{if(!opponent.value()){opponent.trigger.focus();egMessage('Выберите коллегу.',true);return;}void egCreateAndLaunch_(opponent.value(),format);}));}actions.append(egButton('↩ Назад',()=>{egState.creating=false;egState.editing=false;egRender();},'danger-btn'));
  }
  opponent.field.addEventListener('egchange',e=>{d.opponent=e.detail;drawActions();});if(spec.formats.length>1){const choice=egPick('Режим',[['versus','⚔️ Друг против друга'],['coop','🤝 Вместе против компьютера']],format);choice.field.addEventListener('egchange',e=>{format=d.format=e.detail;drawActions();});p.append(choice.field);}
  p.append(egNode('p',spec.kind==='coop'?'Совместное прохождение без побед и поражений между напарниками.':'Выбранный режим нужно также включить в меню самой игры.','eg-muted'),notice,actions);drawActions();root.append(p);
@@ -20124,6 +20160,6 @@ function puNativeLoading(title,message){managementRequestModal(title,message,tru
 
 </script>
 
-<script defer src="./assets/notification-inbox-ui.js?v=2"></script>
+<script defer src="./assets/notification-inbox-ui.js?v=3"></script>
 </body>
 </html>
