@@ -1121,7 +1121,8 @@ html[data-app-layout=desktop] #pprPlansList{grid-template-columns:repeat(3,minma
             height:auto; overflow:hidden; padding:20px; box-sizing:border-box;
         }
         #beelineModal[data-modal-layout="details"]:not(.rp-viewer-modal) .beeline-modal-card {width:600px;max-width:100%;}
-        #beelineModal[data-modal-layout="document"]:not(.rp-viewer-modal) .beeline-modal-card {width:900px;max-width:100%;}
+        :root { --app-document-modal-width:900px; }
+        #beelineModal[data-modal-layout="document"]:not(.rp-viewer-modal) .beeline-modal-card {width:var(--app-document-modal-width);max-width:100%;}
         #beelineModal:not(.rp-viewer-modal) :is(.beeline-modal-icon,.beeline-modal-title) {flex:none;margin:0;}
         #beelineModal:not(.rp-viewer-modal) .beeline-modal-icon {align-self:center;line-height:1.2;font-size:32px;}
         #beelineModal:not(.rp-viewer-modal) .beeline-modal-title {line-height:1.35;overflow-wrap:anywhere;}
@@ -2776,11 +2777,11 @@ html[data-app-theme=light] { --return-disposal-color: #e4cb00; }
 .schedule-day-actions .btn {margin:0;width:100%;}
 
 /* Прокрутка карточек дня и формы обмена: фирменный жёлтый на чёрном. */
-.schedule-day-details, #shiftSwapContent, #beelineModalText {scrollbar-width:thin;scrollbar-color:var(--accent) var(--ui-border-111111,#111);}
-.schedule-day-details::-webkit-scrollbar, #shiftSwapContent::-webkit-scrollbar, #beelineModalText::-webkit-scrollbar {width:8px;height:8px;}
-.schedule-day-details::-webkit-scrollbar-track, #shiftSwapContent::-webkit-scrollbar-track, #beelineModalText::-webkit-scrollbar-track {background:var(--ui-bg-111111,#111);border-radius:10px;}
-.schedule-day-details::-webkit-scrollbar-thumb, #shiftSwapContent::-webkit-scrollbar-thumb, #beelineModalText::-webkit-scrollbar-thumb {background:var(--accent);border:2px solid var(--ui-border-111111,#111);border-radius:10px;}
-.schedule-day-details::-webkit-scrollbar-button, #shiftSwapContent::-webkit-scrollbar-button, #beelineModalText::-webkit-scrollbar-button {display:none;width:0;height:0;}
+.schedule-day-details, #shiftSwapContent, #beelineModalText, .ii-personal-inbox {scrollbar-width:thin;scrollbar-color:var(--accent) var(--ui-border-111111,#111);}
+.schedule-day-details::-webkit-scrollbar, #shiftSwapContent::-webkit-scrollbar, #beelineModalText::-webkit-scrollbar, .ii-personal-inbox::-webkit-scrollbar {width:8px;height:8px;}
+.schedule-day-details::-webkit-scrollbar-track, #shiftSwapContent::-webkit-scrollbar-track, #beelineModalText::-webkit-scrollbar-track, .ii-personal-inbox::-webkit-scrollbar-track {background:var(--ui-bg-111111,#111);border-radius:10px;}
+.schedule-day-details::-webkit-scrollbar-thumb, #shiftSwapContent::-webkit-scrollbar-thumb, #beelineModalText::-webkit-scrollbar-thumb, .ii-personal-inbox::-webkit-scrollbar-thumb {background:var(--accent);border:2px solid var(--ui-border-111111,#111);border-radius:10px;}
+.schedule-day-details::-webkit-scrollbar-button, #shiftSwapContent::-webkit-scrollbar-button, #beelineModalText::-webkit-scrollbar-button, .ii-personal-inbox::-webkit-scrollbar-button {display:none;width:0;height:0;}
 #beelineModalText #shiftSwapPersonSearch, #beelineModalText #shiftSwapComment {background:var(--ui-bg-111111,#111);color:var(--text-primary);border:1px solid var(--ui-border-444444,#444);border-radius:10px;padding:11px;box-sizing:border-box;font:inherit;}
 #beelineModalText #shiftSwapComment:focus, #beelineModalText #shiftSwapPersonSearch:focus {outline:none;border-color:var(--accent);}
 
@@ -4937,6 +4938,19 @@ html[data-app-layout=mobile] .view-header>.app-notifications-button{top:2px;tran
 body[data-view-auth=true] .view-header>.app-notifications-button{display:none}
 #iiNotificationsDialog{width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--card-border);border-radius:22px;background:var(--card-bg);color:var(--text-main);box-shadow:0 24px 80px #0006;box-sizing:border-box;overflow:auto;font-family:inherit;overscroll-behavior:contain;color-scheme:inherit}
 #iiNotificationsDialog::backdrop{background:rgba(10,14,18,.6)}
+html[data-app-layout=desktop] #iiNotificationsDialog {
+  width:min(var(--app-document-modal-width),calc(100vw - 32px));
+  max-height:min(calc(100dvh - 32px),calc(60dvh + 160px));
+  overflow:hidden;
+}
+html[data-app-layout=desktop] #iiNotificationsDialog[open] { display:flex; flex-direction:column }
+html[data-app-layout=desktop] #iiNotificationsDialog .ii-notifications-heading { flex:none }
+html[data-app-layout=desktop] #iiNotificationsDialog .ii-personal-inbox {
+  flex:0 1 auto; min-height:0; min-width:0; margin:12px 12px 12px 16px;
+  padding:0 8px 1px 0; grid-auto-rows:max-content; align-content:start;
+  overflow:auto; overscroll-behavior:contain;
+}
+html[data-app-layout=desktop] #iiNotificationsDialog .ii-personal-inbox:empty { margin:0; padding:0 }
 #iiNotificationsDialog .ii-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-bottom:1px solid var(--card-border)}
 #iiNotificationsDialog h2{margin:0;font-size:20px;line-height:1.3;color:var(--text-main)}
 #iiNotificationsDialog .ii-notifications-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--danger,#e4454f);border-radius:12px;background:transparent;color:var(--danger,#e4454f);font:inherit;font-size:28px;line-height:1;cursor:pointer}
@@ -5029,7 +5043,8 @@ html[data-app-layout=desktop] body[data-menu-open=true] .view-header{z-index:100
 html[data-app-layout=mobile] #screen-management-exam .management-exam-frame{height:max(520px,calc(100dvh - 220px));min-height:520px}
 
 .app-mobile-navigation{display:none}
-html[data-app-layout=mobile] .app-mobile-navigation{position:fixed;top:0;left:16px;right:16px;z-index:900;display:flex;align-items:center;gap:10px;width:auto;max-width:var(--view-width);min-height:48px;box-sizing:border-box;margin:0 auto;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:var(--bg-color);border:1px solid var(--card-border);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+html[data-app-layout=mobile] .app-mobile-navigation{position:fixed;top:env(safe-area-inset-top,0px);left:12px;right:12px;z-index:900;display:flex;align-items:center;gap:10px;width:auto;max-width:var(--view-width);min-height:48px;box-sizing:border-box;margin:0 auto;padding:6px 10px;background:var(--bg-color);border:1px solid var(--card-border);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+html[data-app-layout=mobile] .app-mobile-navigation.app-native-insets{top:0}
 .app-mobile-home{display:inline-flex;align-items:center;justify-content:center;width:auto!important;min-height:40px;margin:0!important;padding:8px 13px;font-size:13px;line-height:1.3;flex:none}
 .app-mobile-navigation-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--text-secondary)}
 </style>
@@ -19008,6 +19023,7 @@ function initPersistentAppNavigation(){
  const header=document.querySelector('.view-header'),container=document.querySelector('body > .container');
  if(!header||!container||document.getElementById('appMobileNavigation'))return;
  const mobile=document.createElement('nav');mobile.id='appMobileNavigation';mobile.className='app-mobile-navigation';mobile.hidden=true;mobile.setAttribute('aria-label','Быстрая навигация');
+ if(iiIsAndroidApp_())mobile.classList.add('app-native-insets');
  const home=document.createElement('button');home.type='button';home.className='btn danger-btn app-mobile-home';home.textContent='🔚 Главное меню';home.setAttribute('aria-label','Перейти в главное меню');
  const title=document.createElement('span');title.className='app-mobile-navigation-title';mobile.append(home,title);header.after(mobile);
  home.addEventListener('click',()=>{
@@ -19049,7 +19065,7 @@ function initPersistentAppNavigation(){
   const text=show?(active?.querySelector('h2,h1')?.textContent.trim()||''):'';if(title.textContent!==text)title.textContent=text;
   const rootStyle=document.documentElement.style;
   const desktopOffset=Math.ceil(headerRect.height)+'px';if(rootStyle.getPropertyValue('--app-navigation-height')!==desktopOffset)rootStyle.setProperty('--app-navigation-height',desktopOffset);
-  const mobileOffset=show?Math.ceil(mobile.getBoundingClientRect().height+12)+'px':'12px';if(rootStyle.getPropertyValue('--app-mobile-nav-offset')!==mobileOffset)rootStyle.setProperty('--app-mobile-nav-offset',mobileOffset);
+  const mobileOffset=show?Math.ceil(mobile.getBoundingClientRect().bottom+12)+'px':'12px';if(rootStyle.getPropertyValue('--app-mobile-nav-offset')!==mobileOffset)rootStyle.setProperty('--app-mobile-nav-offset',mobileOffset);
  }
  function schedule(changed=false){if(changed===true)targetsDirty=true;if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;sync();});}
  new MutationObserver(()=>schedule(true)).observe(container,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-busy']});
@@ -19330,7 +19346,7 @@ async function egLaunch(mode,matchId='',options={}){
   if(config.mode==='net-host'&&config.format==='coop'&&config.saved){const meta=egState.localSaves.find(s=>s.matchId===matchId&&s.savedId===config.saved.id);if(!meta)throw Error('На этом устройстве сохранение не найдено. Вернитесь в карточку и начните заново.');const local=await IIGameProgress.read(owner,meta.key,{game:config.game,matchId,savedId:config.saved.id,release:config.release,romSha256:config.romSha256});if(local.meta.hash!==config.saved.hash)throw Error('Сохранение не совпало с этим прохождением.');config.resumeState=local.state;}
   else if(options.resumeKey){const local=await IIGameProgress.read(owner,options.resumeKey,{game:config.game,mode:config.mode,release:config.release,romSha256:config.romSha256});config.resumeState=local.state;}
   if(epoch!==egLaunchEpoch||owner!==egOwner()||!egGame)return;
-  const nonce=crypto.randomUUID(),frame=egNode('iframe');frame.title=config.title||EG_GAMES[egState.game||'umk3'].title;frame.allow='autoplay; fullscreen; gamepad';frame.className='eg-game-frame';const url=new URL('./games/umk3/player.html',location.href);url.searchParams.set('embed',nonce);url.searchParams.set('v','20261213-controls-v8');frame.src=url.href;
+  const nonce=crypto.randomUUID(),frame=egNode('iframe');frame.title=config.title||EG_GAMES[egState.game||'umk3'].title;frame.allow='autoplay; fullscreen; gamepad';frame.className='eg-game-frame';const url=new URL('./games/umk3/player.html',location.href);url.searchParams.set('embed',nonce);url.searchParams.set('v','20261214-controls-v9');frame.src=url.href;
   egGame={owner,epoch,frame,nonce,config,matchId,started:false,saved:false,saving:false};root.replaceChildren();root.append(frame);egMessage('');frame.onload=()=>{if(egGame?.frame===frame){frame.contentWindow.postMessage({type:'umk3-start',nonce,config},location.origin);egAlignLandscapeGame();}};
  }catch(error){if(epoch===egLaunchEpoch){egGame=null;egRender();egMessage(error.message,true);egStartPoll();}}
 }
