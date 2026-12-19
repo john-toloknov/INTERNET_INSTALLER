@@ -4967,6 +4967,29 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-personal-inbox:empty { 
 #iiNotificationsDialog .ii-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;border-bottom:1px solid var(--card-border)}
 #iiNotificationsDialog h2{margin:0;font-size:20px;line-height:1.3;color:var(--text-main)}
 #iiNotificationsDialog .ii-notifications-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid var(--danger,#e4454f);border-radius:12px;background:transparent;color:var(--danger,#e4454f);font:inherit;font-size:28px;line-height:1;cursor:pointer}
+/* The Android app and the site use these controls from the same page. */
+#iiNotificationsDialog .ii-notifications-heading :is(.ii-notifications-close,.ii-bulk-remove):not([hidden]) {
+  display:grid; place-items:center; flex:none; box-sizing:border-box;
+  width:34px; min-width:34px; height:34px; min-height:34px; margin:0; padding:0;
+  border:1px solid var(--danger,#e4454f); border-radius:9px; line-height:1;
+}
+#iiNotificationsDialog .ii-notifications-heading .ii-bulk-remove { font-size:18px }
+#iiNotificationsDialog[data-bulk-select] .ii-inbox-swipe-face {
+  grid-template-columns:minmax(0,1fr) 20px; padding-inline-end:14px;
+}
+#iiNotificationsDialog .ii-inbox-swipe-face input.ii-bulk-checkbox {
+  appearance:none; box-sizing:border-box; display:grid; place-items:center; margin:0; padding:0; box-shadow:none;
+  color:inherit; background:transparent; border:1.5px solid currentColor; border-radius:3px;
+}
+#iiNotificationsDialog .ii-inbox-swipe-face input.ii-bulk-checkbox[hidden] { display:none }
+#iiNotificationsDialog .ii-inbox-swipe-face input.ii-bulk-checkbox:checked { background:#BAEB49 }
+#iiNotificationsDialog .ii-inbox-swipe-face input.ii-bulk-checkbox:checked::before {
+  content:''; width:6px; height:10px; border:solid #152006; border-width:0 2px 2px 0;
+  transform:translateY(-1px) rotate(45deg);
+}
+#iiNotificationsDialog .ii-inbox-swipe-face input.ii-bulk-checkbox:focus-visible {
+  outline:2px solid currentColor; outline-offset:2px;
+}
 #iiNotificationsDialog .ii-notifications-empty{display:grid;justify-items:center;gap:8px;padding:36px 24px 40px;text-align:center}
 #iiNotificationsDialog .ii-notifications-icon{font-size:34px;line-height:1}
 #iiNotificationsDialog .ii-notifications-empty strong{font-size:16px;color:var(--text-main)}
@@ -5400,11 +5423,25 @@ function openTmcSection(key){
   function updateAndroidPushCard(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;pushCard.hidden=!android||!native;}
   // ANDROID-SETTINGS-2026-12-13.1: installation is offered only in the Android website.
   const androidCard=document.createElement('section');androidCard.className='app-android-download';androidCard.setAttribute('aria-labelledby','appAndroidDownloadTitle');
-  androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">Версия 1.0.6 · APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk?v=9" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
+  androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
   function updateAndroidDownload(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;androidCard.hidden=!android||native;}
+  let androidDownloadReleasePending=false;
+  async function refreshAndroidDownloadVersion(){
+   if(androidCard.hidden||androidDownloadReleasePending)return;
+   androidDownloadReleasePending=true;
+   try{
+    const release=await iiFetchAndroidRelease();
+    const link=new URL(release.apkUrl);
+    link.searchParams.set('v',String(release.versionCode));
+    androidCard.querySelector('.app-android-version').textContent='Версия '+release.versionName+' · APK';
+    androidCard.querySelector('a.app-android-button').href=link.href;
+   }catch(_){
+    // The direct download stays available when the version check fails.
+   }finally{androidDownloadReleasePending=false;}
+  }
   updateAndroidDownload();updateAndroidPushCard();dialog.append(heading,controls,note,pushCard,androidCard);document.body.append(dialog);
   let previousOverflow='',backdropPress=false;
-  settings.onclick=()=>{if(dialog.open)return;document.getElementById('appViewMode')?.updateValue(root.dataset.appLayout);document.getElementById('appColorTheme')?.updateValue(theme);updateAndroidDownload();updateAndroidPushCard();previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';settings.setAttribute('aria-expanded','true');};
+  settings.onclick=()=>{if(dialog.open)return;document.getElementById('appViewMode')?.updateValue(root.dataset.appLayout);document.getElementById('appColorTheme')?.updateValue(theme);updateAndroidDownload();void refreshAndroidDownloadVersion();updateAndroidPushCard();previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';settings.setAttribute('aria-expanded','true');};
   close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;settings.setAttribute('aria-expanded','false');settings.focus({preventScroll:true});});
   dialog.addEventListener('pointerdown',event=>{const rect=dialog.getBoundingClientRect();backdropPress=event.target===dialog&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom);});
@@ -5572,12 +5609,24 @@ function openTmcSection(key){
 </style>
 <script id="androidUpdateScript">
 // ANDROID-IN-APP-UPDATES-2026-12-13.1
+async function iiFetchAndroidRelease(){
+ const apkUrl='https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk';
+ const metadataUrl=new URL('update.json',apkUrl);
+ metadataUrl.searchParams.set('t',String(Date.now()));
+ function valid(data){return data&&data.schema===1&&Number.isSafeInteger(data.versionCode)&&data.versionCode>0&&data.versionCode<=2147483647&&typeof data.versionName==='string'&&/^[0-9][0-9A-Za-z.+_-]{0,63}$/.test(data.versionName)&&data.apkUrl===apkUrl&&/^[a-f0-9]{64}$/i.test(data.sha256)&&Number.isSafeInteger(data.sizeBytes)&&data.sizeBytes>0&&data.sizeBytes<=30*1024*1024;}
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(metadataUrl,{cache:'no-store',credentials:'omit',signal:controller.signal});
+  if(!response.ok)throw new Error('Update server unavailable');
+  const raw=await response.text();if(raw.length>32768)throw new Error('Update metadata too large');
+  const data=JSON.parse(raw);if(!valid(data))throw new Error('Invalid update metadata');
+  return data;
+ }finally{clearTimeout(timer);}
+}
 (()=>{
  'use strict';
  const query=new URL(location.href).searchParams,installed=Number(query.get('iiAppVersionCode'));
  if(query.get('iiAndroidApp')!=='1'||!Number.isSafeInteger(installed)||installed<8)return;
- const apkUrl='https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk';
- const metadataUrl='https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/update.json';
  const installIntent='intent://update#Intent;scheme=internet-installer;package=io.github.johntoloknov.internetinstaller;end';
  let available=null,inflight=null,lastChecked=0,dialog=null,checkButton=null,status=null,pendingManual=false;
  let dismissed=0;try{dismissed=Number(sessionStorage.getItem('ii.update.dismissed'))||0;}catch(_){}
@@ -5601,19 +5650,14 @@ function openTmcSection(key){
   document.getElementById('iiUpdateText').textContent='Доступна версия '+available.versionName+'. Приложение скачает обновление и откроет установку Android. Ваши данные сохранятся.';
   dialog.showModal();
  }
- function valid(data){return data&&data.schema===1&&Number.isSafeInteger(data.versionCode)&&data.versionCode>0&&data.versionCode<=2147483647&&typeof data.versionName==='string'&&/^[0-9][0-9A-Za-z.+_-]{0,63}$/.test(data.versionName)&&data.apkUrl===apkUrl&&/^[a-f0-9]{64}$/i.test(data.sha256)&&Number.isSafeInteger(data.sizeBytes)&&data.sizeBytes>0&&data.sizeBytes<=30*1024*1024;}
  async function check(manual=false){
   if(inflight)return inflight;
   if(!manual&&Date.now()-lastChecked<15*60*1000){maybeOffer();return;}
   if(checkButton)checkButton.disabled=true;
   if(manual&&status)status.textContent='Проверяем обновления…';
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   inflight=(async()=>{
    try{
-    const response=await fetch(metadataUrl+'?t='+Date.now(),{cache:'no-store',credentials:'omit',signal:controller.signal});
-    if(!response.ok)throw new Error('Update server unavailable');
-    const raw=await response.text();if(raw.length>32768)throw new Error('Update metadata too large');
-    const data=JSON.parse(raw);if(!valid(data))throw new Error('Invalid update metadata');
+    const data=await iiFetchAndroidRelease();
     available=data.versionCode>installed?data:null;lastChecked=Date.now();
     if(status)status.textContent=available?'Доступна версия '+data.versionName+'.':'Установлена актуальная версия.';
     if(manual&&available){
@@ -5623,7 +5667,7 @@ function openTmcSection(key){
     }
     maybeOffer();
    }catch(_){lastChecked=Date.now();if(manual&&status)status.textContent='Не удалось проверить обновления. Попробуйте позже.';}
-   finally{clearTimeout(timer);inflight=null;if(checkButton)checkButton.disabled=false;}
+   finally{inflight=null;if(checkButton)checkButton.disabled=false;}
   })();
   return inflight;
  }
