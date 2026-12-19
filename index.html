@@ -3204,6 +3204,11 @@ html[data-app-layout=desktop] #screen-management-debts { max-width:var(--view-wi
 .return-selection-row .dropdown-trigger > span:not(.dropdown-arrow) { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .return-selection-row #retKitDropdown > .dropdown-list { width:100%; }
 .return-selection-row #retKitDropdown .checkbox-label { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.return-reason-picker { margin-bottom:12px; }
+.return-reason-picker .sx-field + .sx-field { margin-top:10px; }
+.return-reason-picker .dropdown-select-btn { width:100%; white-space:normal; text-align:left; }
+.return-reason-picker .dropdown-list { max-height:240px; overflow-y:auto; }
+.return-reason-picker textarea { margin:0; }
 #egContent{container-type:inline-size;container-name:games-content}
 #vsWarehouseState.vs-message-loading{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:28px}
 #vsWarehouseState.vs-message-loading>.pw-hourglass{font-size:20px;color:var(--accent-ink)}.staff-board-table tbody>tr.is-selected>*{background:#d5efa0!important;color:#132600!important;box-shadow:inset 0 1px #92c335,inset 0 -1px #92c335}.staff-board-table tbody>tr{cursor:pointer}.city-debt-person[hidden]{display:none!important}.dropdown-arrow{display:inline-block;transition:transform .18s}.custom-dropdown.open>.dropdown-select-btn>.dropdown-arrow{transform:rotate(180deg)}[data-pu-metric]{border-bottom:3px solid var(--pu-metric)!important}[data-pu-metric=good]{--pu-metric:#43a333}[data-pu-metric=mild]{--pu-metric:#d1bd28}[data-pu-metric=warn]{--pu-metric:#ee8b17}[data-pu-metric=bad]{--pu-metric:#e54444}[data-pu-metric=bonus]{--pu-metric:#10aa8d}[data-pu-metric=none]{--pu-metric:#8799aa}
@@ -8413,8 +8418,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                 </div>
             </div>
 
-            <label>Причина возврата</label>
-            <textarea id="retReason" rows="3" required placeholder="Опишите причину возврата оборудования..." style="margin-bottom: 12px;"></textarea>
+            <div id="retReasonField"></div>
 
             <div class="common-nav-row">
                 <button type="button" class="btn danger-btn" onclick="switchScreen('screen-installer-menu')">🔙 Назад</button>
@@ -13083,6 +13087,47 @@ function sxChoice(label,options,onChange,search=false){
  dropdown.addEventListener('keydown',e=>{if(e.key==='Escape'){setDropdownOpen(dropdown,false);input.focus();}});
  dropdown.append(input,list);wrap.append(caption,dropdown);return {wrap,input,set,get:()=>value};
 }
+function sxReturnReason(kind,onChange){
+ const other='Другая причина';
+ const common=[...new Set([...SX_REASONS.router,...SX_REASONS.stb])].filter(reason=>reason!==other).concat(other);
+ const options=()=>SX_REASONS[kind()]||common;
+ const wrap=sxNode('div','return-reason-picker'),detailField=sxNode('label','sx-field');
+ const detail=sxNode('textarea');detail.rows=3;detail.placeholder='Опишите причину возврата';
+ detailField.append(sxNode('span','','Опишите другую причину'),detail);
+ let original='';
+ const choice=sxChoice('Причина возврата',options,()=>{
+  original='';
+  syncDetail();
+  onChange();
+ });
+ function syncDetail(){
+  const manual=choice.get()===other;
+  detailField.hidden=!manual;detail.required=manual;
+ }
+ detail.addEventListener('input',()=>{original='';});
+ function set(value){
+  original=String(value||'').trim();
+  const reason=original.replace(/^Замена по сервисной заявке:\s*/i,'');
+  const custom=reason.match(/^Другая причина(?:\s*[—–:]\s*([\s\S]*))?$/i);
+  const known=options().includes(reason)&&reason!==other;
+  choice.set(known?reason:reason?other:'');
+  detail.value=known?'':custom?(custom[1]||''):reason;
+  syncDetail();
+ }
+ function get(){
+  const selected=choice.get(),value=selected===other?detail.value.trim():selected;
+  return value?(original||value):'';
+ }
+ function updateOptions(){
+  const selected=choice.get();
+  if(selected&&!options().includes(selected)){
+   if(original)set(original);
+   else set('');
+  }
+ }
+ wrap.append(choice.wrap,detailField);set('');
+ return {wrap,set,get,updateOptions};
+}
 function sxKit(kind,changed){const widget=sxChoice('Комплектация',[],changed),dropdown=widget.wrap.querySelector('.custom-dropdown'),list=widget.wrap.querySelector('.dropdown-list'),checks=[];widget.input.onclick=e=>{e.stopPropagation();document.querySelectorAll('.custom-dropdown.open').forEach(d=>{if(d!==dropdown)setDropdownOpen(d,false);});setDropdownOpen(dropdown,!dropdown.classList.contains('open'));};
  for(const part of SX_KITS[kind]){const label=sxNode('label','checkbox-container'),input=sxNode('input');input.type='checkbox';input.value=part;label.append(input,sxNode('span','custom-checkbox'),sxNode('span','checkbox-label',part));label.onclick=e=>e.stopPropagation();input.onchange=()=>{if(input.checked){if(part==='Без комплектации')checks.forEach(n=>{if(n!==input)n.checked=false;});else checks.find(n=>n.value==='Без комплектации').checked=false;}widget.set(checks.filter(n=>n.checked).map(n=>n.value).join(', '));changed();};checks.push(input);list.append(label);}
  const originalSet=widget.set;widget.set=v=>{checks.forEach(n=>n.checked=String(v||'').split(', ').includes(n.value));originalSet(v);};return widget;
@@ -14972,6 +15017,7 @@ function selectReturnDropdownOption(dropdownId, hiddenInputId, labelId, value, t
     
     const dropdown = document.getElementById(dropdownId);
     if (dropdown) setDropdownOpen(dropdown, false);
+    if (hiddenInputId === 'retNomenclature') retReasonPicker().updateOptions();
 }
 
 // Заполнение выпадающего списка номенклатуры
@@ -15093,7 +15139,6 @@ function openReturnEquipmentForm() {
     const nomLabel = document.getElementById('retNomenclatureSearch');
     const kitEl = document.getElementById('retKit');
     const kitLabel = document.getElementById('retKitLabel');
-    const reasonEl = document.getElementById('retReason');
     const statusEl = document.getElementById('retStatus');
     const statusLabel = document.getElementById('retStatusLabel');
 
@@ -15110,7 +15155,6 @@ function openReturnEquipmentForm() {
         kitLabel.style.color = '';
     }
     document.querySelectorAll('.kit-checkbox').forEach(cb => cb.checked = false);
-    if (reasonEl) reasonEl.value = '';
     if (statusEl) statusEl.value = '';
     if (statusLabel) {
         statusLabel.textContent = 'Выберите статус...';
@@ -15137,9 +15181,20 @@ function returnEquipmentSavedContinue() {
 
 // Поиск предварительных возвратов — только в авторизованном участке сотрудника.
 const retDraftState={epoch:0,timer:null,selection:null,items:[],loading:false,requestId:'',fingerprint:'',editVersion:0,completed:false};
+let retReasonWidget;
+function retReasonPicker(){
+ if(!retReasonWidget){
+  retReasonWidget=sxReturnReason(()=>{
+   const model=sxDisplayModel_(document.getElementById('retNomenclature').value);
+   return model?(standardTvBoxes.includes(model)?'stb':'router'):'';
+  },()=>{retDraftState.editVersion++;});
+  document.getElementById('retReasonField').append(retReasonWidget.wrap);
+ }
+ return retReasonWidget;
+}
 function retDraftMessage(text){const node=document.getElementById('retDraftStatus');if(node)node.textContent=text;}
-function retDraftReset(){clearTimeout(retDraftState.timer);retDraftState.epoch++;retDraftState.selection=null;retDraftState.items=[];retDraftState.loading=false;retDraftState.requestId='';retDraftState.fingerprint='';retDraftState.completed=false;document.getElementById('retDraftMatches')?.replaceChildren();retDraftMessage('Введите полный серийный номер или последние 4 символа. Поиск — по вашим демонтажам и сервисным заменам. Для брака доступен ручной ввод.');}
-function retDraftClearAutofill(){for(const id of ['retMac','retNomenclature','retNomenclatureSearch','retKit','retReason','retStatus']){const field=document.getElementById(id);if(field)field.value='';}for(const [id,text]of [['retKitLabel','Выберите комплектацию...'],['retStatusLabel','Выберите статус...']]){const label=document.getElementById(id);if(label)label.textContent=text;}document.querySelectorAll('.kit-checkbox').forEach(cb=>cb.checked=false);}
+function retDraftReset(){clearTimeout(retDraftState.timer);retDraftState.epoch++;retDraftState.selection=null;retDraftState.items=[];retDraftState.loading=false;retDraftState.requestId='';retDraftState.fingerprint='';retDraftState.completed=false;retReasonPicker().set('');document.getElementById('retDraftMatches')?.replaceChildren();retDraftMessage('Введите полный серийный номер или последние 4 символа. Поиск — по вашим демонтажам и сервисным заменам. Для брака доступен ручной ввод.');}
+function retDraftClearAutofill(){for(const id of ['retMac','retNomenclature','retNomenclatureSearch','retKit','retStatus']){const field=document.getElementById(id);if(field)field.value='';}retReasonPicker().set('');for(const [id,text]of [['retKitLabel','Выберите комплектацию...'],['retStatusLabel','Выберите статус...']]){const label=document.getElementById(id);if(label)label.textContent=text;}document.querySelectorAll('.kit-checkbox').forEach(cb=>cb.checked=false);}
 function retDraftInput(value){
  const query=deviceInputSerial(value);if(retDraftState.selection&&query!==retDraftState.selection.series){retDraftClearAutofill();retDraftState.selection=null;}
  clearTimeout(retDraftState.timer);const epoch=++retDraftState.epoch;retDraftState.items=[];retDraftState.loading=false;document.getElementById('retDraftMatches')?.replaceChildren();
@@ -15158,9 +15213,10 @@ async function retDraftSearch(query,epoch){
 }
 function retDraftApply(item){
  retDraftState.selection=item;document.getElementById('retSerial').value=item.series;document.getElementById('retMac').value=item.mac;
- document.getElementById('retWarehouse').value=item.warehouse;document.getElementById('retResponsible').value=item.responsible;document.getElementById('retReason').value=item.reason||'Демонтаж';
+ document.getElementById('retWarehouse').value=item.warehouse;document.getElementById('retResponsible').value=item.responsible;
  document.getElementById('retNomenclature').value='';document.getElementById('retNomenclatureSearch').value='';detectNomenclatureBySerial(item.series);
  if(String(item.model||'').trim())selectReturnDropdownOption('retNomenclatureDropdown','retNomenclature','retNomenclatureSearch',item.model,item.model);
+ retReasonPicker().set(item.reason||'Демонтаж');
  const canon=value=>value.trim().replace('Патч-корд','Патч корд').replace(/^Пульт$/,'Пульт ДУ'),parts=String(item.kit||'Без комплектации').split(',').map(canon);
  document.querySelectorAll('.kit-checkbox').forEach(cb=>cb.checked=parts.includes(cb.value));updateKitSelection();if(parts.includes('Без комплектации')){document.getElementById('retKit').value='Без комплектации';document.getElementById('retKitLabel').textContent='Без комплектации';}
  selectReturnDropdownOption('retStatusDropdown','retStatus','retStatusLabel',item.status||'Рефарб',item.status||'Рефарб');document.getElementById('retDraftMatches').replaceChildren();retDraftMessage('Данные предварительного возврата подставлены. Проверьте номенклатуру и комплектацию, затем оформите возврат.');
@@ -15184,7 +15240,8 @@ async function handleReturnEquipment(e) {
     {const model=document.getElementById('retNomenclature'),sn=document.getElementById('retSerial'),mac=document.getElementById('retMac'),modelField=document.getElementById('retNomenclatureSearch');eqClearError(modelField);eqClearError(mac);const errors=eqDeviceErrors_(model.value,sn.value,mac.value,'Возврат оборудования');for(const e of errors)eqShowError(e.field==='model'?modelField:mac,e.message);if(errors.length){eqFocusError(errors[0].field==='model'?modelField:mac);return;}}
     if(!/^[A-F0-9]{12}$/.test(document.getElementById('retMac').value)){showBeelineModal('Проверьте MAC','MAC должен содержать 12 символов A–F и 0–9.','⚠️');return;}
     updateKitSelection();
-    if(!document.getElementById('retNomenclature').value||!document.getElementById('retKit').value||!document.getElementById('retStatus').value||!document.getElementById('retReason').value.trim()){showBeelineModal('Обязательные поля','Заполните номенклатуру, комплектацию, статус и причину возврата.','⚠️');return;}
+    const reason=retReasonPicker().get();
+    if(!document.getElementById('retNomenclature').value||!document.getElementById('retKit').value||!document.getElementById('retStatus').value||!reason){showBeelineModal('Обязательные поля','Заполните номенклатуру, комплектацию, статус и причину возврата.','⚠️');return;}
     const payload = {
         action: 'recordReturn',
         date: document.getElementById('retDate').value,
@@ -15196,7 +15253,7 @@ async function handleReturnEquipment(e) {
         price: 1,    
         nomenclature: document.getElementById('retNomenclature').value,
         kit: document.getElementById('retKit').value,
-        reason: document.getElementById('retReason').value.trim(),
+        reason,
         status: document.getElementById('retStatus').value,
         city: currentUser.city
     };
