@@ -2659,6 +2659,19 @@ button, input, textarea, select { font:inherit; }
     top: auto !important;
     bottom: calc(100% + 4px) !important;
 }
+/* Фиксированный список выходит за пределы прокручиваемого содержимого окна. */
+.custom-dropdown[data-viewport-dropdown]:not(.open) > .dropdown-list { display:none!important; }
+.custom-dropdown[data-viewport-dropdown].open > .dropdown-list {
+    position:fixed;
+    top:var(--dropdown-top)!important;
+    bottom:auto!important;
+    left:var(--dropdown-left);
+    width:var(--dropdown-width);
+    max-height:min(300px,var(--dropdown-space))!important;
+    transition:none;
+}
+.custom-dropdown[data-viewport-dropdown].drop-up > .dropdown-list { transform:translateY(-100%); }
+.custom-dropdown[data-viewport-dropdown] > .dropdown-scroll-rail:not([hidden]) { position:fixed; }
 /* Постоянно видимая дорожка заменяет исчезающие системные скроллбары. */
 .custom-dropdown.open > .dropdown-list,
 .custom-dropdown > .dropdown-list.open,
@@ -3644,18 +3657,21 @@ html[data-app-layout=mobile] .view-mode{grid-column:2;grid-row:1}
 <style id="singleDesktopMenuTrigger">html[data-app-layout=desktop] .view-back-strip{display:none!important}</style>
 <style id="channelCatalogStyle">
 .channel-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.channel-toolbar input{flex:1 1 200px;margin:0;min-width:0}.channel-toolbar select{flex:0 1 220px;margin:0;max-width:100%}.channel-tabs{display:flex;gap:10px;margin-bottom:16px}.channel-tabs .btn{flex:1;margin:0;box-shadow:none}.channel-tabs .btn[aria-pressed=false]{background:var(--ui-bg-111111,#111);color:var(--ui-fg-b7ed55,#b7ed55);border:1px solid var(--ui-border-53663d,#53663d)}.channel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.channel-card{border:1px solid var(--ui-border-415030,#415030);border-radius:14px;background:var(--ui-bg-111111,#111);min-width:0;overflow:hidden}.channel-card summary{list-style:none;cursor:pointer;padding:12px;display:flex;flex-direction:column;gap:8px}.channel-card summary::-webkit-details-marker{display:none}.channel-logo-area{display:flex;align-items:center;justify-content:center;height:86px;background:#fff;border-radius:8px;overflow:hidden;color:#53663d;font-size:25px;font-weight:bold}.channel-logo-area img{width:100%;height:100%;object-fit:contain;animation:none}.channel-name{font-size:15px;font-weight:bold;color:var(--ui-fg-b7ed55,#b7ed55);overflow-wrap:anywhere}.channel-meta{font-size:12px;color:var(--ui-fg-bbbbbb,#bbb);display:flex;gap:6px;align-items:center;justify-content:space-between}.channel-chevron{color:var(--ui-fg-b7ed55,#b7ed55);transition:transform .2s}.channel-card[open] .channel-chevron{transform:rotate(180deg)}.channel-details{padding:0 12px 12px;border-top:1px solid var(--ui-border-333333,#333);font-size:12px;overflow-wrap:anywhere}.channel-details p{margin:8px 0}.channel-status{color:var(--ui-fg-aaaaaa,#aaa);font-size:13px;line-height:1.5;margin-bottom:14px}.channel-footer{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}.channel-footer .btn{margin:0}.channel-empty{color:var(--ui-fg-aaaaaa,#aaa);grid-column:1/-1}.channel-loader{font-size:32px;display:inline-block;animation:homeLogoBounce 2s ease-in-out infinite}.channel-note{font-size:11px;color:var(--ui-fg-999999,#999);line-height:1.5}
-html[data-app-layout=mobile] .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html[data-app-layout=mobile] .channel-card summary{padding:9px}html[data-app-layout=mobile] .channel-logo-area{height:66px}html[data-app-layout=mobile] .channel-name{font-size:12px}html[data-app-layout=mobile] .channel-tabs .btn{font-size:13px;padding:10px}html[data-app-layout=mobile] .channel-toolbar select{flex:1 1 100%;width:100%}
+html[data-app-layout=mobile] .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html[data-app-layout=mobile] .channel-card summary{padding:9px}html[data-app-layout=mobile] .channel-logo-area{height:66px}html[data-app-layout=mobile] .channel-name{font-size:12px}html[data-app-layout=mobile] .channel-toolbar select{flex:1 1 100%;width:100%}
 </style>
 <style>.channel-tariffs{font-size:11px;line-height:1.5;color:var(--ui-fg-b7ed55,#b7ed55);overflow-wrap:anywhere}</style>
 <style id="channelStyledFilters">
 #screen-channel-catalog .channel-toolbar select[hidden]{display:none!important}
 #screen-channel-catalog .channel-filter{flex:0 1 210px;min-width:0;margin:0}
-#screen-channel-catalog .channel-filter .dropdown-select-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:10px 36px 10px 12px;border:1px solid var(--ui-border-53663d,#53663d);border-radius:12px;background:var(--ui-bg-111111,#111);color:var(--ui-fg-b7ed55,#b7ed55);text-align:left;font:inherit;font-size:13px;margin:0;box-sizing:border-box}
+#screen-channel-catalog .channel-filter .dropdown-select-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:4px 36px 4px 12px;border:1px solid var(--ui-border-53663d,#53663d);border-radius:12px;background:var(--ui-bg-111111,#111);color:var(--ui-fg-b7ed55,#b7ed55);text-align:left;font:inherit;font-size:13px;margin:0;box-sizing:border-box}
 #screen-channel-catalog .channel-filter .dropdown-list{background:var(--ui-bg-151515,#151515);border:1px solid var(--ui-border-53663d,#53663d);border-radius:12px;overflow-y:scroll;max-height:260px;color:var(--ui-fg-eeeeee,#eee);scrollbar-color:#b7ed55 var(--ui-border-151515,#151515);scrollbar-width:thin}
 #screen-channel-catalog .channel-filter .dropdown-item{display:block;width:100%;text-align:left;background:transparent;color:var(--ui-fg-eeeeee,#eee);border:0;border-radius:0;padding:12px;font:inherit;font-size:13px;cursor:pointer;margin:0}
 #screen-channel-catalog .channel-filter .dropdown-item:hover,#screen-channel-catalog .channel-filter .dropdown-item:focus-visible,#screen-channel-catalog .channel-filter .dropdown-item[aria-selected=true]{background:var(--ui-bg-29331f,#29331f);color:var(--ui-fg-b7ed55,#b7ed55)}
 #screen-channel-catalog .channel-filter-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#screen-channel-catalog #channelReload{width:auto;flex:0 0 auto;margin:0;padding:10px 14px;min-height:46px}
+#screen-channel-catalog :is(#channelSearch,.channel-filter>.dropdown-select-btn){
+  box-sizing:border-box;height:34px!important;min-height:34px!important;font-size:13px;line-height:1.2;
+}
+#screen-channel-catalog #channelSearch{padding:4px 10px}
 html[data-app-layout=mobile] #screen-channel-catalog .channel-toolbar input{flex:1 1 calc(100% - 160px);order:1}
 html[data-app-layout=mobile] #screen-channel-catalog .channel-filter{flex:1 1 calc(50% - 5px);order:3}
 html[data-app-layout=mobile] #screen-channel-catalog #channelTariff+.channel-filter{order:4}
@@ -3972,6 +3988,7 @@ html[data-app-layout] :is(
   #cityTableEditor[data-ct-part=stock] .ct-act-selection>.btn,
   #screen-shift-swaps :is(.common-nav-row,.shift-swap-action-row)>.btn,
   #screen-schedule .schedule-refresh-row>.btn,
+  #screen-channel-catalog :is(.channel-tabs>.btn,#channelReload),
   #shiftSwapContent .shift-swap-verify,
   #beelineModal .rr-preview-actions>.btn,
   #beelineModal .management-delivery-actions>.btn,
@@ -9943,10 +9960,34 @@ function engineerSchedulePresentation(){
         }
     }
 
+    function positionViewportDropdownPanel(dropdown, rect) {
+        const viewport = window.visualViewport;
+        const margin = 12, gap = 4;
+        const top = (viewport?.offsetTop || 0) + margin;
+        const bottom = top + (viewport?.height || window.innerHeight) - 2 * margin;
+        const left = (viewport?.offsetLeft || 0) + margin;
+        const right = left + (viewport?.width || window.innerWidth) - 2 * margin;
+        const belowTop = Math.max(top, rect.bottom + gap);
+        const aboveBottom = Math.min(bottom, rect.top - gap);
+        const below = bottom - belowTop;
+        const above = aboveBottom - top;
+        const openUp = below < 180 && above > below;
+        const width = Math.max(0, Math.min(rect.width, right - left));
+        dropdown.classList.toggle('drop-up', openUp);
+        dropdown.style.setProperty('--dropdown-space', `${Math.max(0, openUp ? above : below)}px`);
+        dropdown.style.setProperty('--dropdown-top', `${openUp ? aboveBottom : belowTop}px`);
+        dropdown.style.setProperty('--dropdown-left', `${Math.max(left, Math.min(rect.left, right - width))}px`);
+        dropdown.style.setProperty('--dropdown-width', `${width}px`);
+    }
+
     // Выполняет position список выбора панель.
     function positionDropdownPanel(dropdown) {
         if (!dropdown) return;
         const rect = dropdown.getBoundingClientRect();
+        if (dropdown.hasAttribute('data-viewport-dropdown')) {
+            positionViewportDropdownPanel(dropdown, rect);
+            return;
+        }
         const viewportHeight = window.visualViewport?.height || window.innerHeight;
         const card = dropdown.id === 'editRoleDropdown' ? dropdown.closest('.edit-user-card') : null;
         const bounds = card?.getBoundingClientRect();
@@ -9958,6 +9999,19 @@ function engineerSchedulePresentation(){
         dropdown.classList.toggle('drop-up', openUp);
         dropdown.style.setProperty('--dropdown-space', `${Math.max(60, (openUp ? above : below) - 8)}px`);
     }
+
+    const viewportDropdownModal = document.getElementById('beelineModal');
+    function repositionViewportDropdown(event) {
+        const dropdown = viewportDropdownModal.querySelector('.custom-dropdown[data-viewport-dropdown].open');
+        const list = dropdown?.querySelector('.dropdown-list');
+        if (!list || event.target === list) return;
+        positionDropdownPanel(dropdown);
+        list.updateScrollRail?.();
+    }
+    viewportDropdownModal.addEventListener('scroll', repositionViewportDropdown, {capture:true, passive:true});
+    window.addEventListener('resize', repositionViewportDropdown);
+    window.visualViewport?.addEventListener('resize', repositionViewportDropdown);
+    window.visualViewport?.addEventListener('scroll', repositionViewportDropdown);
 
     // Сохраняет список выбора открытие.
     function setDropdownOpen(dropdown, open) {
@@ -10039,7 +10093,9 @@ function engineerSchedulePresentation(){
             host.appendChild(rail);
             function update() {
                 const box = list.getBoundingClientRect();
-                const parentBox = host.getBoundingClientRect();
+                const parentBox = host.hasAttribute('data-viewport-dropdown')
+                    ? {top: 0, right: document.documentElement.clientWidth}
+                    : host.getBoundingClientRect();
                 const dropdown = list.closest('.custom-dropdown');
                 const style = getComputedStyle(list);
                 const modal=document.getElementById('beelineModal');
@@ -16219,8 +16275,8 @@ async function openShiftSwapRequest(date){
   const r=await shiftSwapRequest('candidates',{date});
   if(!current())return;
   shiftSwapPeople=r.people||[];
-  const content=`<p>Первая дата: <b>${escapeScheduleHtml(date)}</b>. Ваш статус: <b>${escapeScheduleHtml(r.mine)}</b>.</p><p>Коллега предложит ответную дату. Вы подтвердите обе замены.</p><div class="custom-dropdown ppr-staff-dropdown"><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapPersonSearch" placeholder="🔍 Выберите коллегу или найдите по фамилии" autocomplete="off" onclick="openSearchDropdown(event,'shiftSwapPersonList')" oninput="document.getElementById('shiftSwapPerson').value='';filterShiftSwapPeople(this.value);openSearchDropdown(event,'shiftSwapPersonList')"><input type="hidden" id="shiftSwapPerson"><div class="dropdown-list" id="shiftSwapPersonList"></div></div><textarea id="shiftSwapComment" rows="2" maxlength="500" placeholder="Причина — необязательно" style="width:100%;box-sizing:border-box;margin-top:12px"></textarea>`;
-  showBeelineModalNode('Поменяться сменами',createLocalModalNode(content),'',scheduleModalActions('✅ Предложить',sendShiftSwap));
+  const content=`<p>Первая дата: <b>${escapeScheduleHtml(date)}</b>. Ваш статус: <b>${escapeScheduleHtml(r.mine)}</b>.</p><p>Коллега предложит ответную дату. Вы подтвердите обе замены.</p><div class="custom-dropdown ppr-staff-dropdown" data-viewport-dropdown><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapPersonSearch" placeholder="🔍 Выберите коллегу или найдите по фамилии" autocomplete="off" onclick="openSearchDropdown(event,'shiftSwapPersonList')" oninput="document.getElementById('shiftSwapPerson').value='';filterShiftSwapPeople(this.value);openSearchDropdown(event,'shiftSwapPersonList')"><input type="hidden" id="shiftSwapPerson"><div class="dropdown-list" id="shiftSwapPersonList"></div></div><textarea id="shiftSwapComment" rows="2" maxlength="500" placeholder="Причина — необязательно" style="width:100%;box-sizing:border-box;margin-top:12px"></textarea>`;
+  showBeelineModalNode('🔄 Поменяться сменами',createLocalModalNode(content),'',scheduleModalActions('✅ Предложить',sendShiftSwap));
   filterShiftSwapPeople('');
   initUnifiedDropdownArrows();
  }catch(e){if(current())showBeelineModal('Обмен сменами',escapeScheduleHtml(e.message),'⚠️');}
