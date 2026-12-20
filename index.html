@@ -2839,6 +2839,15 @@ html[data-app-theme=light] { --return-disposal-color: #e4cb00; }
 .app-date-input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none;clip-path:inset(50%)}
 .app-calendar{position:fixed;z-index:100100;background:var(--ui-bg-090909,#090909);border:1px solid #b7ed55;border-radius:18px;padding:12px;width:min(340px,calc(100vw - 24px));box-shadow:0 16px 50px #000b;color:var(--ui-fg-ffffff,#fff);max-height:calc(100dvh - 24px);overflow-y:auto}.app-calendar[hidden]{display:none}.app-calendar-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;margin-bottom:10px;text-align:center;color:var(--ui-fg-b7ed55,#b7ed55);font-weight:bold}.app-calendar button{background:var(--ui-bg-151515,#151515);color:var(--ui-fg-ffffff,#fff);border:0;border-radius:10px;font:inherit;cursor:pointer;min-height:42px}.app-calendar button:hover{background:var(--ui-bg-333333,#333)}.app-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.app-calendar-days .weekday{text-align:center;color:var(--ui-fg-aaaaaa,#aaa);font-size:12px;padding:6px 0}.app-calendar-days button.selected{background:#b7ed55;color:#000;font-weight:bold}.app-calendar-days button.today{outline:1px solid #b7ed55}.app-calendar-days button:disabled{opacity:.25;cursor:default}.app-calendar-actions{display:flex;gap:8px;margin-top:10px}.app-calendar-actions button{flex:1}.app-calendar-head button{color:var(--ui-fg-b7ed55,#b7ed55);font-size:23px}.app-calendar:focus{outline:none}
 
+.app-date-filter{min-width:0}
+.app-date-filter .app-date-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-date-filter .app-date-chevron{font-size:11px}
+.app-calendar[data-date-filter]{box-sizing:border-box}
+.app-calendar[data-date-filter] .app-calendar-head>button:nth-child(2){font-size:13px}
+.app-calendar[data-date-filter] .app-calendar-actions>button{font-size:12px;padding:5px}
+.app-calendar .app-calendar-actions>button[aria-pressed=true],.app-calendar .app-calendar-actions>.app-calendar-apply{
+ background:var(--accent,#b7ed55);color:#152006;font-weight:700
+}
 .app-calendar-months{grid-template-columns:repeat(3,minmax(0,1fr))}.app-calendar-months button{min-height:52px;font-size:12px}.app-calendar-month-close{width:100%;margin-top:10px}
 .admin-theme-row summary{list-style:none;padding-right:32px;position:relative}.admin-theme-row summary::-webkit-details-marker{display:none}.admin-theme-row summary::after{content:"▼";position:absolute;right:0;top:0;color:var(--ui-fg-b7ed55,#b7ed55);font-size:23px}.admin-theme-row[open] summary::after{transform:rotate(180deg)}
 .app-calendar,.admin-chart-scroll{scrollbar-color:#b7ed55 var(--ui-border-000000,#000);scrollbar-width:thin}.app-calendar::-webkit-scrollbar,.admin-chart-scroll::-webkit-scrollbar{width:8px;height:8px}.app-calendar::-webkit-scrollbar-track,.admin-chart-scroll::-webkit-scrollbar-track{background:var(--ui-bg-000000,#000);border-radius:8px}.app-calendar::-webkit-scrollbar-thumb,.admin-chart-scroll::-webkit-scrollbar-thumb{background:#b7ed55;border:2px solid var(--ui-border-000000,#000);border-radius:8px}
@@ -3852,9 +3861,13 @@ html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-label{displa
 html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-field input,html[data-app-layout] #cityTableEditor #cityTableFilters .ct-select .dropdown-select-btn,html[data-app-layout] #cityTableEditor #cityTableFilters .app-date-trigger{font-family:inherit!important;font-size:12px!important;font-weight:400!important;line-height:18px!important;text-transform:none!important;letter-spacing:normal!important;}
 html[data-app-layout] #cityTableEditor #cityTableFilters .app-date-trigger .app-date-label{font:inherit!important;text-transform:none!important;letter-spacing:normal!important;}
 html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-reset{grid-column:1/-1!important;grid-row:auto!important;justify-self:end!important;align-self:end!important;display:inline-flex!important;align-items:center;justify-content:center;width:max-content!important;min-width:max-content!important;max-width:none!important;height:36px!important;min-height:36px!important;padding:8px 14px!important;margin:0!important;font-size:12px!important;font-weight:600!important;line-height:18px!important;white-space:nowrap!important;box-sizing:border-box;}
+html[data-app-layout] #cityTableEditor #cityTableFilters[data-ct-layout=acts]>.ct-filter-field :is(input:not([type=checkbox]),.dropdown-select-btn,.app-date-trigger),
+html[data-app-layout] #cityTableEditor #cityTableFilters .app-date-filter>.app-date-trigger{
+ box-sizing:border-box;width:100%;height:36px!important;min-height:36px!important;margin:0;padding:5px 8px!important;
+}
 html[data-app-layout] #cityTableEditor #cityTableFilters[data-ct-layout=acts]{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end;gap:10px;}
 @container ct-filter (min-width:760px){html[data-app-layout] #cityTableEditor #cityTableFilters[data-ct-layout=acts]{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-@container ct-filter (min-width:1180px){html[data-app-layout] #cityTableEditor #cityTableFilters[data-ct-layout=acts]{grid-template-columns:98px 98px 132px 92px minmax(140px,1fr) minmax(160px,1fr) minmax(190px,1.15fr)!important}}
+@container ct-filter (min-width:1180px){html[data-app-layout] #cityTableEditor #cityTableFilters[data-ct-layout=acts]{grid-template-columns:repeat(4,112px) minmax(140px,1fr) minmax(160px,1fr) minmax(190px,1.15fr)!important}}
 #cityTableEditor .ctr-record[data-return-state=pending] .ctr-equipment-status[data-status=Утилизация]{display:inline-block!important;color:#fff176!important;background:#262600!important;padding:3px 7px!important;border-radius:5px;line-height:1.3;font-weight:700;}
 html[data-app-layout] #cityTableEditor #cityTableFilters>.ct-filter-actions{grid-column:1/-1!important;display:flex;align-items:flex-end;gap:12px;width:100%;min-width:0;}
 html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Тематика решения"]{flex:1 1 0;width:auto;min-width:0!important;max-width:none!important;margin:0;}
@@ -7176,6 +7189,13 @@ button.ii-file-busy{background:#6b7280!important;color:#fff!important;border-col
 html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar{grid-template-columns:minmax(180px,1fr) 140px 160px 140px auto!important}html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-management-actions{grid-column:5;grid-row:1}
 html[data-app-layout=mobile] .tmr-management-actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);width:100%}html[data-app-layout=mobile] .tmr-management-actions>.btn{width:100%!important;min-width:0;padding:8px 6px!important;font-size:12px!important;white-space:normal}html[data-app-layout=mobile] .ii-tmr-create-fields{grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px) and (max-width:1199px){html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar{grid-template-columns:minmax(160px,1fr) 140px 160px 140px!important}html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-management-actions{grid-column:1/-1;grid-row:2}}
+html[data-app-layout] #screen-tmc-requests-management :is(
+ .tmr-date-filter .app-date-trigger,.tmr-issue-filter .dropdown-select-btn,
+ .tmr-management-filters>.tmr-reset-filter,.tmr-management-actions>.btn
+){
+ box-sizing:border-box;height:34px!important;min-height:34px!important;max-height:34px!important;
+ margin:0!important;padding:4px 8px!important;font-size:12px!important;line-height:1.15!important;
+}
 </style>
 
 <style id="themesPeriodStyle">
@@ -16451,7 +16471,7 @@ function maybeOpenManagementDeepLink(){
 }
 
 // Один календарь для всех полей даты, с сохранением существующих input и их проверки.
-let appCalendarInput=null,appCalendarMonth=null,appCalendarFocus=null;
+let appCalendarInput=null,appCalendarMonth=null,appCalendarFilter=null;
 const appCalendarMonths=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 // Выполняет приложение дата ISO-дата.
 function appDateIso(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
@@ -16461,25 +16481,135 @@ function appDateParse(value){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||'')
 function appDateLimits(input){let min=input.min||'',max=input.max||'';if(input.id==='pprPlanEnd'){const start=document.getElementById('pprPlanStart')?.value;if(start&&(!min||start>min))min=start;}return {min,max};}
 // Обрабатывает приложение дата.
 function syncAppDate(input){const b=input._appDateButton;if(!b)return;if(b.disabled!==input.disabled)b.disabled=input.disabled;const label=b.querySelector('.app-date-label'),text=input.value?(input.type==='month'?appCalendarMonths[Number(input.value.slice(5))-1]+' '+input.value.slice(0,4):input.value.split('-').reverse().join('.')):(input.dataset.appDateEmptyLabel||(input.type==='month'?'📅 Выберите месяц':'📅 Выберите дату'));if(label.textContent!==text)label.textContent=text;}
-// Очищает приложение календарь.
-function closeAppCalendar(restore=false){const old=appCalendarInput;if(old?._appDateButton)old._appDateButton.setAttribute('aria-expanded','false');appCalendarInput=null;const box=document.getElementById('appCalendar');if(box)box.hidden=true;if(restore&&old?._appDateButton)old._appDateButton.focus();}
+function appDateFilterMatches(value,dates){
+ if(!dates?.length)return true;
+ const date=ctNormalizeDate(String(value??'').trim()).match(/^\d{4}-\d{2}-\d{2}(?=$|[T ])/i)?.[0];
+ return !!date&&(dates.includes(date)||dates.includes(date.slice(0,7)));
+}
+function appDateFilter(label,initial,onchange){
+ const wrap=ctNode('div','app-date-control app-date-filter'),button=ctNode('button','app-date-trigger'),
+  text=ctNode('span','app-date-label'),arrow=ctNode('span','app-date-chevron','▼');
+ let selected=initial||[];
+ const caption=value=>value.length===7?appCalendarMonths[Number(value.slice(5))-1]+' '+value.slice(0,4):value.split('-').reverse().join('.');
+ function set(dates){
+  selected=dates;
+  text.textContent=selected.length===0?'Все даты':selected.length===1?caption(selected[0]):'Выбрано: '+selected.length;
+  button.title=selected.map(caption).join(', ');
+  button.setAttribute('aria-label','Фильтр: '+label+' · '+text.textContent);
+ }
+ button.type='button';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','appCalendar');
+ button.setAttribute('aria-expanded','false');arrow.setAttribute('aria-hidden','true');button.append(text,arrow);wrap.append(button);
+ button.onclick=()=>{
+  const alreadyOpen=appCalendarFilter?.button===button;
+  closeAppCalendar();
+  if(alreadyOpen)return;
+  if(typeof closeAppTime==='function')closeAppTime();
+  document.querySelectorAll('.custom-dropdown.open').forEach(dropdown=>setDropdownOpen(dropdown,false));
+  const date=selected[0]||ctIssueToday();
+  appCalendarMonth=appDateParse(date.length===7?date+'-01':date)||new Date();
+  appCalendarFilter={button,label,dates:new Set(selected),monthView:false,apply:dates=>{set(dates);onchange(dates);}};
+  const box=document.getElementById('appCalendar');
+  button.setAttribute('aria-expanded','true');box.hidden=false;renderAppCalendar();box.focus();
+ };
+ set(selected);
+ return {wrap,set};
+}
+function appCalendarButton(){return appCalendarFilter?.button||appCalendarInput?._appDateButton;}
+function closeAppCalendar(restore=false){
+ const old=appCalendarButton();old?.setAttribute('aria-expanded','false');
+ appCalendarInput=null;appCalendarFilter=null;
+ const box=document.getElementById('appCalendar');
+ if(box)box.hidden=true;
+ if(restore)old?.focus();
+}
 // Выполняет position приложение календарь.
-function positionAppCalendar(){const box=document.getElementById('appCalendar'),btn=appCalendarInput?._appDateButton;if(!box||!btn||box.hidden)return;const v=window.visualViewport,left=v?.offsetLeft||0,top=v?.offsetTop||0,width=v?.width||innerWidth,height=v?.height||innerHeight,r=btn.getBoundingClientRect();box.style.maxWidth=Math.max(180,width-16)+'px';box.style.maxHeight=Math.max(100,height-16)+'px';const actual=box.getBoundingClientRect();box.style.left=Math.max(left+8,Math.min(r.left,left+width-actual.width-8))+'px';box.style.top=Math.max(top+8,Math.min(r.bottom+actual.height+8<top+height?r.bottom+8:r.top-actual.height-8,top+height-actual.height-8))+'px';}
+function positionAppCalendar(){const box=document.getElementById('appCalendar'),btn=appCalendarButton();if(!box||!btn||box.hidden)return;const v=window.visualViewport,left=v?.offsetLeft||0,top=v?.offsetTop||0,width=v?.width||innerWidth,height=v?.height||innerHeight,r=btn.getBoundingClientRect();box.style.maxWidth=Math.max(180,width-16)+'px';box.style.maxHeight=Math.max(100,height-16)+'px';const actual=box.getBoundingClientRect();box.style.left=Math.max(left+8,Math.min(r.left,left+width-actual.width-8))+'px';box.style.top=Math.max(top+8,Math.min(r.bottom+actual.height+8<top+height?r.bottom+8:r.top-actual.height-8,top+height-actual.height-8))+'px';}
 
 // Показывает приложение календарь.
 function renderAppCalendar(){
- const input=appCalendarInput,box=document.getElementById('appCalendar');if(!input||!box)return;
- if(input.type==='month'){renderAppMonthCalendar(input,box);return;}
- const year=appCalendarMonth.getFullYear(),month=appCalendarMonth.getMonth(),first=new Date(year,month,1,12),offset=(first.getDay()+6)%7,total=new Date(year,month+1,0).getDate(),limits=appDateLimits(input),today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- box.replaceChildren();const head=document.createElement('div');head.className='app-calendar-head';
- function button(text,label,action){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',label);b.onclick=action;return b;}
- head.append(button('‹','Предыдущий месяц',()=>{appCalendarMonth=new Date(year,month-1,1,12);renderAppCalendar();}),Object.assign(document.createElement('span'),{textContent:appCalendarMonths[month]+' '+year}),button('›','Следующий месяц',()=>{appCalendarMonth=new Date(year,month+1,1,12);renderAppCalendar();}));box.append(head);
- const grid=document.createElement('div');grid.className='app-calendar-days';['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(t=>{const s=document.createElement('span');s.className='weekday';s.textContent=t;grid.append(s);});for(let i=0;i<offset;i++)grid.append(document.createElement('span'));
- for(let day=1;day<=total;day++){const iso=appDateIso(new Date(year,month,day,12)),b=button(String(day),iso.split('-').reverse().join('.'),()=>selectAppDate(iso));b.disabled=!!(limits.min&&iso<limits.min||limits.max&&iso>limits.max);if(iso===input.value){b.classList.add('selected');b.setAttribute('aria-current','date');}if(iso===today)b.classList.add('today');grid.append(b);}box.append(grid);
- const actions=document.createElement('div');actions.className='app-calendar-actions';const now=button('Сегодня','Выбрать сегодня',()=>selectAppDate(today));now.disabled=!!(limits.min&&today<limits.min||limits.max&&today>limits.max);actions.append(now,button('Закрыть','Закрыть календарь',()=>closeAppCalendar(true)));box.append(actions);positionAppCalendar();
+ const input=appCalendarInput,filter=appCalendarFilter,box=document.getElementById('appCalendar');
+ if((!input&&!filter)||!box)return;
+ box.toggleAttribute('data-date-filter',!!filter);
+ box.setAttribute('aria-label',filter?'Выбор дат: '+filter.label:'Выбор даты');
+ const focused=box.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
+ if(input?.type==='month'||filter?.monthView){
+  renderAppMonthCalendar(input,box,filter);return;
+ }
+ const year=appCalendarMonth.getFullYear(),month=appCalendarMonth.getMonth(),first=new Date(year,month,1,12),
+  monthKey=appDateIso(first).slice(0,7),offset=(first.getDay()+6)%7,total=new Date(year,month+1,0).getDate(),
+  limits=input?appDateLimits(input):{},today=ctIssueToday();
+ const days=Array.from({length:total},(_,i)=>monthKey+'-'+String(i+1).padStart(2,'0'));
+ box.replaceChildren();
+ const button=(text,label,action)=>{const b=ctNode('button','',text);b.type='button';b.setAttribute('aria-label',label);b.onclick=action;return b;};
+ const head=ctNode('div','app-calendar-head'),monthLabel=appCalendarMonths[month]+' '+year;
+ const heading=filter?button(monthLabel,'Перейти к выбору месяца',()=>{filter.monthView=true;renderAppCalendar();box.focus();}):ctNode('span','',monthLabel);
+ const navigate=delta=>{appCalendarMonth=new Date(year,month+delta,1,12);renderAppCalendar();};
+ head.append(button('‹','Предыдущий месяц',()=>navigate(-1)),heading,button('›','Следующий месяц',()=>navigate(1)));box.append(head);
+ const grid=ctNode('div','app-calendar-days');
+ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(t=>grid.append(ctNode('span','weekday',t)));
+ for(let i=0;i<offset;i++)grid.append(ctNode('span'));
+ const whole=filter?.dates.has(monthKey);
+ for(const [i,iso] of days.entries()){
+  const b=button(String(i+1),iso.split('-').reverse().join('.'),()=>{
+   if(!filter)return selectAppDate(iso);
+   if(filter.dates.delete(monthKey))days.forEach(day=>filter.dates.add(day));
+   if(!filter.dates.delete(iso))filter.dates.add(iso);
+   renderAppCalendar();
+  });
+  b.disabled=!!(limits.min&&iso<limits.min||limits.max&&iso>limits.max);
+  const selected=filter?whole||filter.dates.has(iso):iso===input.value;
+  b.classList.toggle('selected',selected);
+  if(filter)b.setAttribute('aria-pressed',String(selected));
+  if(iso===today){b.classList.add('today');b.setAttribute('aria-current','date');}
+  grid.append(b);
+ }
+ box.append(grid);
+ const actions=ctNode('div','app-calendar-actions');
+ if(filter){
+  const all=button('Весь месяц','Весь месяц',()=>{
+   if(!filter.dates.delete(monthKey)){days.forEach(day=>filter.dates.delete(day));filter.dates.add(monthKey);}
+   renderAppCalendar();
+  });
+  all.setAttribute('aria-pressed',String(!!whole));
+  const clear=button('Очистить','Очистить выбранные даты',()=>{filter.dates.clear();renderAppCalendar();});
+  const apply=button('Применить','Применить фильтр дат',()=>{closeAppCalendar(true);filter.apply([...filter.dates].sort());});
+  apply.className='app-calendar-apply';actions.append(all,clear,apply);
+ }else{
+  const now=button('Сегодня','Выбрать сегодня',()=>selectAppDate(today));
+  now.disabled=!!(limits.min&&today<limits.min||limits.max&&today>limits.max);
+  actions.append(now,button('Закрыть','Закрыть календарь',()=>closeAppCalendar(true)));
+ }
+ box.append(actions);positionAppCalendar();
+ if(focused)[...box.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===focused)?.focus({preventScroll:true});
 }
-// Показывает приложение месяц календарь.
-function renderAppMonthCalendar(input,box){const year=appCalendarMonth.getFullYear();box.replaceChildren();const head=document.createElement('div');head.className='app-calendar-head';for(const [label,delta] of [['‹',-1],[String(year),0],['›',1]]){const el=document.createElement(delta?'button':'span');el.textContent=label;if(delta){el.type='button';el.setAttribute('aria-label',delta<0?'Предыдущий год':'Следующий год');el.onclick=()=>{appCalendarMonth=new Date(year+delta,0,1,12);renderAppCalendar();};}head.append(el);}box.append(head);const grid=document.createElement('div');grid.className='app-calendar-days app-calendar-months';appCalendarMonths.forEach((name,index)=>{const iso=year+'-'+String(index+1).padStart(2,'0'),b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!!(input.min&&iso<input.min||input.max&&iso>input.max);if(iso===input.value)b.className='selected';b.onclick=()=>selectAppDate(iso);grid.append(b);});box.append(grid);const close=document.createElement('button');close.type='button';close.className='app-calendar-month-close';close.textContent='Закрыть';close.onclick=()=>closeAppCalendar(true);box.append(close);positionAppCalendar();}
+function renderAppMonthCalendar(input,box,filter){
+ const year=appCalendarMonth.getFullYear();box.replaceChildren();
+ const head=ctNode('div','app-calendar-head');
+ for(const [label,delta] of [['‹',-1],[String(year),0],['›',1]]){
+  const el=ctNode(delta?'button':'span','',label);
+  if(delta){
+   el.type='button';el.setAttribute('aria-label',delta<0?'Предыдущий год':'Следующий год');
+   el.onclick=()=>{appCalendarMonth=new Date(year+delta,0,1,12);renderAppCalendar();box.focus();};
+  }
+  head.append(el);
+ }
+ box.append(head);
+ const grid=ctNode('div','app-calendar-days app-calendar-months');
+ appCalendarMonths.forEach((name,index)=>{
+  const month=year+'-'+String(index+1).padStart(2,'0'),b=ctNode('button','',name);b.type='button';
+  b.disabled=!!(input?.min&&month<input.min||input?.max&&month>input.max);
+  if(month===input?.value||filter?.dates.has(month))b.classList.add('selected');
+  b.onclick=()=>{
+   if(!filter)return selectAppDate(month);
+   appCalendarMonth=new Date(year,index,1,12);filter.monthView=false;renderAppCalendar();box.focus();
+  };
+  grid.append(b);
+ });
+ box.append(grid);
+ const close=ctNode('button','app-calendar-month-close',filter?'К выбору дней':'Закрыть');close.type='button';
+ close.onclick=()=>{if(!filter)return closeAppCalendar(true);filter.monthView=false;renderAppCalendar();box.focus();};
+ box.append(close);positionAppCalendar();
+}
 // Обрабатывает приложение дата.
 function selectAppDate(iso){const input=appCalendarInput;if(!input||input.disabled)return;const limits=appDateLimits(input);if(!(input.type==='month'?/^\d{4}-(0[1-9]|1[0-2])$/.test(iso):appDateParse(iso))||limits.min&&iso<limits.min||limits.max&&iso>limits.max)return;input.value=iso;input.setCustomValidity('');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));closeAppCalendar(true);}
 // Обрабатывает приложение календарь.
@@ -16496,10 +16626,10 @@ function mountAppCalendars(){document.querySelectorAll('input[type="date"],input
  });}
 // Обрабатывает ialize приложение календари.
 function initializeAppCalendars(){if(document.getElementById('appCalendar'))return;const box=document.createElement('div');box.id='appCalendar';box.className='app-calendar';box.hidden=true;box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label','Выбор даты');document.body.append(box);mountAppCalendars();
- document.addEventListener('pointerdown',e=>{if(appCalendarInput&&!e.target.closest('#appCalendar')&&!e.target.closest('.app-date-trigger'))closeAppCalendar();});
- document.addEventListener('keydown',e=>{if(appCalendarInput&&e.key==='Escape'){e.preventDefault();closeAppCalendar(true);}if(appCalendarInput&&e.key==='Tab'){const buttons=[...box.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement===box)){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
+ document.addEventListener('pointerdown',e=>{if(appCalendarButton()&&!e.target.closest('#appCalendar')&&!e.target.closest('.app-date-trigger'))closeAppCalendar();});
+ document.addEventListener('keydown',e=>{if(appCalendarButton()&&e.key==='Escape'){e.preventDefault();closeAppCalendar(true);}if(appCalendarButton()&&e.key==='Tab'){const buttons=[...box.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement===box)){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
  addEventListener('resize',positionAppCalendar);addEventListener('scroll',positionAppCalendar,true);
- new MutationObserver(()=>{mountAppCalendars();if(appCalendarInput?.disabled)closeAppCalendar();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','min','max']});
+ new MutationObserver(()=>{mountAppCalendars();const button=appCalendarButton();if(button&&(button.disabled||!button.isConnected))closeAppCalendar();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','min','max']});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initializeAppCalendars);else initializeAppCalendars();
 
@@ -17073,9 +17203,13 @@ async function iiCtFetchGroup(group,{force=false}={}){
 function iiCtCombinedCounts(counts){const owner=managementOwnerKey(),period=iiCtPeriod(),out={};if(ctCountsOwner===owner&&counts)for(const [key,v]of Object.entries(counts))if(v?.period===period)out[key]=v;
  if(ctCacheOwner!==owner)return out;for(const [group,data]of ctTabCache){if(!CT_SECTIONS.some(([key])=>key===group))continue;if(out[group]&&Number(data.loadedAt||0)<ctCountsAt)continue;if(group==='ppr'){const sheets=new Map();for(const record of data.records||[]){if(!sheets.has(record.sheet))sheets.set(record.sheet,{name:record.sheet,schema:record.schema,rows:[]});sheets.get(record.sheet).rows.push(record);}out[group]=iiCtMonthCounts([...sheets.values()],{drafts:false});}else out[group]=iiCtMonthCounts(data.sheets||[],{drafts:false});}return out;
 }
+function iiCtWarmPpr(){
+ if(!isSubmitting)return iiCtFetchGroup('ppr').catch(()=>{});
+}
 function iiCtWarmTabs(part='acts'){
  if(!['acts','stock'].includes(part)||ctPart!==part)return;
- const owner=iiCtScopeCheck(),token=++iiCtWarmToken,sections=part==='stock'?CT_STOCK_SECTIONS:CT_SECTIONS;
+ const owner=iiCtScopeCheck(),token=++iiCtWarmToken,sections=part==='stock'?CT_STOCK_SECTIONS:CT_SECTIONS.filter(([key])=>key!=='ppr');
+ const ppr=part==='acts'?iiCtWarmPpr():null;
  void(async()=>{for(const [group]of sections){
   if(owner!==managementOwnerKey()||token!==iiCtWarmToken||ctPart!==part)return;
   if(ctTabCache.has(group))continue;
@@ -17083,7 +17217,10 @@ function iiCtWarmTabs(part='acts'){
   try{await iiCtFetchGroup(group);}catch(_){}
   await new Promise(resolve=>setTimeout(resolve,150));
  }
- if(part==='acts'&&owner===managementOwnerKey()&&token===iiCtWarmToken&&ctPart===part)iiCtWarmAlbums(owner,token);
+ if(part==='acts'&&owner===managementOwnerKey()&&token===iiCtWarmToken&&ctPart===part){
+  await (ppr||iiCtWarmPpr());
+  if(owner===managementOwnerKey()&&token===iiCtWarmToken&&ctPart===part)iiCtWarmAlbums(owner,token);
+ }
  })();
 }
 function iiCtWarmAlbums(owner,token){void(async()=>{for(const [group]of CT_SECTIONS){const data=ctTabCache.get(group);if(!data)continue;const records=group==='ppr'?data.records||[]:(data.sheets||[]).flatMap(s=>s.rows||[]).filter(r=>r.act!==null);for(const record of records.filter(r=>ctActOpen(r)).slice(0,2)){if(owner!==managementOwnerKey()||token!==iiCtWarmToken||ctPart!=='acts')return;if(typeof isSubmitting!=='undefined'&&isSubmitting)return;try{await rpEnsureAlbum(record);}catch(_){}await new Promise(resolve=>setTimeout(resolve,150));}}})();}
@@ -17120,7 +17257,8 @@ function ctOpenEditor(part,group,screen){if(!managementAllowed())return;return c
  if(reset){ctClearNewIssue();ctActSelection.clear();}ctPart=part;if(reset){const cached=ctTabCache.get(group);ctState={group,sheets:cached?.sheets||[],staff:cached?.staff||[],options:cached?.options||{},loaded:!!cached,version:ctState.version+1,busy:false,owner,drafts:new Map(),limit:50};const keptThemes=ctFilters['Тематика решения'];ctFilters=part==='returns'?{'Оформление':'pending'}:part==='acts'?{'АКТ':ctActChoice,'Тематика решения':keptThemes||[]}:{'АКТ':'unknown'};ctKindFilter='';document.getElementById('cityTableSearch').value='';}
  iiCtRestoreCounts();
  document.getElementById(screen).append(document.getElementById('cityTableEditor'));switchScreen(screen);document.getElementById('cityTableAdd').hidden=part!=='stock';document.getElementById('cityTableCounts').hidden=part==='returns'||group==='stockCable';document.getElementById('cityTableAckAll').hidden=part==='returns'||group==='stockCable';const search=document.getElementById('cityTableSearch');search.placeholder=part==='returns'?'🔍 Серийный номер, MAC адрес, ФИО…':'🔍 Адрес, логин, сотрудник…';search.setAttribute('aria-label','Поиск по записям');ctPruneThemes();ctBuildFilters();
- if(part==='acts')void ctLoadCounts();if(!ctState.loaded)await ctLoad();else{ctRender();iiCtWarmTabs(part);}
+ if(part==='acts'){void ctLoadCounts();void iiCtWarmPpr();}
+ if(!ctState.loaded)await ctLoad();else{ctRender();iiCtWarmTabs(part);}
 });}
 // Выполняет изменение группа — модуль городской таблицы.
 function ctChangeGroup(group){if(group==='ppr')return openPprReports();if(ctState.busy||group===ctState.group)return;if(ctPart==='stock')return openInventoryTable(group);return ctOpenEditor('acts',group,'screen-admin-table');}
@@ -17161,9 +17299,9 @@ function ctActFilter(){
  button.append(caption,arrow);button.onclick=e=>{e.stopPropagation();const open=!dropdown.classList.contains('open');ctCloseDropdowns();setDropdownOpen(dropdown,open);};dropdown.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(dropdown,false);button.focus();}if(e.target===button&&e.key==='ArrowDown'){e.preventDefault();ctCloseDropdowns();setDropdownOpen(dropdown,true);list.querySelector('[role=option]')?.focus();}};dropdown.append(button,list);wrap.append(dropdown);return wrap;
 }
 // Формирует фильтры — модуль городской таблицы.
-function ctBuildFilters(){const root=document.getElementById('cityTableFilters');root.replaceChildren();root.dataset.ctLayout=ctPart==='returns'?'returns':ctPart==='acts'?'acts':ctState.group==='stockCable'?'cable':'equipment';for(const [label,type='text',col] of ctFilterFields()){let wrap;if(type==='returnStatus'||type==='returnState'||type==='returnChoice')wrap=ctrFilter(label,type,col);else if(type==='act')wrap=ctActFilter();else if(['modelMulti','staffMulti','themeMulti','returnModelMulti','returnStaffMulti'].includes(type))wrap=ctMultiFilter(label,type,col);else{wrap=ctNode('label','ct-field');const input=ctNode('input');wrap.append(ctNode('span','',label));input.type=type==='date'?'date':'search';input.value=ctFilters[label]||'';input.setAttribute('aria-label','Фильтр: '+label);if(['Серийный номер','Метраж','Логин'].includes(label))input.size=10;input.oninput=input.onchange=()=>{ctFilters[label]=input.value;ctState.limit=50;ctRender();};wrap.append(input);}wrap.dataset.ctFilter=label;wrap.classList.add('ct-filter-field');const title=wrap.querySelector(':scope>span');if(title){title.classList.add('ct-filter-label');title.textContent=label.replace(/ФИО Монтажника/g,'ФИО монтажника');}root.append(wrap);}const reset=ctNode('button','btn danger-btn ct-filter-reset','Сбросить фильтры');reset.type='button';reset.onclick=()=>{ctCloseDropdowns();ctFilters=ctPart==='returns'?{'Оформление':'pending'}:{};if(ctPart==='acts'){ctActChoice='';ctFilters['АКТ']='';}ctKindFilter='';document.getElementById('cityTableSearch').value='';ctBuildFilters();ctRender();};const theme=root.querySelector('[data-ct-filter="Тематика решения"]');if(theme){const actions=ctNode('div','ct-filter-actions');actions.append(theme,reset);root.append(actions);}else if(ctPart==='returns'){const actions=ctNode('div','ct-return-filter-actions'),model=root.querySelector('[data-ct-filter="Модель"]'),staff=root.querySelector('[data-ct-filter="ФИО монтажника"]');if(model)actions.append(model);if(staff)actions.append(staff);actions.append(reset);root.append(actions);}else if(ctPart==='stock'&&ctState.group!=='stockCable'){const actions=ctNode('div','ct-stock-filter-actions');for(const label of ['Адрес','ФИО абонента','Номер заявки']){const field=root.querySelector('[data-ct-filter="'+label+'"]');if(field)actions.append(field);}actions.append(reset);root.append(actions);}else root.append(reset);if(typeof mountAppCalendars==='function')mountAppCalendars();}
+function ctBuildFilters(){const root=document.getElementById('cityTableFilters');root.replaceChildren();root.dataset.ctLayout=ctPart==='returns'?'returns':ctPart==='acts'?'acts':ctState.group==='stockCable'?'cable':'equipment';for(const [label,type='text',col] of ctFilterFields()){let wrap;if(type==='returnStatus'||type==='returnState'||type==='returnChoice')wrap=ctrFilter(label,type,col);else if(type==='act')wrap=ctActFilter();else if(type==='date'){wrap=ctNode('div','ct-field');const date=appDateFilter(label,ctFilters[label],dates=>{ctFilters[label]=dates;ctState.limit=50;ctRender();});wrap.append(ctNode('span','',label),date.wrap);}else if(['modelMulti','staffMulti','themeMulti','returnModelMulti','returnStaffMulti'].includes(type))wrap=ctMultiFilter(label,type,col);else{wrap=ctNode('label','ct-field');const input=ctNode('input');wrap.append(ctNode('span','',label));input.type='search';input.value=ctFilters[label]||'';input.setAttribute('aria-label','Фильтр: '+label);if(['Серийный номер','Метраж','Логин'].includes(label))input.size=10;input.oninput=input.onchange=()=>{ctFilters[label]=input.value;ctState.limit=50;ctRender();};wrap.append(input);}wrap.dataset.ctFilter=label;wrap.classList.add('ct-filter-field');const title=wrap.querySelector(':scope>span');if(title){title.classList.add('ct-filter-label');title.textContent=label.replace(/ФИО Монтажника/g,'ФИО монтажника');}root.append(wrap);}const reset=ctNode('button','btn danger-btn ct-filter-reset','Сбросить фильтры');reset.type='button';reset.onclick=()=>{ctCloseDropdowns();ctFilters=ctPart==='returns'?{'Оформление':'pending'}:{};if(ctPart==='acts'){ctActChoice='';ctFilters['АКТ']='';}ctKindFilter='';document.getElementById('cityTableSearch').value='';ctBuildFilters();ctRender();};const theme=root.querySelector('[data-ct-filter="Тематика решения"]');if(theme){const actions=ctNode('div','ct-filter-actions');actions.append(theme,reset);root.append(actions);}else if(ctPart==='returns'){const actions=ctNode('div','ct-return-filter-actions'),model=root.querySelector('[data-ct-filter="Модель"]'),staff=root.querySelector('[data-ct-filter="ФИО монтажника"]');if(model)actions.append(model);if(staff)actions.append(staff);actions.append(reset);root.append(actions);}else if(ctPart==='stock'&&ctState.group!=='stockCable'){const actions=ctNode('div','ct-stock-filter-actions');for(const label of ['Адрес','ФИО абонента','Номер заявки']){const field=root.querySelector('[data-ct-filter="'+label+'"]');if(field)actions.append(field);}actions.append(reset);root.append(actions);}else root.append(reset);if(typeof mountAppCalendars==='function')mountAppCalendars();}
 // Выполняет совпадения — модуль городской таблицы.
-function ctMatches(record,schema,search){if(!ctActRecordVisible(record)||!ctEquipmentKindMatches(record))return false;const values=ctDraft(record).values;if(ctPart==='stock'&&ctKindFilter&&ctCommentKind(values.H)!==ctKindFilter)return false;if(search&&!Object.values(values).some(v=>String(v).toLowerCase().includes(search)))return false;return ctFilterFields().every(([label,type,col])=>{const chosen=ctFilters[label];if(['staffMulti','modelMulti','themeMulti'].includes(type)){if(!Array.isArray(chosen)||!chosen.length)return true;col=col||(type==='themeMulti'?schema.fields.find(f=>f.type==='theme')?.col:null)||schema.fields.find(f=>f.label.toLowerCase()===label.toLowerCase())?.col;const actual=String(values[col]??'');return chosen.some(value=>value===actual||type==='staffMulti'&&ctStaffKey_(actual)===ctStaffKey_(value));}const query=String(chosen||'').trim().toLowerCase();if(!query)return true;if(type==='act'&&ctPart==='stock'&&['Роутеры','Приставки'].includes(record.sheet))return puEquipmentState(record)===query;if(type==='act')return query==='unknown'?record.act===null||String(record.act??'').trim()==='':query==='open'?ctActOpen(record):query==='done'?record.act!==null&&!ctActOpen(record):true;col=col||schema.fields.find(f=>f.label.toLowerCase()===label.toLowerCase())?.col;const value=String(values[col]??'');return type==='date'?ctNormalizeDate(value)===query:type==='number'?Number(value.replace(',','.'))===Number(query.replace(',','.')):value.toLowerCase().includes(query);});}
+function ctMatches(record,schema,search){if(!ctActRecordVisible(record)||!ctEquipmentKindMatches(record))return false;const values=ctDraft(record).values;if(ctPart==='stock'&&ctKindFilter&&ctCommentKind(values.H)!==ctKindFilter)return false;if(search&&!Object.values(values).some(v=>String(v).toLowerCase().includes(search)))return false;return ctFilterFields().every(([label,type,col])=>{const chosen=ctFilters[label];if(['staffMulti','modelMulti','themeMulti'].includes(type)){if(!Array.isArray(chosen)||!chosen.length)return true;col=col||(type==='themeMulti'?schema.fields.find(f=>f.type==='theme')?.col:null)||schema.fields.find(f=>f.label.toLowerCase()===label.toLowerCase())?.col;const actual=String(values[col]??'');return chosen.some(value=>value===actual||type==='staffMulti'&&ctStaffKey_(actual)===ctStaffKey_(value));}if(type==='date'){const dateCol=col||schema.fields.find(f=>f.label.toLowerCase()===label.toLowerCase())?.col;return appDateFilterMatches(values[dateCol],chosen);}const query=String(chosen||'').trim().toLowerCase();if(!query)return true;if(type==='act'&&ctPart==='stock'&&['Роутеры','Приставки'].includes(record.sheet))return puEquipmentState(record)===query;if(type==='act')return query==='unknown'?record.act===null||String(record.act??'').trim()==='':query==='open'?ctActOpen(record):query==='done'?record.act!==null&&!ctActOpen(record):true;col=col||schema.fields.find(f=>f.label.toLowerCase()===label.toLowerCase())?.col;const value=String(values[col]??'');return type==='number'?Number(value.replace(',','.'))===Number(query.replace(',','.')):value.toLowerCase().includes(query);});}
 // Выполняет comment Kind — модуль городской таблицы.
 function ctCommentKind(value){const text=String(value||'').trim();return /^\d+$/.test(text)?'service':/[A-Za-zА-Яа-яЁёІіҚқҒғҢңӘәӨөҰұҮүҺһ]/.test(text)&&/\d/.test(text)?'inclusion':'';}
 // Показывает остатки количества — модуль городской таблицы.
@@ -17538,7 +17676,7 @@ function ctrArticle(record,schema){
 }
 function ctrRender(keepDropdown=false){
  if(!keepDropdown)ctCloseDropdowns();document.getElementById('cityTableTabs').replaceChildren();document.getElementById('cityTableCounts').replaceChildren();const root=document.getElementById('cityTableRows'),modelsOpen=document.getElementById('ctrModelsHost')?.querySelector('.ii-return-counts')?.open===true;root.replaceChildren();root.classList.add('ctr-grid');
- const query=document.getElementById('cityTableSearch').value.trim().toLowerCase(),all=ctAllRecords(),history=ctFilters['Оформление']==='reinstalled'||ctFilters['Статус']==='Повторно установлено',visible=all.filter(r=>history?r.returnState==='reinstalled':r.returnState!=='reinstalled'),rows=visible.filter(r=>{const d=ctDraft(r).values;return (!ctFilters['Серийный номер']||String(d.D||'').toLowerCase().includes(ctFilters['Серийный номер'].toLowerCase()))&&(!ctFilters['MAC адрес']||String(d.E||'').replace(/[:-]/g,'').toLowerCase().includes(ctFilters['MAC адрес'].replace(/[:-]/g,'').toLowerCase()))&&(!query||[...Object.values(d),r.returnModel,iiReturnModel(d.H||r.returnModel)].some(v=>String(v||'').toLowerCase().includes(query)))&&(!ctFilters['Статус']||d.K===ctFilters['Статус'])&&(!ctFilters['Оформление']||r.returnState===ctFilters['Оформление'])&&ctrFilterFields().filter(([,type])=>type==='returnChoice').every(([label,,col])=>!ctFilters[label]||d[col]===ctFilters[label])&&[['Модель','H'],['ФИО монтажника','C']].every(([key,col])=>!ctFilters[key]?.length||ctFilters[key].includes(key==='Модель'?iiReturnModel(d.H||r.returnModel||''):String(d[col]||'')))&&(!ctFilters['Дата возврата']||ctNormalizeDate(d.A||'')===ctFilters['Дата возврата']);});
+ const query=document.getElementById('cityTableSearch').value.trim().toLowerCase(),all=ctAllRecords(),history=ctFilters['Оформление']==='reinstalled'||ctFilters['Статус']==='Повторно установлено',visible=all.filter(r=>history?r.returnState==='reinstalled':r.returnState!=='reinstalled'),rows=visible.filter(r=>{const d=ctDraft(r).values;return (!ctFilters['Серийный номер']||String(d.D||'').toLowerCase().includes(ctFilters['Серийный номер'].toLowerCase()))&&(!ctFilters['MAC адрес']||String(d.E||'').replace(/[:-]/g,'').toLowerCase().includes(ctFilters['MAC адрес'].replace(/[:-]/g,'').toLowerCase()))&&(!query||[...Object.values(d),r.returnModel,iiReturnModel(d.H||r.returnModel)].some(v=>String(v||'').toLowerCase().includes(query)))&&(!ctFilters['Статус']||d.K===ctFilters['Статус'])&&(!ctFilters['Оформление']||r.returnState===ctFilters['Оформление'])&&ctrFilterFields().filter(([,type])=>type==='returnChoice').every(([label,,col])=>!ctFilters[label]||d[col]===ctFilters[label])&&[['Модель','H'],['ФИО монтажника','C']].every(([key,col])=>!ctFilters[key]?.length||ctFilters[key].includes(key==='Модель'?iiReturnModel(d.H||r.returnModel||''):String(d[col]||'')))&&appDateFilterMatches(d.A,ctFilters['Дата возврата']);});
  rows.sort((a,b)=>(a.returnState==='pending'?0:1)-(b.returnState==='pending'?0:1)||ctNormalizeDate(b.values.A||'').localeCompare(ctNormalizeDate(a.values.A||''))||b.row-a.row);
  const models=new Map();for(const r of visible.filter(r=>ctrExportMonths.has(ctrMonthKey(ctDraft(r).values.A)))){const model=iiReturnModel(ctDraft(r).values.H||r.returnModel||'Без модели');models.set(model,(models.get(model)||0)+1);}const counts=ctNode('details','rf-model-summary ii-return-counts'),heading=ctNode('summary');counts.open=modelsOpen;heading.append(ctNode('span','','Количество по моделям'),rfDisclosure());counts.append(heading);for(const [model,count] of [...models].sort((a,b)=>a[0].localeCompare(b[0],'ru'))){const p=ctNode('div','rf-model-item');p.append(ctNode('span','ii-art-summary-name',model),iiAssetInfo_(model),ctNode('strong','',String(count)));counts.append(p);}rrReturnLayout_();document.getElementById('ctrModelsHost').replaceChildren(counts);
  const schema=ctState.sheets[0]?.schema;for(const r of rows.slice(0,ctState.limit))root.append(ctrArticle(r,schema));
@@ -18491,7 +18629,13 @@ function prToolbarSync(){
 function prActiveCard(){return [...prPanel().querySelectorAll('.pr-card')].find(card=>prState.active&&card.dataset.prIdentity===ctIdentity(prState.active));}
 function prStaffChoice(field,value,set){const wrap=ctNode('div','pr-field'),dropdown=ctNode('div','custom-dropdown ct-select staff-dropdown ppr-staff-dropdown'),input=ctNode('input','dropdown-select-btn staff-search-trigger'),list=ctNode('div','dropdown-list');input.type='search';input.autocomplete='off';input.value=prStaffName(value);input.placeholder='Выберите сотрудника или найдите по фамилии';input.setAttribute('aria-label',field.label);input.setAttribute('aria-expanded','false');let chosen=value;const fill=query=>{list.replaceChildren();for(const name of [...new Set(['',...prState.staff.filter(p=>p.installer).map(p=>p.value),chosen])].filter(v=>!query||prStaffName(v).toLocaleLowerCase('ru').includes(query.toLocaleLowerCase('ru')))){const option=ctNode('div','dropdown-item',name?'':'— Не выбран —');if(name)prStaffOption(option,name);option.setAttribute('role','option');option.setAttribute('aria-selected',String(name===chosen));option.tabIndex=0;option.onclick=()=>{chosen=name;set(name);input.value=prStaffName(name);setDropdownOpen(dropdown,false);};option.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();option.click();}};list.append(option);}if(!list.children.length)list.append(ctNode('p','pr-muted','Совпадений нет'));};const open=()=>{document.querySelectorAll('.custom-dropdown.open').forEach(d=>{if(d!==dropdown)setDropdownOpen(d,false)});setDropdownOpen(dropdown,true);};input.onfocus=()=>{input.select();fill('');open()};input.onclick=e=>{e.stopPropagation();fill('');open()};input.oninput=()=>{fill(input.value);open()};input.onblur=()=>setTimeout(()=>{if(!dropdown.contains(document.activeElement)){input.value=prStaffName(chosen);setDropdownOpen(dropdown,false);}},170);input.onkeydown=e=>{if(e.key==='Escape'){input.value=prStaffName(chosen);setDropdownOpen(dropdown,false);input.blur();}};dropdown.append(input,list);wrap.append(ctNode('span','',field.label),dropdown);return wrap;}
 function prAskLeave(){prNote('Сначала сохраните изменения или нажмите «Отмена» в карточке.');return false;}
-async function prLoad(force=false){if(!prAllowed_())return;if(prState.busy||prState.editing){if(prState.editing)prAskLeave();return;}const owner=managementOwnerKey(),epoch=++prState.epoch;if(prState.owner!==owner){prState.owner=owner;prState.inlineDrafts=new Map();prState.selection=new Set();prState.openCards=new Set();prState.batchPending=null;prState.hiddenUndo=null;prState.records=[];prState.staff=[];prState.filters={address:'',entrance:'',login:'',date:'',visibility:'',place:[],work:[],staff1:[],staff2:[]};if(rpMemoryOwner!==owner){prState.photos.clear();prState.photoPending.clear();prState.photoBytes=0;}prState.loaded=false;prState.active=null;}const cached=ctCacheOwner===owner?ctTabCache.get('ppr'):null;if(!force&&cached?.records){prState.records=cached.records;prState.staff=cached.staff;prState.loaded=true;}if(prState.loaded&&!force){if(!prPanel()?.children.length)prBuild();prToolbarSync();return;}prState.busy=true;prBuild();prNote('Загружаем отчёты ППР…',true);try{const result=await iiCtFetchGroup('ppr',{force});if(owner!==managementOwnerKey()||epoch!==prState.epoch)return;if(result.status!=='success'||!Array.isArray(result.records))throw Error('Сервер не подтвердил загрузку отчётов. Проверьте опубликованную версию скрипта.');prState.records=result.records;prState.staff=result.staff||[];prState.loaded=true;prState.limit=50;prBuild();prNote(prState.records.length?'':'Отчётов ППР пока нет.');}catch(e){if(owner===managementOwnerKey())prNote('⚠️ '+e.message);}finally{if(owner===managementOwnerKey()){prState.busy=false;prToolbarSync();}}}
+async function prLoad(force=false){if(!prAllowed_())return;if(prState.busy||prState.editing){if(prState.editing)prAskLeave();return;}const owner=managementOwnerKey(),epoch=++prState.epoch;if(prState.owner!==owner){prState.owner=owner;prState.inlineDrafts=new Map();prState.selection=new Set();prState.openCards=new Set();prState.batchPending=null;prState.hiddenUndo=null;prState.records=[];prState.staff=[];prState.filters={address:'',entrance:'',login:'',date:'',visibility:'',place:[],work:[],staff1:[],staff2:[]};if(rpMemoryOwner!==owner){prState.photos.clear();prState.photoPending.clear();prState.photoBytes=0;}prState.loaded=false;prState.active=null;}const cached=ctCacheOwner===owner?ctTabCache.get('ppr'):null;
+ let changed=false;
+ if(!force&&cached?.records){
+  changed=!prState.loaded||prState.records!==cached.records;
+  prState.records=cached.records;prState.staff=cached.staff;prState.loaded=true;
+ }
+ if(prState.loaded&&!force){if(changed||!prPanel()?.children.length)prBuild();prToolbarSync();return;}prState.busy=true;prBuild();prNote('Загружаем отчёты ППР…',true);try{const result=await iiCtFetchGroup('ppr',{force});if(owner!==managementOwnerKey()||epoch!==prState.epoch)return;if(result.status!=='success'||!Array.isArray(result.records))throw Error('Сервер не подтвердил загрузку отчётов. Проверьте опубликованную версию скрипта.');prState.records=result.records;prState.staff=result.staff||[];prState.loaded=true;prState.limit=50;prBuild();prNote(prState.records.length?'':'Отчётов ППР пока нет.');}catch(e){if(owner===managementOwnerKey())prNote('⚠️ '+e.message);}finally{if(owner===managementOwnerKey()){prState.busy=false;prToolbarSync();}}}
 function prBuild(){const host=prPanel();host.replaceChildren();const top=ctNode('div','pr-toolbar'),title=ctNode('h3','','Отчёты ППР'),refresh=ctNode('button','btn action-btn app-refresh-button pr-refresh','🔄 Обновить');refresh.type='button';refresh.disabled=prState.busy;refresh.onclick=()=>prLoad(true);const tools=ctNode('div','pr-toolbar-actions'),download=ctNode('button','btn main-btn pr-toolbar-download','📥 Скачать PDF');download.type='button';download.onclick=()=>prDownload(download);const choose=ctNode('button','btn action-btn pr-select-all','☑️ Выбрать все');choose.type='button';choose.onclick=prSelectAll_;tools.append(choose,download,refresh);top.append(title,tools);const filters=ctNode('details','pr-filters ct-filter-panel'),summary=ctNode('summary'),grid=ctNode('div','pr-filter-grid');summary.append(ctNode('span','','🔎 Фильтры'),ctNode('span','dropdown-arrow','▼'));filters.append(summary,grid);const f=prState.filters;
  for(const [key,label] of [['address','Адрес'],['entrance','Подъезд'],['login','Логин'],['date','Дата']]){const wrap=ctNode('label','pr-field pr-filter-'+key),input=ctNode('input');wrap.append(ctNode('span','',label));input.type=key==='date'?'date':'search';input.value=f[key];input.setAttribute('aria-label','Фильтр: '+label);input.id='pr-filter-'+key;input.placeholder=key==='address'?'Улица, дом':key==='entrance'?'№':label;input.oninput=input.onchange=()=>{f[key]=input.value;prState.limit=50;prDraw();};wrap.append(input);if(key==='date'){const dates=ctNode('div','pr-date-filters');dates.append(wrap,prVisibilityFilter_());grid.append(dates);}else grid.append(wrap);}
  for(const [key,label,col] of [['place','Место проведения работ','B'],['work','Вид работ','C'],['staff1','ФИО монтажника 1'],['staff2','ФИО монтажника 2']]){const options=()=>[...(key==='place'?prValues('place'):key==='work'?prValues('work'):prState.staff.filter(p=>p.installer).map(p=>p.value)),...prState.records.flatMap(r=>key.startsWith('staff')?[prStaffFieldValue(r,key)]:prSplit(r.values[col]))].filter(Boolean);const set=values=>{f[key]=values;prState.limit=50;prDraw();};if(key.startsWith('staff')){const people=[...new Set(options())].map(value=>({value,label:prStaffName(value),person:prState.staff.find(p=>p.value===value)||{name:prStaffName(value)}})),field=ctMultiFilter(label,'staffMulti',col,{options:people,values:()=>f[key],set,render:()=>{}});field.className='pr-field pr-filter-'+key;grid.append(field);}else grid.append(prMulti(label,options,()=>f[key],set));}
@@ -19954,8 +20098,12 @@ function iiTmrCreateForm_(host,data){
 function iiRenderTmrManagement(root,data){
  root.querySelector('.tmr-management-filters')?.remove();const content=root.querySelector('.tmr-content');content.replaceChildren();iiTmrCreateToolbar_(root);if(!data)return;iiTmrCreateForm_(content,data);const validDrafts=new Set(data.items.map(i=>tmrOwner()+'|'+i.id+'|'+i.version));for(const key of iiTmrDrafts.keys())if(!validDrafts.has(key))iiTmrDrafts.delete(key);
  const info=ctNode('div','tmr-info','Заполните фактический состав выдачи. Подтверждение сразу записывает оборудование и расходники; сотрудник получит одно личное уведомление.');content.append(info);
- const filters=tmrUi.issueFilters||(tmrUi.issueFilters={status:'pending',date:''}),toolbar=ctNode('div','tmr-toolbar tmr-management-filters'),list=ctNode('div','tmr-record-list'),search=tmrStaffFilter(draw),date=tmrField('Дата заявки',filters.date||''),state=tmrIssueStatusFilter(filters.status,()=>{filters.status=state.tmrValue();draw();}),clear=ctNode('button','btn danger-btn','Сбросить фильтры');date.input.type='date';date.input.onchange=()=>{filters.date=date.input.value;draw();};clear.type='button';clear.classList.add('tmr-reset-filter');clear.onclick=()=>{search.tmrReset();date.input.value='';filters.date='';state.tmrReset();filters.status='pending';draw();};toolbar.append(search,date.wrap,state,clear);content.append(toolbar,list);tmrPositionManagementFilters(root);
- function draw(){list.replaceChildren();for(const item of data.items.filter(i=>tmrIssueMatches(i,state.tmrValue())&&(!date.input.value||i.date===date.input.value)&&search.tmrMatches(i))){
+ const filters=tmrUi.issueFilters||(tmrUi.issueFilters={status:'pending',dates:[]}),toolbar=ctNode('div','tmr-toolbar tmr-management-filters'),list=ctNode('div','tmr-record-list'),search=tmrStaffFilter(draw);
+ const date=appDateFilter('Дата заявки',filters.dates,dates=>{filters.dates=dates;draw();}),dateField=ctNode('div','tmr-field tmr-date-filter');
+ dateField.append(ctNode('span','','Дата заявки'),date.wrap);
+ const state=tmrIssueStatusFilter(filters.status,()=>{filters.status=state.tmrValue();draw();}),clear=ctNode('button','btn danger-btn tmr-reset-filter','Сбросить фильтры');clear.type='button';
+ clear.onclick=()=>{closeAppCalendar();search.tmrReset();date.set([]);filters.dates=[];state.tmrReset();filters.status='pending';draw();};toolbar.append(search,dateField,state,clear);content.append(toolbar,list);tmrPositionManagementFilters(root);
+ function draw(){list.replaceChildren();for(const item of data.items.filter(i=>tmrIssueMatches(i,state.tmrValue())&&appDateFilterMatches(i.date,filters.dates)&&search.tmrMatches(i))){
   const card=ctNode('details','tmr-record'),summary=ctNode('summary');card.dataset.tmrId=item.id;if(tmrUi.openId===item.id)card.open=true;summary.append(ctNode('strong','tmr-record-name',item.name),ctNode('span','tmr-record-date',tmrDayLabel(item.date)+' · '+(item.issued?'Выдано':'Не выдано')));if(!item.issued){const remove=ctNode('button','tmr-delete-request','✕');remove.type='button';remove.setAttribute('aria-label','Удалить потребность: '+item.name);remove.onclick=event=>{event.preventDefault();event.stopPropagation();if(tmrUi.busy)return;ctConfirm('Удалить потребность ТМЦ?',item.name+'\n\nБудет удалён запрос на выдачу ТМЦ этого сотрудника. Остальные строки листа, остатки и история ранее проведённых выдач сохранятся.',()=>tmrSave('deleteRequest',{id:item.id,version:item.version}));};summary.append(remove);}summary.append(ctNode('span','dropdown-arrow','▼'));card.append(summary);
   const requested=item.requested||{cables:item.cables,quantities:item.quantities};card.append(ctNode('p','tmr-summary','Потребность: '+tmrUiSummary({...item,...requested})));
   if(item.cancelNotifications){const delivery=item.cancelNotifications;card.append(ctNode('p','tmr-summary',delivery.failed?'⚠️ Telegram: не удалось обработать '+delivery.failed+' уведомлений отменённой выдачи. Проверьте сообщения вручную.':delivery.pending?'⏳ Telegram: удаляем сообщения отменённой выдачи…':delivery.marked?'❌ Telegram: выдача помечена отменённой в '+delivery.marked+' сообщениях; остальные обработаны.':'✅ Telegram: сообщения отменённой выдачи удалены или не отправлялись.'));}
