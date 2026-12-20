@@ -282,10 +282,12 @@ html[data-app-layout=mobile] #screen-ii-teams .ii-team-month .dropdown-item{min-
 /* Пакетная сдача актов — панель в стиле Рефарба. */
 .ct-act-check,.ct-act-select-all input{width:20px!important;height:20px!important;min-width:20px;margin:0!important;accent-color:var(--accent);cursor:pointer;flex:none}
 .ct-act-select-all{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:13px}
-.ct-act-selection{position:fixed;z-index:950;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;justify-content:center;flex-wrap:wrap;box-sizing:border-box;max-width:calc(100vw - 28px);width:max-content;padding:12px 16px;border:1px solid var(--accent);border-radius:16px;background:var(--card-bg,var(--ui-bg-1b1b1b,#303436));color:var(--text-main);box-shadow:0 6px 24px #0003}
+:root{--selection-panel-bottom:calc(18px + env(safe-area-inset-bottom))}
+.ct-act-selection{position:fixed;z-index:950;bottom:var(--selection-panel-bottom);left:50%;transform:translateX(-50%);align-items:center;justify-content:center;flex-wrap:wrap;box-sizing:border-box;max-width:calc(100vw - 28px);width:max-content;padding:12px 16px;border:1px solid var(--accent);border-radius:16px;background:var(--card-bg,var(--ui-bg-1b1b1b,#303436));color:var(--text-main);box-shadow:0 6px 24px #0003}
 .ct-act-selection .btn{width:auto!important;margin:0!important;padding:12px 16px!important;min-height:44px;font-size:13px}
 #cityTableEditor:has(.ct-act-selection) #cityTableRows{padding-bottom:150px}
-html[data-app-layout=mobile] .ct-act-selection{bottom:calc(90px + env(safe-area-inset-bottom));width:calc(100vw - 24px);gap:8px;padding:10px}
+html[data-app-layout=mobile]{--selection-panel-bottom:calc(90px + env(safe-area-inset-bottom))}
+html[data-app-layout=mobile] .ct-act-selection{width:calc(100vw - 24px);gap:8px;padding:10px}
 html[data-app-layout=mobile] .ct-act-selection strong{width:100%;text-align:center}html[data-app-layout=mobile] .ct-act-selection .btn{flex:1 1 125px}
 html[data-app-layout=mobile] #cityTableEditor:has(.ct-act-selection) #cityTableRows{padding-bottom:250px}
 html[data-app-theme=light] .ct-act-selection{background:#e7ecf1;color:#222}
@@ -368,7 +370,9 @@ html[data-app-layout=mobile] .ct-record[data-ct-acts=true] .sx-exchange input,ht
 html[data-app-layout=mobile] .ct-record[data-ct-acts=true] .sx-field>label{font-size:9px}
 
 
-.ctr-record[data-return-state="pending"]{background:#FFFF00!important;color:#111!important;border-color:#b9b900!important}.ctr-record[data-return-state="pending"] .ctr-summary,.ctr-record[data-return-state="pending"] .ctr-title,.ctr-record[data-return-state="pending"] .ctr-meta,.ctr-record[data-return-state="pending"] .ctr-badges{color:#111!important}.ii-return-counts{grid-column:1/-1;width:100%;border:1px solid var(--border);border-radius:12px}.ii-return-counts p{display:flex;justify-content:space-between;gap:16px}.ct-multi-picked:empty{display:none}.ct-multi-picked{border-bottom:1px solid var(--border);padding-bottom:6px}.ct-filter-grid[data-ct-layout="returns"]>.ct-field>span{font-size:11px;font-weight:600;line-height:1.3;min-height:15px;margin:0 0 5px}.ct-filter-grid[data-ct-layout="returns"]{grid-template-columns:repeat(2,minmax(0,1fr))}.ct-filter-grid[data-ct-layout="returns"] .ct-field{min-width:0}.ct-filter-grid[data-ct-layout="returns"] .dropdown-select-btn{white-space:normal;overflow-wrap:anywhere}@container (min-width:1100px){.ct-filter-grid[data-ct-layout="returns"]{grid-template-columns:minmax(90px,.8fr) minmax(110px,1fr) minmax(90px,.8fr) minmax(100px,.9fr) 130px minmax(160px,1.5fr) minmax(180px,1.6fr)}.ct-filter-grid[data-ct-layout="returns"] .ct-filter-reset{grid-column:1/-1;justify-self:end}}@media(max-width:420px){.ct-filter-grid[data-ct-layout="returns"]{grid-template-columns:1fr}}
+:root{--return-pending-background:#ffff00;--return-pending-border:#b9b900;--return-pending-ink:#111}
+#screen-return-equipment .return-hub-tabs>.return-hub-has-pending,
+.ctr-record[data-return-state="pending"]{background:var(--return-pending-background)!important;color:var(--return-pending-ink)!important;border-color:var(--return-pending-border)!important}.ctr-record[data-return-state="pending"] .ctr-summary,.ctr-record[data-return-state="pending"] .ctr-title,.ctr-record[data-return-state="pending"] .ctr-meta,.ctr-record[data-return-state="pending"] .ctr-badges{color:#111!important}.ii-return-counts{grid-column:1/-1;width:100%;border:1px solid var(--border);border-radius:12px}.ii-return-counts p{display:flex;justify-content:space-between;gap:16px}.ct-multi-picked:empty{display:none}.ct-multi-picked{border-bottom:1px solid var(--border);padding-bottom:6px}.ct-filter-grid[data-ct-layout="returns"]>.ct-field>span{font-size:11px;font-weight:600;line-height:1.3;min-height:15px;margin:0 0 5px}.ct-filter-grid[data-ct-layout="returns"]{grid-template-columns:repeat(2,minmax(0,1fr))}.ct-filter-grid[data-ct-layout="returns"] .ct-field{min-width:0}.ct-filter-grid[data-ct-layout="returns"] .dropdown-select-btn{white-space:normal;overflow-wrap:anywhere}@container (min-width:1100px){.ct-filter-grid[data-ct-layout="returns"]{grid-template-columns:minmax(90px,.8fr) minmax(110px,1fr) minmax(90px,.8fr) minmax(100px,.9fr) 130px minmax(160px,1.5fr) minmax(180px,1.6fr)}.ct-filter-grid[data-ct-layout="returns"] .ct-filter-reset{grid-column:1/-1;justify-self:end}}@media(max-width:420px){.ct-filter-grid[data-ct-layout="returns"]{grid-template-columns:1fr}}
 
 .ii-tmr-model-field{min-width:0}.ii-tmr-model-choice{width:100%;min-width:0}.ii-tmr-model-choice>.dropdown-select-btn{width:100%;min-width:0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:normal}.ii-tmr-model-choice>.dropdown-select-btn>span:first-child{min-width:0;overflow-wrap:anywhere}.ii-tmr-model-choice .dropdown-list{box-sizing:border-box}.ii-tmr-model-choice .ii-tmr-model-search{width:100%;box-sizing:border-box;position:sticky;top:0;z-index:1;margin:0 0 5px;padding:10px;background:var(--input-bg,var(--card-bg));font:inherit}.ii-tmr-model-choice .dropdown-item{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .ii-issue-batch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;align-items:start;min-width:0}.ii-issue-group{min-width:0;padding:12px;border:1px solid var(--card-border);border-radius:12px}.ii-issue-device{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 0;align-items:end;min-width:0}.ii-auto-photo{display:block;font-size:11px;color:var(--success)}@media(max-width:700px){html:not([data-app-layout=desktop]) .ii-issue-batch{grid-template-columns:minmax(0,1fr)}}
@@ -3851,7 +3855,7 @@ html[data-app-layout=desktop] #cityTableFilters[data-ct-layout=cable]{grid-templ
 #cityTableEditor #cityTableFilters[data-ct-layout=returns]>.ct-field{grid-column:span 2!important}
 #cityTableEditor #cityTableFilters[data-ct-layout=returns]>.ct-field:is([data-ct-filter="Модель"],[data-ct-filter="ФИО монтажника"]){grid-column:span 7!important}}
 @media (max-width:420px){#cityTableEditor #cityTableFilters[data-ct-layout=returns]{grid-template-columns:minmax(0,1fr)!important}}
-#cityTableEditor .ctr-record[data-return-state=pending]{background:#FFFF00!important;color:#111!important}
+#cityTableEditor .ctr-record[data-return-state=pending]{background:var(--return-pending-background)!important;color:var(--return-pending-ink)!important}
 #cityTableEditor .ctr-record[data-return-state=pending] .ctr-meta b,#cityTableEditor .ctr-record[data-return-state=pending] .ctr-badge{color:#111!important}
 
 #screen-admin-returns #cityTableEditor>.ct-tabs:empty,#screen-admin-returns #cityTableEditor>.ct-toolbar:has(>#cityTableSearch[hidden]){display:none!important}
@@ -3924,6 +3928,7 @@ html[data-app-layout] :is(
   #screen-return-equipment :is(.return-hub-tabs,.return-hub-tools)>.btn,
   #screen-return-equipment .return-hub-card-actions>.return-hub-submit,
   #screen-admin-table .ct-act-selection>.btn,
+  #cityTableEditor[data-ct-part=stock] .ct-act-selection>.btn,
   #screen-shift-swaps :is(.common-nav-row,.shift-swap-action-row)>.btn,
   #shiftSwapContent .shift-swap-verify,
   #beelineModal .rr-preview-actions>.btn,
@@ -5237,7 +5242,7 @@ html[data-app-layout=mobile] #screen-technician-reports :is(#tr-step-client,#tr-
 html[data-app-layout=mobile] #screen-technician-reports .mobile-report-finish-nav>.report-finish-btn {
   grid-column:1/-1!important;
 }
-html[data-app-layout=mobile] body[data-app-mobile-nav] .ct-act-selection{bottom:calc(var(--app-mobile-nav-height) + 12px)}
+html[data-app-layout=mobile] body[data-app-mobile-nav]{--selection-panel-bottom:calc(var(--app-mobile-nav-height) + 12px)}
 html[data-app-layout=mobile] body[data-app-mobile-nav] .rf-root .rf-selection-actions{bottom:calc(var(--app-mobile-nav-height) + 12px)}
 </style>
 <style id="managementEventPreviewPolish">
@@ -7328,7 +7333,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
 </head>
 <body>
 
-    <button id="smartScrollBtn" onclick="handleSmartScroll()" style="position: fixed; right: 20px; bottom: 80px; width: 45px; height: 45px; border-radius: 50%; background: var(--ui-bg-18181b,#18181b); border: 1px solid var(--ui-border-333333,#333); color: var(--accent-ink); font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px var(--ui-shadow-0_5,rgba(0,0,0,0.5)); display: none; align-items: center; justify-content: center; z-index: 999; transition: transform 0.2s;" title="Прокрутить">
+    <button id="smartScrollBtn" onclick="handleSmartScroll()" style="position: fixed; right: 20px; bottom: var(--smart-scroll-bottom,80px); width: 45px; height: 45px; border-radius: 50%; background: var(--ui-bg-18181b,#18181b); border: 1px solid var(--ui-border-333333,#333); color: var(--accent-ink); font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px var(--ui-shadow-0_5,rgba(0,0,0,0.5)); display: none; align-items: center; justify-content: center; z-index: 999; transition: transform 0.2s;" title="Прокрутить">
     ▼
     </button>
 
@@ -8529,7 +8534,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
     
     <!-- ЭКРАН 4.1.7: ВОЗВРАТ ОБОРУДОВАНИЯ -->
 <div id="screen-return-equipment" class="app-screen uniform-screen" style="display: none;">
-    <h2>🔄 Возврат</h2>
+    <h2>↩️ Возврат оборудования</h2>
     <div class="card" style="max-width: 600px; margin: 0 auto; background: var(--beeline-card-bg, var(--ui-bg-1e1e1e,#1e1e1e)); padding: 20px; border-radius: 16px; box-shadow: 0 4px 20px var(--ui-shadow-0_3,rgba(0,0,0,0.3));">
         <form onsubmit="handleReturnEquipment(event)">
             <!-- Скрытые поля для даты и ответственного -->
@@ -13379,7 +13384,7 @@ function sxEditorMount(root,record,schema,values,setValue){
 }
 // Единый раздел возвратов, без переноса и копирования полей формы.
 const retHubState={tab:'form',items:[],today:'',owner:'',epoch:0,loadedAt:0,loading:false,error:'',limit:50};
-function retHubInit(){const root=document.getElementById('screen-return-equipment'),card=root?.querySelector('.card'),form=root?.querySelector('form');if(!root||!card||!form)return null;if(root.retHub)return root.retHub;root.querySelector('h2').textContent='📦 Возврат оборудования';const nav=sxNode('div','return-hub-tabs'),list=sxNode('section','return-hub-list'),tools=sxNode('div','return-hub-tools'),search=sxNode('input'),refresh=sxNode('button','btn action-btn app-refresh-button','🔄 Обновить'),content=sxNode('div','return-hub-content'),back=sxNode('div','common-nav-row');nav.setAttribute('role','group');nav.setAttribute('aria-label','Разделы возврата оборудования');search.type='search';search.placeholder='Серийник, MAC, модель, заявка или адрес';search.setAttribute('aria-label','Поиск возвратов');search.oninput=()=>{retHubState.limit=50;retHubRender();};refresh.type='button';refresh.onclick=()=>retHubLoad(true);tools.append(search,refresh);for(const [text,id] of [['🔙 Назад','screen-installer-menu'],['🔚 Главное меню','screen-main']]){const b=sxNode('button','btn danger-btn',text);b.type='button';b.onclick=()=>switchScreen(id);back.append(b);}list.append(tools,content,back);card.prepend(nav);card.append(list);root.retHub={root,card,form,nav,list,search,content,refresh};return root.retHub;}
+function retHubInit(){const root=document.getElementById('screen-return-equipment'),card=root?.querySelector('.card'),form=root?.querySelector('form');if(!root||!card||!form)return null;if(root.retHub)return root.retHub;const nav=sxNode('div','return-hub-tabs'),list=sxNode('section','return-hub-list'),tools=sxNode('div','return-hub-tools'),search=sxNode('input'),refresh=sxNode('button','btn action-btn app-refresh-button','🔄 Обновить'),content=sxNode('div','return-hub-content'),back=sxNode('div','common-nav-row');nav.setAttribute('role','group');nav.setAttribute('aria-label','Разделы возврата оборудования');search.type='search';search.placeholder='Серийник, MAC, модель, заявка или адрес';search.setAttribute('aria-label','Поиск возвратов');search.oninput=()=>{retHubState.limit=50;retHubRender();};refresh.type='button';refresh.onclick=()=>retHubLoad(true);tools.append(search,refresh);for(const [text,id] of [['🔙 Назад','screen-installer-menu'],['🔚 Главное меню','screen-main']]){const b=sxNode('button','btn danger-btn',text);b.type='button';b.onclick=()=>switchScreen(id);back.append(b);}list.append(tools,content,back);card.prepend(nav);card.append(list);root.retHub={root,card,form,nav,list,search,content,refresh};return root.retHub;}
 function openReturnsHub(tab='form'){if(!currentUser||currentUser.role==='Стажер')return;if(tab==='form')return openReturnEquipmentForm();const hub=retHubInit();if(!hub)return;retHubSelect(tab);switchScreen('screen-return-equipment');}
 function retHubSelect(tab,load=true){const hub=retHubInit();if(!hub)return;retHubState.tab=tab;retHubState.limit=50;hub.form.hidden=tab!=='form';hub.list.hidden=tab==='form';retHubRender();if(load)retHubLoad();}
 async function retHubLoad(force=false){const owner=managementOwnerKey();if(retHubState.owner!==owner){retHubState.items=[];retHubState.today='';retHubState.owner=owner;retHubState.loadedAt=0;retHubState.error='';}if(!force&&Date.now()-retHubState.loadedAt<30000)return retHubRender();const epoch=++retHubState.epoch;retHubState.loading=true;retHubState.error='';retHubRender();try{const url=CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl;if(!isConfiguredCityUrl(url))throw new Error('Скрипт участка не настроен');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);let data;try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'returnOverview'}),signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);data=await response.json();}finally{clearTimeout(timer);}if(owner!==managementOwnerKey()||epoch!==retHubState.epoch)return;if(data.status!=='success'||!Array.isArray(data.items))throw new Error(data.message||'Не удалось загрузить возвраты');retHubState.items=data.items;retHubState.today=data.today||'';retHubState.loadedAt=Date.now();}catch(e){if(owner===managementOwnerKey()&&epoch===retHubState.epoch)retHubState.error=e.name==='AbortError'?'Не получен ответ. Нажмите «Обновить».':e.message;}finally{if(owner===managementOwnerKey()&&epoch===retHubState.epoch){retHubState.loading=false;retHubRender();}}}
@@ -13430,7 +13435,20 @@ function retHubMonthCount(items,today){
 }
 function retHubRender(){
  const hub=retHubInit();if(!hub)return;hub.nav.replaceChildren();
- for(const [id,label] of [['form','📝 Оформить возврат'],['pending','⏳ Ожидают оформления'],['confirmed','✅ Оформленные возвраты']]){const b=sxNode('button','btn '+(retHubState.tab===id?'main-btn':'action-btn'),label+(id==='form'?'':' · '+(id==='pending'?retHubState.items.filter(r=>['pending','confirming'].includes(r.state)).length:retHubMonthCount(retHubState.items,retHubState.today))));b.type='button';b.setAttribute('aria-pressed',String(retHubState.tab===id));b.onclick=()=>retHubSelect(id);hub.nav.append(b);}
+ const pendingCount=retHubState.items.filter(r=>r.state==='pending'||r.state==='confirming').length;
+ for(const [id,label,count] of [
+  ['form','📝 Оформить возврат',null],
+  ['pending','⏳ Ожидают оформления',pendingCount],
+  ['confirmed','✅ Оформленные возвраты',retHubMonthCount(retHubState.items,retHubState.today)]
+ ]){
+  const selected=retHubState.tab===id;
+  const button=sxNode('button','btn '+(selected?'main-btn':'action-btn'),count===null?label:label+' · '+count);
+  button.classList.toggle('return-hub-has-pending',id==='pending'&&pendingCount>0);
+  button.type='button';
+  button.setAttribute('aria-pressed',String(selected));
+  button.onclick=()=>retHubSelect(id);
+  hub.nav.append(button);
+ }
  hub.refresh.disabled=retHubState.loading;if(retHubState.tab==='form')return;hub.content.replaceChildren();
  if(retHubState.loading){hub.content.innerHTML=liveLoading('Загружаем возвраты…','📦');return;}
  if(retHubState.error){hub.content.append(sxNode('p','', '⚠️ '+retHubState.error));return;}
@@ -15583,7 +15601,35 @@ const allowedScrollScreens = [
     // --- Место для будущих экранов (предиктив) --- 'screen-future-1',
 ];
 
-// 9. Функция проверки положения страницы и смены иконки СТРЕЛКА ВЕРСТКИ
+let smartScrollPanel = null, smartScrollFrame = 0;
+const smartScrollPanelResize = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(scheduleSmartScrollUpdate)
+    : null;
+
+function scheduleSmartScrollUpdate() {
+    if (smartScrollFrame) return;
+    smartScrollFrame = requestAnimationFrame(() => {
+        smartScrollFrame = 0;
+        updateSmartScrollButton();
+    });
+}
+
+function positionSmartScrollButton(button, screen) {
+    const panel = screen?.querySelector('.ct-act-selection:not([hidden])') || null;
+    if (panel !== smartScrollPanel) {
+        smartScrollPanelResize?.disconnect();
+        smartScrollPanel = panel;
+        if (panel) smartScrollPanelResize?.observe(panel);
+    }
+    const bounds = panel?.getBoundingClientRect();
+    if (bounds?.height) {
+        button.style.setProperty('--smart-scroll-bottom', 'calc(var(--selection-panel-bottom) + ' + Math.ceil(bounds.height + 12) + 'px)');
+    } else {
+        button.style.removeProperty('--smart-scroll-bottom');
+    }
+}
+
+// Меняет направление прокрутки и размещает кнопку над панелью выбора.
 function updateSmartScrollButton() {
     const btn = document.getElementById('smartScrollBtn');
     if (!btn) return;
@@ -15599,6 +15645,7 @@ function updateSmartScrollButton() {
     }
 
     // Если экран не входит в список разрешенных — скрываем кнопку полностью
+    positionSmartScrollButton(btn, isAllowedScreen ? currentActiveScreen : null);
     if (!isAllowedScreen) {
         btn.style.display = 'none';
         return;
@@ -15637,7 +15684,8 @@ function handleSmartScroll() {
 }
 
 // Слушаем событие скролла страницы, чтобы динамически менять стрелку
-window.addEventListener('scroll', updateSmartScrollButton);
+window.addEventListener('scroll', scheduleSmartScrollUpdate, {passive:true});
+window.addEventListener('resize', scheduleSmartScrollUpdate);
 
 // Также обновляем состояние при переключении экранов (вызывайте updateSmartScrollButton внутри вашей функции switchScreen)
 
@@ -17479,6 +17527,7 @@ function ctActSelectableRows(){
  return ctState.sheets.flatMap(sheet=>sheet.rows.filter(r=>ctMatches(r,sheet.schema,search))).slice(0,ctState.limit).filter(r=>ctPart==='stock'||r.act!==null&&!r.actReadonly);
 }
 function ctRenderActSelection(hide=false){
+ scheduleSmartScrollUpdate();
  const root=document.getElementById('cityTableEditor');if(!root)return;
  root.querySelector('.ct-act-selection')?.remove();root.querySelector('.ct-act-select-row')?.remove();root.querySelector('.ct-act-select-all')?.remove();
  if(hide||!['acts','stock'].includes(ctPart))return;
@@ -18280,7 +18329,67 @@ async function vsLoadWarehouses(){
  catch(e){if(owner===tmrOwner()&&state===vsScreenState)vsMessage('⚠️ '+e.message);}
  finally{state.busy=false;}
 }
-function vsRenderWarehouses(){const list=document.getElementById('vsWarehouseList');if(!list)return;list.replaceChildren();const query=(document.getElementById('vsWarehouseSearch').value||'').toLocaleLowerCase('ru');for(const w of vsScreenState.warehouses.filter(w=>(w.name+' '+w.warehouse).toLocaleLowerCase('ru').includes(query))){const card=ctNode('details','tmr-record vs-warehouse'),summary=ctNode('summary');summary.append(ctNode('strong','',w.name),ctNode('span','dropdown-arrow','▼'));card.append(summary,ctNode('p','tmr-summary','Состояние: '+w.state));const equipment=ctNode('div','ii-warehouse-columns');iiRenderEquipmentGroups(equipment,w.items||[]);vsRenderConsumables(equipment,w.materials||[]);card.append(equipment);const edit=ctNode('button','btn main-btn vs-stock-edit-button','✏️ Изменить остатки');edit.type='button';edit.disabled=!vsScreenState.manager||w.state!=='Активен'||w.canAdjust===false;const reason=w.editBlockedReason||(w.state==='Архив'?'Архивный склад доступен только для просмотра.':w.state!=='Активен'?'Склад пока недоступен для изменения.':'Изменение остатков доступно руководству участка.');if(edit.disabled){edit.title=reason;edit.setAttribute('aria-disabled','true');card.append(ctNode('p','vs-edit-blocked',reason));}edit.onclick=()=>vsEditWarehouse(card,w,edit);card.append(edit);list.append(card);}if(!list.children.length)list.append(ctNode('p','tmr-empty','Склады не найдены'));}
+function vsRenderWarehouses(){const list=document.getElementById('vsWarehouseList');if(!list)return;list.replaceChildren();const query=(document.getElementById('vsWarehouseSearch').value||'').toLocaleLowerCase('ru');for(const w of vsScreenState.warehouses.filter(w=>(w.name+' '+w.warehouse).toLocaleLowerCase('ru').includes(query))){const card=ctNode('details','tmr-record vs-warehouse'),summary=ctNode('summary');summary.append(ctNode('strong','',w.name),ctNode('span','dropdown-arrow','▼'));card.append(summary,ctNode('p','tmr-summary','Состояние: '+w.state));const equipment=ctNode('div','ii-warehouse-columns');iiRenderEquipmentGroups(equipment,w.items||[]);vsRenderConsumables(equipment,w.materials||[]);card.append(equipment);const edit=ctNode('button','btn main-btn vs-stock-edit-button','✏️ Изменить остатки');edit.type='button';edit.disabled=!vsScreenState.manager||w.state!=='Активен'||w.canAdjust===false;const reason=w.editBlockedReason||(w.state==='Архив'?'Архивный склад доступен только для просмотра.':w.state!=='Активен'?'Склад пока недоступен для изменения.':'Изменение остатков доступно руководству участка.');if(edit.disabled){edit.title=reason;edit.setAttribute('aria-disabled','true');card.append(ctNode('p','vs-edit-blocked',reason));}edit.onclick=()=>vsEditWarehouse(card,w,edit);card.append(edit);vsAddCloseButton(card,w);list.append(card);}if(!list.children.length)list.append(ctNode('p','tmr-empty','Склады не найдены'));}
+function vsClosureDate(day){return String(day).split('-').reverse().join('.');}
+function vsAddCloseButton(card,w){
+ if(!w.closure||w.closure.closed)return;
+ const button=ctNode('button','btn danger-btn vs-stock-edit-button','🔒 Закрыть склад');
+ button.type='button';
+ button.disabled=!w.closure.available;
+ button.onclick=()=>vsPreviewClosure(w,button);
+ card.append(button);
+ if(!w.closure.available)card.append(ctNode('p','vs-edit-blocked','Закрытие доступно с '+vsClosureDate(w.closure.lastDay)));
+}
+async function vsPreviewClosure(w,button){
+ if(button.disabled)return;
+ const owner=tmrOwner(),state=vsScreenState;
+ button.disabled=true;
+ try{
+  const preview=await vsApi('closePreview',{login:w.login});
+  if(owner!==tmrOwner()||state!==vsScreenState||!button.isConnected)return;
+  if(preview.closed){await vsLoadWarehouses();return;}
+  const body=ctNode('div');
+  body.append(ctNode('p','',preview.name+' · последний рабочий день '+vsClosureDate(preview.lastDay)));
+  body.append(ctNode('p','',preview.entries.length
+   ?'Эти остатки будут сняты с личного склада. Перед закрытием они попадут в журнал.'
+   :'Остатков для списания нет. Закрытие пустого склада будет записано в журнал.'));
+  if(preview.entries.length){
+   const items=ctNode('ul');
+   for(const item of preview.entries){
+    const label=[item.name||item.kind,item.serial?'S/N '+item.serial:'',item.mac?'MAC '+item.mac:'',
+     item.quantity+' '+item.unit].filter(Boolean).join(' · ');
+    items.append(ctNode('li','',label));
+   }
+   body.append(items);
+  }
+  const actions=ctNode('div','common-nav-row');
+  const cancel=ctNode('button','btn danger-btn','❌ Отмена');
+  const close=ctNode('button','btn main-btn','🔒 Закрыть склад');
+  cancel.type=close.type='button';
+  cancel.onclick=closeBeelineModal;
+  close.onclick=async()=>{
+   if(owner!==tmrOwner()||state!==vsScreenState||close.disabled)return;
+   close.disabled=cancel.disabled=true;
+   try{
+    await vsApi('close',{login:w.login,version:preview.version});
+    if(owner!==tmrOwner())return;
+    closeBeelineModal();
+    state.dirty=true;
+    await vsLoadWarehouses();
+    if(owner===tmrOwner())showBeelineModal('Склад закрыт',preview.name,'✅');
+   }catch(error){
+    if(owner===tmrOwner())showBeelineModal('Закрытие склада',error.confirmed?error.message:
+     'Ответ задерживается. Обновите список складов и проверьте состояние.','⚠️');
+   }
+  };
+  actions.append(cancel,close);
+  showBeelineModalNode('Закрыть личный склад?',body,'⚠️',actions);
+ }catch(error){
+  if(owner===tmrOwner())showBeelineModal('Закрытие склада',error.message,'⚠️');
+ }finally{
+  button.disabled=false;
+ }
+}
 function vsEditWarehouse(card,w,edit){if(!vsScreenState.manager||w.state!=='Активен'||w.canAdjust===false){vsMessage('ℹ️ '+(w.editBlockedReason||'Склад недоступен для изменения.'));return;}edit.hidden=true;const form=ctNode('form','vs-stock-edit'),grid=ctNode('div','tmr-grid tmr-request-grid vs-stock-grid'),inputs={},materialOrder=iiTmrMaterialFields().map(field=>field[0]);for(const m of [...w.materials].sort((a,b)=>{const aIndex=materialOrder.indexOf(a.key),bIndex=materialOrder.indexOf(b.key);return (aIndex<0?materialOrder.length:aIndex)-(bIndex<0?materialOrder.length:bIndex);})){const field=tmrField((TMR_UI_FIELDS.find(f=>f[0]===m.key)?.[1]||m.name)+' · '+m.unit,m.quantity),input=field.input;input.type='number';input.inputMode='numeric';input.min=String(m.reserved||0);input.step='1';input.required=false;input.placeholder='0';input.title='Пустое поле сохраняет прежний остаток';inputs[m.key]=input;grid.append(field.wrap);}const actions=ctNode('div','vs-toolbar'),save=ctNode('button','btn main-btn','💾 Сохранить остатки'),cancel=ctNode('button','btn danger-btn','Отмена');save.type='submit';cancel.type='button';cancel.onclick=()=>{form.remove();edit.hidden=false;};actions.append(save,cancel);form.append(grid,actions);let pending=null;form.onsubmit=async e=>{e.preventDefault();if(vsScreenState.busy)return;try{const quantities=Object.fromEntries(w.materials.map(m=>[m.key,inputs[m.key].value.trim()===''?m.quantity:Number(inputs[m.key].value)]));for(const m of w.materials)if(!Number.isSafeInteger(quantities[m.key])||quantities[m.key]<m.reserved)throw new Error(m.name+': целое количество, не меньше резерва '+m.reserved);if(!pending)pending={login:w.login,version:w.version,quantities,requestId:ctRequestId()};vsScreenState.busy=true;save.disabled=cancel.disabled=true;vsMessage('Сохраняем остатки…',true);const data=await vsApi('adjust',pending);pending=null;vsScreenState.warehouses=vsScreenState.warehouses.map(old=>old.login===w.login?{...old,...data.warehouse}:old);retHubState.loadedAt=0;invalidateEquipmentSnapshots();vsRenderWarehouses();vsMessage('✅ Остатки сохранены');}catch(e){if(e.confirmed)pending=null;vsMessage('⚠️ '+e.message);save.disabled=cancel.disabled=false;}finally{vsScreenState.busy=false;}};card.append(form);}
 function vsClientMap(type){if(type.startsWith('Демонтаж'))return {};const map={},base=type.startsWith('ППР')?8:9;['clips','connectors','ties','tape','uy2'].forEach((k,i)=>map[k]=base+i);if(type.startsWith('ППР'))Object.assign(map,{cc4025:13,cc6040:14,dowels:15});else if(type.endsWith('GPON')){const start=type.startsWith('Переезд')?17:35;['cc2010','cc1015','extCorner','intCorner','turnCorner','tail','dowels','ftthClip','wallIn','optMeters','optCount','soc','fast','kdzs','adapter'].forEach((k,i)=>{if(k!=='optCount')map[k]=start+i;});}return map;}
 function vsReportBuilt(type){return type.includes('ППР')?buildPprReportRow():buildStandardReportRow(type,getReportFormValues());}
@@ -18506,10 +18615,10 @@ html[data-app-theme=light] .pr-card{border-color:var(--card-border)}
 #pprReportsPanel .pr-card-controls>.pr-card-hide{flex:none;width:110px!important;min-width:110px!important;min-height:30px!important;height:30px!important;padding:4px 8px!important;margin:0!important;font-size:11px!important;line-height:16px;white-space:nowrap;box-sizing:border-box;box-shadow:none}
 #pprReportsPanel .pr-card-controls>.dropdown-arrow{margin:0;flex:none;font-size:16px}.pr-card[open]>.pr-card-head>.pr-card-controls>.dropdown-arrow{transform:rotate(180deg)}
 #pprReportsPanel .pr-act-select{display:inline-flex;align-items:center;flex:0 0 20px;gap:0;width:20px;min-width:20px;max-width:20px;padding:0!important;margin:0!important;border:0!important;box-sizing:border-box;cursor:pointer}.pr-act-select input{appearance:auto!important;display:block!important;pointer-events:auto!important;width:20px!important;height:20px!important;min-height:20px!important;min-width:20px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
-#pprReportsPanel .pr-edit-actions[hidden],html[data-app-layout] body #pprReportsPanel>.pr-selection[hidden]{display:none!important}#pprReportsPanel>.pr-selection{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px;flex:0 0 auto!important;width:max-content!important;max-width:calc(100vw - 28px)!important;padding:10px 12px!important}
+#pprReportsPanel .pr-edit-actions[hidden],html[data-app-layout] body #pprReportsPanel>.pr-selection[hidden]{display:none!important}#pprReportsPanel>.pr-selection{align-items:center!important;justify-content:center!important;padding:10px 12px!important}
 #pprReportsPanel>.pr-selection>strong{flex:0 0 auto!important;width:auto!important;white-space:nowrap;font-size:12px;line-height:18px}
 #pprReportsPanel>.pr-selection>.btn{flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:100%;min-height:36px!important;margin:0!important;padding:7px 10px!important;font-size:12px!important;line-height:1.3!important;white-space:nowrap;box-sizing:border-box}
-html[data-app-layout=mobile] #pprReportsPanel>.pr-selection{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:calc(100vw - 24px)!important;padding:10px!important}
+html[data-app-layout=mobile] #pprReportsPanel>.pr-selection{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px!important}
 html[data-app-layout=mobile] #pprReportsPanel>.pr-selection>strong{grid-column:1/-1;text-align:center}
 html[data-app-layout=mobile] #pprReportsPanel>.pr-selection>.btn{width:100%!important;height:auto!important;min-height:36px!important;white-space:normal!important;font-size:11px!important}
 
@@ -18705,6 +18814,7 @@ function prFilteredRecords_(){return prState.records.filter(prMatches).sort((a,b
 function prDraw(){const host=prPanel()?.querySelector('.pr-list');if(!host)return;const rows=prFilteredRecords_();host.replaceChildren();prPanel().querySelector('.pr-count').textContent='Найдено отчётов: '+rows.length;const visible=rows.slice(0,prState.limit);prState.active=visible.find(r=>prState.active&&ctIdentity(r)===ctIdentity(prState.active))||visible[0]||null;for(const r of visible)host.append(prCard(r));prToolbarSync();prSelectionBar_();if(rows.length>prState.limit){const more=ctNode('button','btn action-btn','Показать ещё');more.onclick=()=>{prState.limit+=50;prDraw()};host.append(more);}}
 async function prDeleteReport(r){return prDeleteReports_([r]);}
 function prSelectionBar_(){
+ scheduleSmartScrollUpdate();
  const host=prPanel();if(!host)return;prState.selection??=new Set();const records=prState.records.filter(r=>prState.selection.has(ctIdentity(r))),undo=prHiddenUndoRecords_();let bar=host.querySelector('.pr-selection');if(!bar){bar=ctNode('div','ct-act-selection pr-selection');bar.setAttribute('role','region');bar.setAttribute('aria-label','Действия с выбранными отчётами ППР');host.append(bar);}bar.replaceChildren();bar.hidden=!records.length&&!prState.batchPending&&!undo.length;if(bar.hidden)return;
  bar.append(ctNode('strong','',records.length?'Выбрано: '+records.length:undo.length?'Скрыто: '+undo.length:'Проверка операции'));const add=(label,kind,action,disabled=false)=>{const b=ctNode('button','btn '+kind,label);b.type='button';b.disabled=prState.busy||disabled;b.onclick=action;bar.append(b);};
  if(prState.batchPending)add('🔄 Проверить операцию','main-btn',()=>prRecoverBatch_());
@@ -19443,6 +19553,7 @@ function rfPruneSelection(){
 }
 // Панель закреплена в видимой области; появляется со второго выбранного устройства.
 function rfRenderSelectionActions(){
+ scheduleSmartScrollUpdate();
  const root=rfRoot();if(!root)return;root.querySelector('.rf-selection-actions')?.remove();root.querySelector('.rf-transfer-selection')?.remove();rfTransferSelections();
  const kind=rfUi.batchSelected.size?'batch':rfUi.incomingSelected.size?'incoming':rfUi.manager&&rfUi.selected?.size?'completed':'',count=kind==='batch'?rfUi.batchSelected.size:kind==='incoming'?rfUi.incomingSelected.size:kind==='completed'?rfUi.selected.size:0;
  root.classList.toggle('rf-has-selection-actions',!!count);if(!count)return;
