@@ -3249,6 +3249,12 @@ html[data-app-layout] .return-reason-picker textarea { font-size:14px; }
 #myEquipmentList .my-equipment-controls .ii-art-info {position:static;inset:auto;margin:0!important;}
 #myEquipmentList .my-equipment-controls .act-debts-arrow {margin:0;}
 .my-stock-defect-state { margin:0; color:var(--text-secondary); }
+#screen-my-equipment .my-stock-return-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#screen-my-equipment .my-stock-return-actions:has(>.btn:only-child){grid-template-columns:minmax(0,1fr)}
+#screen-my-equipment .my-stock-return-actions>.btn{
+ width:100%!important;min-width:0!important;min-height:34px!important;box-sizing:border-box;margin:0!important;
+ padding:5px 7px!important;font-size:12px!important;line-height:1.2;white-space:normal
+}
 #egContent{container-type:inline-size;container-name:games-content}
 #vsWarehouseState.vs-message-loading{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:28px}
 #vsWarehouseState.vs-message-loading>.pw-hourglass{font-size:20px;color:var(--accent-ink)}.staff-board-table tbody>tr.is-selected>*{background:#d5efa0!important;color:#132600!important;box-shadow:inset 0 1px #92c335,inset 0 -1px #92c335}.staff-board-table tbody>tr{cursor:pointer}.city-debt-person[hidden]{display:none!important}.dropdown-arrow{display:inline-block;transition:transform .18s}.custom-dropdown.open>.dropdown-select-btn>.dropdown-arrow{transform:rotate(180deg)}[data-pu-metric]{border-bottom:3px solid var(--pu-metric)!important}[data-pu-metric=good]{--pu-metric:#43a333}[data-pu-metric=mild]{--pu-metric:#d1bd28}[data-pu-metric=warn]{--pu-metric:#ee8b17}[data-pu-metric=bad]{--pu-metric:#e54444}[data-pu-metric=bonus]{--pu-metric:#10aa8d}[data-pu-metric=none]{--pu-metric:#8799aa}
@@ -14707,7 +14713,10 @@ async function postJsonBounded(url,payload,timeoutMs=45000){
 }
 // Закрытые повторной установкой предвозвраты сразу уходят из локальных списков.
 function reportCloseReusedReturns(receipt,owner){
- if(owner!==managementOwnerKey())return;const reused=receipt?.inventory?.reinstalled;if(!Array.isArray(reused)||!reused.length)return;const ids=new Set(reused.map(r=>r.id));
+ if(owner!==managementOwnerKey())return;const reused=receipt?.inventory?.reinstalled;if(!Array.isArray(reused)||!reused.length)return;
+ retForgetDrafts(new Set(reused.map(r=>r.id)));
+}
+function retForgetDrafts(ids){
  if(retHubState.owner===managementOwnerKey()){retHubState.items=retHubState.items.filter(r=>!ids.has(r.id));retHubState.loadedAt=0;retHubState.epoch++;retHubState.loading=false;}
  if(retDraftState.selection&&ids.has(retDraftState.selection.id))retDraftReset();else retDraftState.items=retDraftState.items.filter(r=>!ids.has(r.id));
 }
@@ -20153,8 +20162,36 @@ function myStockDefectCard(entry){
  const block=sxNode('div','my-stock-defect'),owner=managementOwnerKey();
  if(entry.returnState){
   if(entry.returnId)block.dataset.stockReturnId=entry.returnId;
-  block.append(sxNode('p','my-stock-defect-state',entry.returnState==='confirming'?'⏳ Сдача оформляется':'⏳ Ожидает сдачи'));
-  const go=sxNode('button','btn action-btn','Открыть возвраты');go.type='button';go.onclick=()=>openReturnsHub('pending');block.append(go);
+  const status=sxNode('p','my-stock-defect-state',entry.returnState==='confirming'?'⏳ Сдача оформляется':'⏳ Ожидает сдачи'),actions=sxNode('div','my-stock-return-actions');
+  const go=sxNode('button','btn action-btn','Открыть возвраты');go.type='button';go.onclick=()=>openReturnsHub('pending');
+  status.setAttribute('role','status');
+  if(entry.returnState==='pending'&&entry.returnId&&Number(entry.returnVersion)>0){
+   const cancel=sxNode('button','btn danger-btn','❌ Отмена');cancel.type='button';
+   cancel.onclick=()=>ctConfirm('Отменить возврат?',entry.name+' · '+entry.serial+'\nОборудование снова будет доступно для установки с личного склада.',async()=>{
+    if(cancel.disabled||!block.isConnected||owner!==managementOwnerKey())return;
+    cancel.disabled=go.disabled=true;
+    status.textContent='⏳ Отменяем возврат…';
+    const url=CITIES_CONFIG[currentUser.city]?.reportsScriptUrl,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+    try{
+     const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:controller.signal,body:JSON.stringify({action:'stockDefectCancel',draftId:entry.returnId,draftVersion:entry.returnVersion})});
+     if(!response.ok)throw Error('HTTP '+response.status);
+     const result=await response.json();
+     if(owner!==managementOwnerKey())return;
+     if(result.status!=='success')throw Error(result.message||'Не удалось отменить возврат');
+     delete block.dataset.stockReturnId;actions.remove();
+     status.textContent='✅ Возврат отменён';
+     myStockRead=null;
+     retForgetDrafts(new Set([entry.returnId]));
+     ctInvalidateGroups(['returns']);
+     if(document.getElementById('screen-return-equipment').classList.contains('active'))void retHubLoad(true);
+     if(document.getElementById('screen-my-equipment').classList.contains('active'))void loadMyEquipment();
+    }catch(error){
+     if(owner===managementOwnerKey())status.textContent='⚠️ '+(error.name==='AbortError'?'Ответ не получен. Повторите отмену или обновите склад.':error.message);
+    }finally{clearTimeout(timer);cancel.disabled=go.disabled=false;}
+   });
+   actions.append(cancel);
+  }
+  actions.append(go);block.append(status,actions);
   return block;
  }
  const open=sxNode('button','btn danger-btn','❗️ Брак');
@@ -20186,7 +20223,7 @@ function myStockDefectCard(entry){
     form.remove();
     const count=document.getElementById('myEquipmentCount');
     if(/^\d+$/.test(count.textContent))count.textContent=Math.max(0,Number(count.textContent)-1);
-    block.replaceWith(myStockDefectCard({...entry,returnState:'pending',returnId:data.id}));
+    block.replaceWith(myStockDefectCard({...entry,returnState:'pending',returnId:data.id,returnVersion:data.version}));
     retHubState.loadedAt=0;invalidateEquipmentSnapshots();
    }catch(e){if(owner===managementOwnerKey())error.textContent=e.name==='AbortError'?'Ответ не получен. Повторите «Продолжить» для этой выдачи.':e.message;}
    finally{clearTimeout(timer);save.disabled=cancel.disabled=false;}
