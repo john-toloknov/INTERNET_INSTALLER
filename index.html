@@ -2035,18 +2035,18 @@ html[data-app-layout=desktop] #pprPlansList{grid-template-columns:repeat(3,minma
 .universal-scanner-actions .btn {
     width: 100%;
 }
-.universal-scanner-modal[data-rf-batch] .universal-scanner-actions .btn {
+.universal-scanner-modal[data-confirmed-scan] .universal-scanner-actions .btn {
     box-sizing:border-box; height:34px!important; min-height:34px!important;
     margin:0!important; padding:3px 7px!important; font-size:12px!important; line-height:1.15;
 }
-.universal-scanner-modal[data-rf-batch] #universal-confirm-btn {order:1;}
-.universal-scanner-modal[data-rf-batch] #universal-rescan-btn {order:2;grid-column:1/-1;}
+.universal-scanner-modal[data-confirmed-scan] #universal-confirm-btn {order:1;}
+.universal-scanner-modal[data-confirmed-scan] #universal-rescan-btn {order:2;grid-column:1/-1;}
 @media (max-width:520px) {
     .universal-scanner-modal { padding: 8px; overflow-x: hidden; }
     .universal-scanner-card { width: 100%; max-width: calc(100vw - 20px); padding: 9px; border-radius: 14px; overflow-x: hidden; }
     .universal-reader-wrap { height: min(42vh, 200px); min-height: 165px; }
     .universal-scanner-actions { grid-template-columns: 1fr; }
-    .universal-scanner-modal[data-rf-batch] .universal-scanner-actions:has(#universal-confirm-btn:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .universal-scanner-modal[data-confirmed-scan] .universal-scanner-actions:has(#universal-confirm-btn:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr));}
     .scanner-reticle { height: 88px; width: 76%; }
 }
 @media (max-width:360px) {
@@ -3698,8 +3698,27 @@ html[data-app-layout=desktop] .gs-table th,html[data-app-layout=desktop] .gs-tab
 html[data-app-layout=desktop] .gs-role{font-size:12px}
 </style>
 <style id="ctStockStyles">
-.ct-batch-issue{padding:16px;border:2px solid #b7ed55;border-radius:16px;margin:16px 0;background:var(--ui-bg-181818,#181818)}.ct-batch-issue>p{font-size:12px;color:var(--ui-fg-bbbbbb,#bbb)}.ct-batch-shared{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:16px}.ct-batch-shared input{width:100%;box-sizing:border-box}.ct-batch-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(140px,1fr) minmax(140px,1fr) 36px;gap:10px;align-items:end;margin:8px 0;padding:10px;background:var(--ui-bg-111111,#111);border:1px solid var(--ui-border-53663d,#53663d);border-radius:10px}.ct-batch-row input[data-ct-serial]{font-family:monospace;font-size:14px!important}.ct-batch-row input:focus{outline:2px solid #b7ed55;outline-offset:1px}.ct-batch-row input:invalid{outline:2px solid #ef4444}.ct-batch-status{color:var(--ui-fg-b7ed55,#b7ed55)!important}
-html[data-app-layout=mobile] .ct-batch-shared{grid-template-columns:1fr}html[data-app-layout=mobile] .ct-batch-row{grid-template-columns:1fr 1fr}html[data-app-layout=mobile] .ct-batch-row .ct-toggle{justify-self:end}
+.ct-batch-issue{padding:16px;border:2px solid #b7ed55;border-radius:16px;margin:16px 0;background:var(--ui-bg-181818,#181818)}
+.ct-batch-issue>p{font-size:12px;color:var(--ui-fg-bbbbbb,#bbb)}
+.ct-batch-shared{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ct-batch-shared input{width:100%;box-sizing:border-box}
+.ct-batch-row{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr)) 36px;gap:10px;align-items:end;margin:8px 0;padding:10px;background:var(--ui-bg-111111,#111);border:1px solid var(--ui-border-53663d,#53663d);border-radius:10px}
+.ct-batch-row input[data-ct-serial]{font-family:monospace;font-size:14px!important}
+.ct-batch-row input:focus{outline:2px solid #b7ed55;outline-offset:1px}
+.ct-batch-row input:invalid{outline:2px solid #ef4444}
+.ct-batch-code{min-width:0}
+#cityTableEditor .ct-batch-code>input{flex:1 1 auto;height:46px!important;min-height:46px!important}
+.ct-batch-status{color:var(--ui-fg-b7ed55,#b7ed55)!important}
+#cityTableEditor .ct-batch-issue-actions>.btn{
+ box-sizing:border-box;height:34px!important;min-height:34px!important;
+ margin:0!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;
+}
+html[data-app-layout=mobile] .ct-batch-shared{grid-template-columns:minmax(0,1fr)}
+html[data-app-layout=mobile] .ct-batch-row{grid-template-columns:minmax(0,1fr) 36px}
+html[data-app-layout=mobile] .ct-batch-row>.ct-field{grid-column:1/-1}
+html[data-app-layout=mobile] .ct-batch-row>.ct-field:first-child{grid-column:1;grid-row:1}
+html[data-app-layout=mobile] .ct-batch-row>.ct-toggle{grid-column:2;grid-row:1;justify-self:end}
+html[data-app-layout=mobile] #cityTableEditor .ct-batch-code>input{font-size:16px!important}
 
 #cityTableAdd[hidden]{display:none!important}.ct-new-record{border:2px solid #b7ed55!important}.ct-new-record>p{color:var(--ui-fg-b7ed55,#b7ed55);font-size:13px}
 
@@ -4904,7 +4923,7 @@ html[data-app-layout=mobile] .rf-card-grid .rf-card-main>.rf-span2{grid-column:1
 html[data-app-layout=mobile] .rf-scan-inputs{grid-template-columns:minmax(0,1fr);gap:12px}
 html[data-app-layout=mobile] .rf-scan-inputs>.rf-scan-model{grid-column:1/-1}
 html[data-app-layout=mobile] .rf-root .rf-code-input-row>input{font-size:16px}
-html[data-app-layout=mobile] .rf-root .rf-code-input-row>.rf-camera-btn{display:inline-flex;flex:0 0 42px;width:42px!important;min-width:42px;height:46px;min-height:46px;font-size:17px}
+html[data-app-layout=mobile] .rf-root .rf-code-input-row>.rf-camera-btn,#cityTableEditor .ct-batch-code>.ct-batch-camera{display:inline-flex;flex:0 0 42px;width:42px!important;min-width:42px;height:46px;min-height:46px;font-size:17px}
 .rf-scan-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .rf-scan-heading>h3{margin:0;text-align:left}
 #beelineModal .rf-clear-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:none!important;margin:0!important;padding:0;box-sizing:border-box}
@@ -17793,7 +17812,7 @@ async function ctWaitReceipt_(requestId,owner,timeout=60000){
  throw new Error('Ответ ещё не подтверждён. Номер операции сохранён. Обновите данные или повторите проверку этой же операции; выдавать ТМЦ заново не нужно.');
 }
 // Очищает новый выдача — модуль городской таблицы.
-function ctClearNewIssue(){if(ctNewIssue){ctState.drafts.delete(ctIdentity(ctNewIssue.record));ctNewIssue.rows.forEach(r=>ctState.drafts.delete(ctIdentity(r)));}ctNewIssue=null;document.getElementById('cityTableNew').replaceChildren();}
+function ctClearNewIssue(){if(ctNewIssue){if(ctNewIssue.scanPreview?.id===activeTargetInputId)closeUniversalScanner();ctState.drafts.delete(ctIdentity(ctNewIssue.record));ctNewIssue.rows.forEach(r=>ctState.drafts.delete(ctIdentity(r)));}ctNewIssue=null;document.getElementById('cityTableNew').replaceChildren();}
 // Проверяет sue сегодня — модуль городской таблицы.
 function ctIssueToday(){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),get=type=>parts.find(p=>p.type===type).value;return get('year')+'-'+get('month')+'-'+get('day');}
 
@@ -17804,17 +17823,123 @@ function ctIssueCableOptions(){return [...document.querySelectorAll('#screen-sca
 function ctStartAdd(){
  if(ctState.busy||ctPart!=='stock')return;if(ctNewIssue){ctNewIssue.rows.at(-1)?.node.querySelector('[data-ct-serial]').focus();return;}const sheet=ctState.sheets[0];if(!sheet||sheet.missing){showBeelineModal('Выдача ТМЦ','Сначала загрузите лист оборудования.','⚠️');return;}
  const isCable=ctState.group==='stockCable',record={sheet:sheet.name,row:0,__ctBatch:true,values:{},readonly:[],act:null};ctNewIssue={record,schema:sheet.schema,rows:[],requestId:ctRequestId(),isCable,nextRow:-1};
- const panel=ctNode('section','ct-batch-issue'),header=ctNode('h3','ct-sheet-title','📦 Пакетная выдача'),shared=ctNode('div','ct-batch-shared');panel.append(header,ctNode('p','','Сканируйте серийный номер. Enter или Tab добавляет следующую строку. Можно вставить список номеров, каждый с новой строки.'));
+ const panel=ctNode('section','ct-batch-issue'),header=ctNode('h3','ct-sheet-title','➕ Выдача'),shared=ctNode('div','ct-batch-shared');panel.append(header,ctNode('p','','Сканируйте серийный номер. Enter или Tab добавляет следующую строку. Можно вставить список номеров, каждый с новой строки.'));
  shared.append(ctField({col:isCable?'E':'J',label:'Получатель',type:'issueStaff',group:'visible'},record,panel));
- for(const [label,value] of [['Кем выдан',currentUser.fullName||'Авторизованный пользователь'],['Дата выдачи',ctIssueToday().split('-').reverse().join('.')]]){const field=ctNode('label','ct-field'),input=ctNode('input');input.value=value;input.readOnly=true;field.append(ctNode('span','',label),input);shared.append(field);}panel.append(shared);
- const rows=ctNode('div','ct-batch-rows'),state=ctNode('p','ct-batch-status'),actions=ctNode('div','common-nav-row'),cancel=ctNode('button','btn danger-btn','Отмена'),save=ctNode('button','btn main-btn','📦 Записать выдачу');cancel.type=save.type='button';cancel.onclick=()=>{if(!ctState.busy)ctClearNewIssue();};save.onclick=ctSubmitNewIssue;actions.append(cancel,save);panel.append(rows,state,actions);ctNewIssue.panel=panel;ctNewIssue.root=rows;ctNewIssue.status=state;document.getElementById('cityTableNew').append(panel);ctAppendIssueRow();ctNewIssue.rows[0].node.querySelector('[data-ct-serial]').focus();
+ for(const [label,value] of [['Кем выдан',currentUser.fullName||'Авторизованный пользователь'],['Дата выдачи',ctIssueToday().split('-').reverse().join('.')]]){const field=ctNode('div','ct-field'),input=ctNode('input');input.value=value;input.readOnly=true;input.setAttribute('aria-label',label);field.append(ctNode('span','',label),input);shared.append(field);}panel.append(shared);
+ const rows=ctNode('div','ct-batch-rows'),state=ctNode('p','ct-batch-status'),actions=ctNode('div','common-nav-row ct-batch-issue-actions'),cancel=ctNode('button','btn danger-btn','❌ Отмена'),save=ctNode('button','btn main-btn','✅ Выдать');cancel.type=save.type='button';cancel.onclick=()=>{if(!ctState.busy)ctClearNewIssue();};save.onclick=ctSubmitNewIssue;actions.append(cancel,save);panel.append(rows,state,actions);ctNewIssue.panel=panel;ctNewIssue.root=rows;ctNewIssue.status=state;document.getElementById('cityTableNew').append(panel);ctAppendIssueRow();ctNewIssue.rows[0].node.querySelector('[data-ct-serial]').focus();
 }
 // Формирует выдача строка — модуль городской таблицы.
 function ctAppendIssueRow(previous){
  const issue=ctNewIssue;if(!issue||issue.rows.length>=101)return null;const values={},last=previous?ctDraft(previous).values:{};if(issue.isCable){values.C=last.C||document.getElementById('cable-name')?.value||ctState.options?.cables?.[0]||'';values.D=last.D||String(typeof currentCableMeters==='number'?currentCableMeters:500);}
  const record={sheet:issue.record.sheet,row:issue.nextRow--,__ctBatch:true,values,readonly:[],act:null},row=ctNode('div','ct-batch-row');record.node=row;row.dataset.ctBatchRow=String(record.row);issue.rows.push(record);
- const fields=issue.schema.fields.filter(f=>f.group==='visible'&&!['stockStaff'].includes(f.type));for(const field of fields){const node=ctField(field,record,row);row.append(node);if(field.col===(issue.isCable?'B':'C')){const input=node.querySelector('input');input.dataset.ctSerial='true';input.placeholder='Сканируйте серийный номер';input.autocomplete='off';input.spellcheck=false;input.addEventListener('focus',()=>input.select());input.addEventListener('click',()=>input.select());input.addEventListener('input',()=>ctAutoIssueModel(record));input.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key==='Tab')&&!event.shiftKey&&!event.isComposing){event.preventDefault();ctCommitIssueRow(record,true);}});input.addEventListener('change',()=>ctCommitIssueRow(record,false));input.addEventListener('paste',event=>{const text=event.clipboardData?.getData('text')||'',codes=text.split(/[\r\n\t]+/).map(v=>v.trim()).filter(Boolean);if(codes.length<2)return;event.preventDefault();let target=record;for(const code of codes){const serial=target.node.querySelector('[data-ct-serial]');serial.value=code;serial.dispatchEvent(new Event('input',{bubbles:true}));const next=ctCommitIssueRow(target,false);if(!next)break;target=next;}target.node.querySelector('[data-ct-serial]').focus();});}}
+ const order=issue.isCable?['C','B','D']:['A','C','B'];
+ for(const col of order){
+  const field=issue.schema.fields.find(f=>f.col===col);
+  if(!field)continue;
+  const serial=col===(issue.isCable?'B':'C'),mac=!issue.isCable&&col==='B';
+  const label=serial?'Серийный номер':mac?'MAC-адрес':field.label;
+  const node=ctField({...field,label},record,row);
+  row.append(node);
+  if(!serial&&!mac)continue;
+  const input=node.querySelector('input');
+  input.autocomplete='off';input.spellcheck=false;
+  input.placeholder=serial?'Введите серийный номер':'Введите MAC-адрес';
+  const scanner=ctNode('div','sx-code ct-batch-code');
+  const camera=ctNode('button','btn-scan sx-scan ct-batch-camera','📷');
+  camera.type='button';
+  camera.setAttribute('aria-label',serial?'Сканировать серийный номер':'Сканировать MAC-адрес');
+  camera.onclick=()=>ctOpenIssueCamera(issue,record,serial?'serial':'mac');
+  input.before(scanner);scanner.append(input,camera);
+  if(mac){input.dataset.ctMac='true';continue;}
+  input.dataset.ctSerial='true';
+  input.addEventListener('focus',()=>input.select());
+  input.addEventListener('click',()=>input.select());
+  input.addEventListener('input',()=>ctAutoIssueModel(record));
+  input.addEventListener('keydown',event=>{
+   if((event.key==='Enter'||event.key==='Tab')&&!event.shiftKey&&!event.isComposing){
+    event.preventDefault();ctCommitIssueRow(record,true);
+   }
+  });
+  input.addEventListener('change',()=>ctCommitIssueRow(record,false));
+  input.addEventListener('paste',event=>{
+   const text=event.clipboardData?.getData('text')||'',codes=text.split(/[\r\n\t]+/).map(v=>v.trim()).filter(Boolean);
+   if(codes.length<2)return;
+   event.preventDefault();
+   let target=record;
+   for(const code of codes){
+    const serial=target.node.querySelector('[data-ct-serial]');
+    serial.value=code;serial.dispatchEvent(new Event('input',{bubbles:true}));
+    const next=ctCommitIssueRow(target,false);
+    if(!next)break;
+    target=next;
+   }
+   target.node.querySelector('[data-ct-serial]').focus();
+  });
+ }
  const remove=ctNode('button','ct-toggle','✕');remove.type='button';remove.setAttribute('aria-label','Удалить позицию выдачи');remove.onclick=()=>{if(ctState.busy)return;issue.rows=issue.rows.filter(r=>r!==record);ctState.drafts.delete(ctIdentity(record));row.remove();if(!issue.rows.length)ctAppendIssueRow();ctBatchStatus();};row.append(remove);issue.root.append(row);ctBatchStatus();return record;
+}
+// Камера показывает черновик кода, пока пользователь его не подтвердил.
+function ctOpenIssueCamera(issue,record,initial){
+ if(ctNewIssue!==issue||ctState.busy||!record.node.isConnected)return;
+ const modal=document.getElementById('universal-scanner-modal');
+ if(!modal)return;
+ const serial=record.node.querySelector('[data-ct-serial]'),mac=record.node.querySelector('[data-ct-mac]');
+ if(initial==='mac'&&!mac)return;
+ const owner=managementOwnerKey(),preview=ctNode('input');
+ preview.type='hidden';
+ preview.id=ctRequestId();
+ modal.append(preview);
+ let stage=initial,next=null;
+ const current=()=>stage==='serial'?serial:mac;
+ const snapshotValid=()=>ctNewIssue===issue&&!ctState.busy&&record.node.isConnected&&owner===managementOwnerKey();
+ const normalize=value=>stage==='serial'?deviceInputSerial(value):deviceInputMac(value);
+ const flow={
+  label:()=>((stage==='serial'?'Серийный номер':'MAC-адрес')+' · позиция '+(issue.rows.indexOf(record)+1)),
+  confirmText:()=>stage==='serial'&&mac?'✅ Верно → MAC':'✅ Верно',
+  validate:value=>{
+   if(!snapshotValid())return 'Форма выдачи изменилась. Закройте сканер.';
+   const code=normalize(value);
+   if(stage==='mac'){
+    return /^[A-F0-9]{12}$/.test(code)&&/[1-9A-F]/.test(code)?'':'MAC должен содержать 12 символов A–F и 0–9.';
+   }
+   if(!/^[A-Z0-9._:/-]{1,150}$/.test(code))return 'Проверьте серийный номер.';
+   const col=issue.isCable?'B':'C';
+   if(issue.rows.some(r=>r!==record&&deviceInputSerial(ctDraft(r).values[col])===code))return 'Серийный номер уже есть в этой выдаче.';
+   return '';
+  },
+  close:()=>{
+   preview.remove();
+   if(issue.scanPreview===preview)issue.scanPreview=null;
+   modal.removeAttribute('data-confirmed-scan');
+  },
+  confirm:()=>{
+   if(!snapshotValid()){closeUniversalScanner();return;}
+   const error=flow.validate(preview.value);
+   if(error){updateUniversalScannerUI(error,true);return;}
+   const field=current();
+   field.value=normalize(preview.value);
+   field.dispatchEvent(new Event('input',{bubbles:true}));
+   if(stage==='serial'){
+    next=ctCommitIssueRow(record,false);
+    if(mac){
+     stage='mac';
+     preview.value='';
+     universalScanLocked=false;
+     universalLastAcceptedCode='';
+     updateUniversalScannerUI('Наведите камеру на MAC-адрес.');
+     return;
+    }
+   }
+   closeUniversalScanner();
+   const focus=next?.node.querySelector('[data-ct-serial]')||field;
+   focus.focus();
+   focus.scrollIntoView?.({behavior:'smooth',block:'nearest'});
+  }
+ };
+ ctCloseDropdowns();
+ openUniversalScanner(preview.id,code=>{preview.value=normalize(code);},flow);
+ issue.scanPreview=preview;
+ modal.setAttribute('data-confirmed-scan','');
 }
 // Выполняет автоматический выдача модель — модуль городской таблицы.
 function ctAutoIssueModel(record){if(!ctNewIssue||ctNewIssue.isCable)return;const draft=ctDraft(record),serial=String(draft.values.C||'').trim().toUpperCase().replace(/^S\/?N\s*[:：]?\s*/,'').replace(/\s+/g,''),model=serial?(ctState.group==='stockStbs'?(ctDetectStbModel(serial)||'STB MODEL ERROR'):(ctDetectRouterModel(serial)||'ROUTER MODEL ERROR')):'';draft.values.A=model;draft.changes.A=model;record.node.querySelector('[aria-label="Марка оборудования"]').value=model;record.detected=model;ctBatchStatus();}
@@ -19377,7 +19502,7 @@ function rfOpenBatchCamera(host,sn,mac,initial='serial'){
  const flow={label:()=>stage==='serial'?'Серийный номер · устройство '+(rfBatchDrafts().length+1):'MAC-адрес · устройство '+(rfBatchDrafts().length+1),confirmText:()=>stage==='serial'?'✅ Верно → MAC':'✅ Верно → следующее',
   validate:value=>{if(!valid())return 'Сеанс изменился. Закройте сканер.';const code=normal(value);if(code===lastConfirmed)return false;return stage==='serial'?(/^[A-Z0-9._\/-]{3,100}$/.test(code)?'':'Проверьте серийный номер.'): /^[A-F0-9]{12}$/.test(code)&&/[1-9A-F]/.test(code)?'':'MAC должен содержать 12 символов A–F и 0–9.';},
   rescan:()=>{lastConfirmed='';},
-  close:()=>{host._rfCancelAutoInput?.();if(universalScanLocked&&input().isConnected){input().value=before;input().dispatchEvent(new Event('input',{bubbles:true}));}host._rfCameraActive=false;document.getElementById('universal-scanner-modal')?.removeAttribute('data-rf-batch');},
+  close:()=>{host._rfCancelAutoInput?.();if(universalScanLocked&&input().isConnected){input().value=before;input().dispatchEvent(new Event('input',{bubbles:true}));}host._rfCameraActive=false;document.getElementById('universal-scanner-modal')?.removeAttribute('data-confirmed-scan');},
   confirm:()=>{if(!valid()){closeUniversalScanner();return;}const code=normal(input().value);lastConfirmed=code;
    if(stage==='serial'){sn.value=code;sn.dispatchEvent(new Event('input',{bubbles:true}));stage='mac';before=mac.value;activeTargetInputId=mac.id;}
    else{mac.value=code;mac.dispatchEvent(new Event('input',{bubbles:true}));if(!host._rfAcceptScan?.()){updateUniversalScannerUI(host.querySelector('.rf-scan-message')?.textContent||'Проверьте устройство.',true);return;}stage='serial';before=sn.value;activeTargetInputId=sn.id;}
@@ -19385,7 +19510,7 @@ function rfOpenBatchCamera(host,sn,mac,initial='serial'){
   }
  };
  document.querySelectorAll('.custom-dropdown.open').forEach(d=>setDropdownOpen(d,false));
- openUniversalScanner(input().id,code=>{input().value=normal(code);input().dispatchEvent(new Event('input',{bubbles:true}));},flow);document.getElementById('universal-scanner-modal')?.setAttribute('data-rf-batch','');host._rfCameraActive=true;
+ openUniversalScanner(input().id,code=>{input().value=normal(code);input().dispatchEvent(new Event('input',{bubbles:true}));},flow);document.getElementById('universal-scanner-modal')?.setAttribute('data-confirmed-scan','');host._rfCameraActive=true;
 }
 function rfRenderScan(){
  const host=rfRoot().querySelector('.rf-scan'),d=rfUi.data;if(host._rfCameraActive)closeUniversalScanner();host._rfCancelAutoInput?.();host.replaceChildren();host.hidden=!rfCanPrepareBatch();if(host.hidden)return;
