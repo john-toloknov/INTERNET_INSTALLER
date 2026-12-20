@@ -1038,8 +1038,27 @@ html[data-app-layout=desktop] #pprPlansList{grid-template-columns:repeat(3,minma
         .calendar-day.unpublished {
             opacity: .55;
         }
+        #scheduleContentContainer {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+        }
         .schedule-month {
-            margin-bottom: 22px;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            background: var(--ui-bg-181818,#181818);
+        }
+        .schedule-month .calendar-grid {
+            margin-bottom: 0;
+        }
+        .schedule-employee {
+            color: var(--accent-ink);
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
         }
         .day-number {
             font-size: 11px;
@@ -2311,6 +2330,7 @@ html[data-app-layout=desktop] #pprPlansList{grid-template-columns:repeat(3,minma
 html[data-app-layout=desktop] .software-channels-arrow { display:none; }
 .software-section-content { display:none; padding:0 10px 10px; }
 .software-section-content.open { display:block; }
+#software-apps-section { padding-top:12px; }
 .software-router { border:1px solid var(--card-border); border-radius:10px; background:var(--surface-dark); margin-top:8px; overflow:hidden; }
 .software-router-header { width:100%; padding:11px 12px; border:0; background:var(--ui-bg-222222,#222); color:var(--text-main); display:flex; align-items:center; gap:8px; justify-content:space-between; text-align:left; font-size:13px; font-weight:700; cursor:pointer; box-sizing:border-box; }
 .software-router-header:hover { color:var(--accent-ink); }
@@ -2784,8 +2804,10 @@ html[data-app-theme=light] { --return-disposal-color: #e4cb00; }
 .schedule-staff-group {display:flex;flex-direction:column;gap:6px;width:100%;}
 .schedule-staff-heading {display:block;font-size:15px;font-weight:700;color:var(--accent-ink);}
 .schedule-staff-row {font-size:14px;line-height:1.4;overflow-wrap:anywhere;}
-.schedule-day-actions {display:flex;flex-direction:column;gap:8px;width:100%;}
-.schedule-day-actions .btn {margin:0;width:100%;}
+#beelineModal #beelineModalButtons>.schedule-modal-actions>button.btn {
+    height:34px!important;min-height:34px!important;
+    padding:4px 8px!important;font-size:12px!important;line-height:1.2;
+}
 
 /* Прокрутка карточек дня и формы обмена: фирменный жёлтый на чёрном. */
 .schedule-day-details, #shiftSwapContent, #beelineModalText, .ii-personal-inbox {scrollbar-width:thin;scrollbar-color:var(--accent) var(--ui-border-111111,#111);}
@@ -3022,7 +3044,7 @@ html[data-app-layout=desktop] .hours-section { margin:0; padding:18px; }
 html[data-app-layout=desktop] .hours-section:last-child { grid-column:1 / -1; }
 html[data-app-layout=desktop] .hours-line { font-size:14px; padding:10px 0; }
 html[data-app-layout=desktop] .hours-hero { padding:24px; margin:0; }
-html[data-app-layout=desktop] #scheduleContentContainer { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+html[data-app-layout=desktop] #scheduleContentContainer { grid-template-columns:repeat(2,minmax(0,1fr)); }
 html[data-app-layout=desktop] #scheduleContentContainer > :not(.schedule-month) { grid-column:1 / -1; }
 html[data-app-layout=desktop] .schedule-month { min-width:0; margin:0; }
 html[data-app-layout=desktop] .calendar-day { min-height:68px; }
@@ -3949,6 +3971,7 @@ html[data-app-layout] :is(
   #screen-admin-table .ct-act-selection>.btn,
   #cityTableEditor[data-ct-part=stock] .ct-act-selection>.btn,
   #screen-shift-swaps :is(.common-nav-row,.shift-swap-action-row)>.btn,
+  #screen-schedule .schedule-refresh-row>.btn,
   #shiftSwapContent .shift-swap-verify,
   #beelineModal .rr-preview-actions>.btn,
   #beelineModal .management-delivery-actions>.btn,
@@ -5628,7 +5651,7 @@ function openTmcSection(key){
   const softwareChoices=[];
   function softwareScreen(id,title){
    const screen=document.createElement('div');screen.id=id;screen.className='app-screen uniform-screen';screen.dataset.viewKind='data';
-   const heading=document.createElement('h2');heading.textContent=id.startsWith('screen-software-device-')?'💿 Прошивки и оборудование':'📱 Приложения';
+   const heading=document.createElement('h2');heading.textContent=id.startsWith('screen-software-device-')?'💿 Прошивки':'📱 Приложения';
    const card=document.createElement('div');card.className='card view-software-page';const cardHeading=document.createElement('h3');cardHeading.className='view-software-card-heading';cardHeading.textContent=title;card.append(cardHeading);
    const nav=document.createElement('div');nav.className='common-nav-row';const back=document.createElement('button');back.type='button';back.className='btn danger-btn';back.textContent='🔙 Назад';back.onclick=()=>switchScreen('screen-software');nav.append(back);card.append(nav);screen.append(heading,card);document.querySelector('body > .container').append(screen);return card;
   }
@@ -5740,7 +5763,7 @@ function openTmcSection(key){
    if(visible(software)){
     section('software','💿 Программное обеспечение',softwareChoices.map(choice=>choice.button),(active.id.startsWith('screen-software')||active.id==='screen-channel-catalog'),{allow:()=>visible(software)});
     const items=sidebar.querySelector('[data-view-section=software] .view-sidebar-items');
-    if(items){const buttons=[...items.children];for(const [kind,title] of [['devices','💿 Прошивки и оборудование'],['apps','📱 Приложения']]){
+    if(items){const buttons=[...items.children];for(const [kind,title] of [['devices','💿 Прошивки'],['apps','📱 Приложения']]){
      const group=document.createElement('details');group.className='view-sidebar-subsection';group.dataset.viewSubsection=kind;const matching=softwareChoices.filter(choice=>choice.kind===kind);group.open=openGroups.get('software-'+kind)??matching.some(choice=>choice.button.dataset.viewTarget===active.id);
      const summary=document.createElement('summary');summary.textContent=title;const arrow=document.createElement('span');arrow.className='view-sidebar-arrow';arrow.textContent='▼';arrow.setAttribute('aria-hidden','true');summary.append(arrow);group.append(summary);
      matching.forEach(choice=>{const index=softwareChoices.indexOf(choice);group.append(buttons[index]);});group.addEventListener('toggle',()=>{if(group.isConnected)openGroups.set('software-'+kind,group.open);});items.append(group);
@@ -7231,6 +7254,12 @@ html[data-app-layout=desktop] body #usersListContainer .ac-bot-actions>.btn{whit
 <style id="equipmentArtworkStyles">
 .ii-art-info{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 28px;width:28px!important;min-width:28px;height:28px;margin:0!important;padding:0!important;border:0!important;border-radius:7px;background:transparent!important;font:inherit;font-size:17px;cursor:pointer;line-height:1;vertical-align:middle}.ii-art-info:focus-visible{outline:2px solid var(--accent,#b7ed55)}.ii-art-info:disabled{opacity:.4;cursor:default}.ii-art-quantity{position:relative}.ii-art-quantity>input{padding-right:40px!important;text-align:left!important}.ii-art-quantity>.ii-art-info{position:absolute;right:6px;bottom:7px}.ii-art-picker{position:relative}.ii-art-picker>input{padding-right:84px!important}.ii-art-picker>.ii-art-info{position:absolute;right:44px;top:5px}.ii-art-clear{position:absolute;right:5px;top:5px;width:28px;height:28px;background:transparent;border:0;color:inherit;cursor:pointer;font-size:20px}.ii-art-picker input::-webkit-search-cancel-button{display:none}.ii-art-summary-name{min-width:0;overflow-wrap:anywhere}.rf-model-item{display:grid!important;grid-template-columns:minmax(0,1fr) 28px max-content;gap:12px;align-items:center}.rf-model-item>strong{white-space:nowrap}.ii-art-dialog{box-sizing:border-box;width:min(1000px,calc(100vw - 24px));padding:12px;border:1px solid #777;border-radius:16px;background:var(--ui-bg-191919,#191919);color:var(--ui-fg-ffffff,#fff);max-height:calc(100dvh - 24px)}.ii-art-dialog::backdrop{background:#0009}.ii-art-dialog header{display:flex;align-items:center;gap:12px;margin-bottom:12px}.ii-art-dialog header strong{flex:1;min-width:0;overflow-wrap:anywhere}.ii-art-dialog img{display:block;max-width:100%;max-height:calc(100dvh - 120px);width:auto;height:auto;margin:auto;border-radius:12px;object-fit:contain}.ii-art-dialog .ii-art-close{border:0;background:transparent;color:inherit;width:32px;height:32px;font-size:24px;cursor:pointer}.ii-art-dialog p{margin:12px 0}.rf-record-controls{gap:12px!important}.rf-record-controls>.ii-art-info{flex:none}.ctr-summary{position:relative}.ctr-record{position:relative}.ctr-record>.ii-art-info{position:absolute;right:12px;top:8px}.ctr-summary .ctr-title{padding-right:40px}.act-debts-entry{position:relative}.act-debts-entry summary>.ii-art-info{position:absolute;right:12px;top:10px}.act-debts-entry summary .act-debts-address{padding-right:40px}.ii-model-with-art{display:flex;gap:12px;align-items:center}.ii-model-with-art>.custom-dropdown{flex:1;min-width:0}.ii-table-export{white-space:nowrap}
 @media(max-width:600px){.ii-art-dialog{width:calc(100vw - 24px)}.rf-record-controls{gap:12px!important}.pu-count-toolbar{flex-wrap:wrap}.pu-count-toolbar>.btn{min-width:0!important;flex:1 1 calc(50% - 12px)}.rf-model-item>span:first-child{min-width:0;overflow-wrap:anywhere}}
+#cityTableEditor .ct-model-picker:not(.ct-art-external)>input{padding-right:69px!important}
+#cityTableEditor .ct-model-picker:not(.ct-art-external)>:is(.ii-art-info,.ii-art-clear){
+ top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;
+ margin:0!important;padding:0!important;line-height:1;
+}
+#cityTableEditor .ct-model-picker:not(.ct-art-external)>.ii-art-info{right:37px}
 </style>
 <script id="equipmentArtworkScript">
 const II_ARTWORK=[{"source":"Archer C24.jpg","url":"./assets/equipment/item-01.jpg","name":"Archer C24","aliases":["Archer C24","TP-Link Archer C24"]},{"source":"AX3000 (Ultimate Black).jpg","url":"./assets/equipment/item-02.jpg","name":"AX3000 (Ultimate Black)","aliases":["AX3000 (Ultimate Black)"]},{"source":"D-Link Dir 615.jpg","url":"./assets/equipment/item-03.jpg","name":"D-Link Dir 615","aliases":["D-Link Dir 615"]},{"source":"Fast-коннектор FTTH-SCAPC.jpg","url":"./assets/equipment/item-04.jpg","name":"Fast-коннектор FTTH-SCAPC","aliases":["Fast-коннектор FTTH-SCAPC","fast","Fast-коннектор FTTH","Fast-коннектор FTTH-SC/APC"]},{"source":"G12-B.jpg","url":"./assets/equipment/item-05.jpg","name":"G12-B","aliases":["G12-B","AC1200 - G12-B"]},{"source":"GPON AX3000.jpg","url":"./assets/equipment/item-06.jpg","name":"GPON AX3000","aliases":["GPON AX3000","DGP X3000TR (GPON)"]},{"source":"IPTV ZXV10 B860H.jpg","url":"./assets/equipment/item-07.jpg","name":"IPTV ZXV10 B860H","aliases":["IPTV ZXV10 B860H","Приставка IPTV ZXV10 B860H","Приставка IPTV ZXV10 B860H|||"]},{"source":"OptiXstar GPON SCAPC.jpg","url":"./assets/equipment/item-08.jpg","name":"OptiXstar GPON SCAPC","aliases":["OptiXstar GPON SCAPC","OptiXstar HG8145X6-10 (GPON)","OptiXstar HG8145X6-10"]},{"source":"RASSE 001.jpg","url":"./assets/equipment/item-09.jpg","name":"RASSE 001","aliases":["RASSE 001","RASSE-001"]},{"source":"SOC_SCAPC_30mm.jpg","url":"./assets/equipment/item-10.jpg","name":"SOC_SCAPC_30mm","aliases":["SOC_SCAPC_30mm","soc","Коннектор SOC SC/APC","Коннектор SOC SC/APC 3.0mm"]},{"source":"TP Link EC225-G5 (AC-1300).jpg","url":"./assets/equipment/item-11.jpg","name":"TP Link EC225-G5 (AC-1300)","aliases":["TP Link EC225-G5 (AC-1300)"]},{"source":"TP-Link Archer C20.jpg","url":"./assets/equipment/item-12.jpg","name":"TP-Link Archer C20","aliases":["TP-Link Archer C20"]},{"source":"TP-Link HC220-G5 (Ultimate White).jpg","url":"./assets/equipment/item-13.jpg","name":"TP-Link HC220-G5 (Ultimate White)","aliases":["TP-Link HC220-G5 (Ultimate White)"]},{"source":"UY2.jpg","url":"./assets/equipment/item-14.jpg","name":"UY2","aliases":["UY2","uy2","U2Y"]},{"source":"Wi-Fi TURBO.jpg","url":"./assets/equipment/item-15.jpg","name":"Wi-Fi TURBO","aliases":["Wi-Fi TURBO","TURBO"]},{"source":"Wi-fi система TP-LINK Deco M4 2-pack.jpg","url":"./assets/equipment/item-16.jpg","name":"Wi-fi система TP-LINK Deco M4 2-pack","aliases":["Wi-fi система TP-LINK Deco M4 2-pack","TP-Link DEKO M4 (Ultimate)"]},{"source":"ZXHN H3601P V7 (ZTE Router).jpg","url":"./assets/equipment/item-17.jpg","name":"ZXHN H3601P V7 (ZTE Router)","aliases":["ZXHN H3601P V7 (ZTE Router)"]},{"source":"Адаптер.jpg","url":"./assets/equipment/item-18.jpg","name":"Адаптер","aliases":["Адаптер","adapter"]},{"source":"Внешний угол.jpg","url":"./assets/equipment/item-19.jpg","name":"Внешний угол","aliases":["Внешний угол","extCorner","Внешний угол кабельного канала"]},{"source":"Внутренний угол.jpg","url":"./assets/equipment/item-20.jpg","name":"Внутренний угол","aliases":["Внутренний угол","intCorner","Внутренний угол кабельного канала"]},{"source":"Дюбель-гвозди 6×40.jpg","url":"./assets/equipment/item-21.jpg","name":"Дюбель-гвозди 6×40","aliases":["Дюбель-гвозди 6×40","dowels","Дюбель-гвозди 6*40","Дюбель гвозди 6*40"]},{"source":"Изолента.jpg","url":"./assets/equipment/item-22.jpg","name":"Изолента","aliases":["Изолента","tape"]},{"source":"Кабель F-UTP 2х2Хawg24-1 PE1 Cat. 5e.jpg","url":"./assets/equipment/item-23.jpg","name":"Кабель F-UTP 2х2Хawg24-1 PE1 Cat. 5e","aliases":["Кабель F-UTP 2х2Хawg24-1 PE1 Cat. 5e","Кабель F/UTP 2х2Хawg24-1 PE1 Cat. 5e"]},{"source":"Кабель FTP 10х2х0,52 (Серийный кабель).jpg","url":"./assets/equipment/item-24.jpg","name":"Кабель FTP 10х2х0,52 (Серийный кабель)","aliases":["Кабель FTP 10х2х0,52 (Серийный кабель)","Кабель FTP 10х2х0,52 (Серийный кабель)","Кабель FTP 10х2х0,52 (Серийнный кабель)"]},{"source":"Кабель U-UTP 2х2хAWG 24-1 PVC Cat.5e (0,503).jpg","url":"./assets/equipment/item-25.jpg","name":"Кабель U-UTP 2х2хAWG 24-1 PVC Cat.5e (0,503)","aliases":["Кабель U-UTP 2х2хAWG 24-1 PVC Cat.5e (0,503)","Кабель U/UTP 2х2хAWG 24-1 PVC Cat.5e (0,503)"]},{"source":"Кабель U-UTP 4x2xAWG24-1 PVC Cat.5e (0.523).jpg","url":"./assets/equipment/item-26.png","name":"Кабель U-UTP 4x2xAWG24-1 PVC Cat.5e (0.523)","aliases":["Кабель U-UTP 4x2xAWG24-1 PVC Cat.5e (0.523)","Кабель U/UTP 4x2xAWG24-1 PVC Cat.5e (0.523)"]},{"source":"Кабель канал 10-15 (в метрах).jpg","url":"./assets/equipment/item-27.jpg","name":"Кабель канал 10-15 (в метрах)","aliases":["Кабель канал 10-15 (в метрах)","cc1015","Кабель-канал 10/15","Кабель канал 10/15 (в метрах)","Кабель канал 10-15 (в метрах)"]},{"source":"Кабель канал 20-10 (в метрах).jpg","url":"./assets/equipment/item-28.jpg","name":"Кабель канал 20-10 (в метрах)","aliases":["Кабель канал 20-10 (в метрах)","cc2010","Кабель-канал 20/10","Кабель канал 20/10 (в метрах)","Кабель канал 20-10 (в метрах)"]},{"source":"Кабель канал 40-25 (в метрах).jpg","url":"./assets/equipment/item-29.jpg","name":"Кабель канал 40-25 (в метрах)","aliases":["Кабель канал 40-25 (в метрах)","cc4025","Кабель-канал 40/25","Кабель канал 40/25 (в метрах)","Кабель канал 40-25 (в метрах)"]},{"source":"Кабель канал 60-40 (в метрах).jpg","url":"./assets/equipment/item-30.jpg","name":"Кабель канал 60-40 (в метрах)","aliases":["Кабель канал 60-40 (в метрах)","cc6040","Кабель-канал 60/40","Кабель канал 60/40 (в метрах)","Кабель канал 60-40 (в метрах)"]},{"source":"Кабельная клипса FTTH.jpg","url":"./assets/equipment/item-31.jpg","name":"Кабельная клипса FTTH","aliases":["Кабельная клипса FTTH","ftthClip","Клипса FTTH","Кабельная клипса для FTTH"]},{"source":"Кабельный настенный ввод FTTH.jpg","url":"./assets/equipment/item-32.jpg","name":"Кабельный настенный ввод FTTH","aliases":["Кабельный настенный ввод FTTH","wallIn","Настенный ввод FTTH"]},{"source":"Клипсы.jpg","url":"./assets/equipment/item-33.jpg","name":"Клипсы","aliases":["Клипсы","clips"]},{"source":"Коннектора.jpg","url":"./assets/equipment/item-34.jpg","name":"Коннектора","aliases":["Коннектора","connectors","Коннекторы"]},{"source":"Маршрутизатор беспроводной 840 TP-Link.jpg","url":"./assets/equipment/item-35.jpg","name":"Маршрутизатор беспроводной 840 TP-Link","aliases":["Маршрутизатор беспроводной 840 TP-Link","TP-Link WR840N"]},{"source":"Оптическая гильза КДЗС 60мм.jpg","url":"./assets/equipment/item-36.jpg","name":"Оптическая гильза КДЗС 60мм","aliases":["Оптическая гильза КДЗС 60мм","kdzs","Гильза КДЗС 60мм"]},{"source":"Оптические патчкорды.jpg","url":"./assets/equipment/item-37.jpg","name":"Оптические патчкорды","aliases":["Оптические патчкорды","optMeters","optCount","Оптические патчкорды (в метрах)"]},{"source":"Поворотный угол FTTH.jpg","url":"./assets/equipment/item-38.jpg","name":"Поворотный угол FTTH","aliases":["Поворотный угол FTTH","turnCorner","Поворотный угол кабельного канала FTTH"]},{"source":"Термоусадка большая.jpg","url":"./assets/equipment/item-39.jpg","name":"Термоусадка большая","aliases":["Термоусадка большая","heatShrinkLarge","Термоусадка с клеем"]},{"source":"Термоусадка малая.jpg","url":"./assets/equipment/item-40.jpg","name":"Термоусадка малая","aliases":["Термоусадка малая","heatShrinkSmall","Термоусадка с припоем"]},{"source":"Хомуты.jpg","url":"./assets/equipment/item-41.jpg","name":"Хомуты","aliases":["Хомуты","ties"]},{"source":"exx222.webp","url":"./assets/equipment/item-42.webp","name":"exx222","aliases":["exx222","TP-Link EX222 (AX-1800)"]},{"source":"basic f10.webp","url":"./assets/equipment/item-43.webp","name":"basic f10","aliases":["basic f10","Basic (Модель F1O-D)","Basic (Модель F10-D)"]},{"source":"хвостовик.webp","url":"./assets/equipment/item-44.webp","name":"хвостовик","aliases":["хвостовик","tail","Хвостовик FTTH","Хвостовик поворотный FTTH"]}];
@@ -8212,7 +8241,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
             </div>
             <div class="software-section">
                 <button type="button" class="software-section-header" onclick="toggleSoftwareSection('software-firmware-section', this)">
-                    <span>💿 Прошивки и оборудование</span><span class="software-arrow">▼</span>
+                    <span>💿 Прошивки</span><span class="software-arrow">▼</span>
                 </button>
                 <div id="software-firmware-section" class="software-section-content">
                     <div id="softwareFirmwareList"></div>
@@ -10927,7 +10956,7 @@ function engineerSchedulePresentation(){
                 ${published ? '' : '<div style="text-align:center;color:var(--text-secondary);margin-bottom:10px">График пока не опубликован</div>'}
                 <div class="calendar-grid">${grid}</div></section>`;
         }).join('');
-        container.innerHTML = `<div style="font-size:14px;color:var(--accent-ink);margin-bottom:8px;text-align:center;font-weight:700">👤 ${escapeScheduleHtml(currentUser.fullName)} (${escapeScheduleHtml(currentUser.city)})</div>
+        container.innerHTML = `<div class="schedule-employee">👤 ${escapeScheduleHtml(currentUser.fullName)} (${escapeScheduleHtml(currentUser.city)})</div>
             <div class="schedule-legend">${legend}</div>${monthsHtml}<button class="btn secondary-btn" onclick="openShiftSwapHistory()">🔄 Мои обмены сменами</button>`;
     }
 
@@ -10977,7 +11006,10 @@ function engineerSchedulePresentation(){
     // Обрабатывает день нажатие.
     async function handleDayClick(dateStr) {
         const request = ++scheduleDayRequest;
-        showBeelineModalNode('Загрузка дня', createLocalModalNode(liveLoading('Получаем сотрудников на ' + dateStr + '…')), '');
+        const loading = createLocalModalNode(liveLoading('Получаем сотрудников на ' + dateStr + '…'));
+        const current = () => request === scheduleDayRequest && loading.isConnected &&
+            document.getElementById('beelineModal').style.display !== 'none';
+        showBeelineModalNode('Загрузка дня', loading, '', document.createDocumentFragment());
         try {
             const date = parseScheduleDate(dateStr);
             if (!date) throw new Error('Некорректная дата графика');
@@ -10987,13 +11019,33 @@ function engineerSchedulePresentation(){
             const cached=scheduleDayDetailsCache.get(cacheKey);
             const res=cached&&Date.now()-cached.time<30000?cached.value:await fetchScheduleJson(source, {action:'getDayDetails', date:dateStr});
             if(res.status==='ok')scheduleDayDetailsCache.set(cacheKey,{value:res,time:cached&&res===cached.value?cached.time:Date.now()});
-            if (request !== scheduleDayRequest || document.getElementById('beelineModal').style.display === 'none') return;
+            if (!current()) return;
             if (res.status === 'ok') renderDayDetailsModal({...res, date:dateStr});
             else showBeelineModal('Ошибка', escapeScheduleHtml(res.message || 'Не удалось получить данные дня'), '❌');
         } catch (error) {
-            if (request !== scheduleDayRequest || document.getElementById('beelineModal').style.display === 'none') return;
+            if (!current()) return;
             showBeelineModal('Ошибка загрузки дня', escapeScheduleHtml(error.message), '❌');
         }
+    }
+
+    function scheduleModalActions(label, action) {
+        const actions = document.createElement('div');
+        actions.className = 'schedule-modal-actions';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'btn danger-btn';
+        close.textContent = '🔙 Закрыть';
+        close.addEventListener('click', closeBeelineModal);
+        actions.append(close);
+        if (action) {
+            const primary = document.createElement('button');
+            primary.type = 'button';
+            primary.className = 'btn main-btn';
+            primary.textContent = label;
+            primary.addEventListener('click', action);
+            actions.append(primary);
+        }
+        return actions;
     }
 
     // Показывает день подробности модальное окно.
@@ -11029,22 +11081,9 @@ function engineerSchedulePresentation(){
             empty.textContent = 'Нет данных по сотрудникам на эту дату.';
             root.appendChild(empty);
         }
-        const actions = document.createElement('div');
-        actions.className = 'schedule-day-actions';
-        if (shiftSwapEligibleRole(currentUser?.role) && shiftSwapAllowedDate(res.date)) {
-            const swap = document.createElement('button');
-            swap.type = 'button';
-            swap.className = 'btn main-btn';
-            swap.textContent = '🔄 Поменяться сменами';
-            swap.addEventListener('click', () => openShiftSwapRequest(res.date));
-            actions.appendChild(swap);
-        }
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'btn secondary-btn';
-        close.textContent = 'Закрыть';
-        close.addEventListener('click', closeBeelineModal);
-        actions.appendChild(close);
+        const canSwap = shiftSwapEligibleRole(currentUser?.role) && shiftSwapAllowedDate(res.date);
+        const actions = scheduleModalActions('🔄 Поменяться сменами',
+            canSwap ? () => openShiftSwapRequest(res.date) : null);
         const date = parseScheduleDate(res.date);
         const weekday = date ? date.toLocaleDateString('ru-RU', {weekday:'long'}) : '';
         const title = '📅 ' + res.date + (weekday ? ' (' + weekday + ')' : '');
@@ -16172,10 +16211,18 @@ let shiftSwapCandidatesVersion=0;
 // Показывает смена обмен сменами запрос.
 async function openShiftSwapRequest(date){
  const version=++shiftSwapCandidatesVersion,login=currentUser?.dwLogin;
- const current=()=>version===shiftSwapCandidatesVersion&&currentUser?.dwLogin===login&&document.getElementById('beelineModal').style.display!=='none';
- try{shiftSwapDate=date;showBeelineModalNode('Обмен сменами',createLocalModalNode(liveLoading('Ищем коллег с противоположной сменой…')),'',createLocalModalNode('<button type="button" class="btn danger-btn" onclick="closeBeelineModal()">🔚 Отмена</button>'));const r=await shiftSwapRequest('candidates',{date});if(!current())return;shiftSwapPeople=r.people||[];
- const content=`<p>Первая дата: <b>${escapeScheduleHtml(date)}</b>. Ваш статус: <b>${escapeScheduleHtml(r.mine)}</b>.</p><p>Коллега предложит ответную дату. Вы подтвердите обе замены.</p><div class="custom-dropdown ppr-staff-dropdown"><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapPersonSearch" placeholder="🔍 Выберите коллегу или найдите по фамилии" autocomplete="off" onclick="openSearchDropdown(event,'shiftSwapPersonList')" oninput="document.getElementById('shiftSwapPerson').value='';filterShiftSwapPeople(this.value);openSearchDropdown(event,'shiftSwapPersonList')"><input type="hidden" id="shiftSwapPerson"><div class="dropdown-list" id="shiftSwapPersonList"></div></div><textarea id="shiftSwapComment" rows="2" maxlength="500" placeholder="Причина — необязательно" style="width:100%;box-sizing:border-box;margin-top:12px"></textarea><button class="btn main-btn" onclick="sendShiftSwap()">Отправить запрос</button>`;
- showBeelineModalNode('Поменяться сменами',createLocalModalNode(content),'');filterShiftSwapPeople('');initUnifiedDropdownArrows();
+ const loading=createLocalModalNode(liveLoading('Ищем коллег с противоположной сменой…'));
+ const current=()=>version===shiftSwapCandidatesVersion&&currentUser?.dwLogin===login&&loading.isConnected&&document.getElementById('beelineModal').style.display!=='none';
+ try{
+  shiftSwapDate=date;
+  showBeelineModalNode('Обмен сменами',loading,'',document.createDocumentFragment());
+  const r=await shiftSwapRequest('candidates',{date});
+  if(!current())return;
+  shiftSwapPeople=r.people||[];
+  const content=`<p>Первая дата: <b>${escapeScheduleHtml(date)}</b>. Ваш статус: <b>${escapeScheduleHtml(r.mine)}</b>.</p><p>Коллега предложит ответную дату. Вы подтвердите обе замены.</p><div class="custom-dropdown ppr-staff-dropdown"><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapPersonSearch" placeholder="🔍 Выберите коллегу или найдите по фамилии" autocomplete="off" onclick="openSearchDropdown(event,'shiftSwapPersonList')" oninput="document.getElementById('shiftSwapPerson').value='';filterShiftSwapPeople(this.value);openSearchDropdown(event,'shiftSwapPersonList')"><input type="hidden" id="shiftSwapPerson"><div class="dropdown-list" id="shiftSwapPersonList"></div></div><textarea id="shiftSwapComment" rows="2" maxlength="500" placeholder="Причина — необязательно" style="width:100%;box-sizing:border-box;margin-top:12px"></textarea>`;
+  showBeelineModalNode('Поменяться сменами',createLocalModalNode(content),'',scheduleModalActions('✅ Предложить',sendShiftSwap));
+  filterShiftSwapPeople('');
+  initUnifiedDropdownArrows();
  }catch(e){if(current())showBeelineModal('Обмен сменами',escapeScheduleHtml(e.message),'⚠️');}
 }
 // Выполняет фильтр смена обмен сменами People.
@@ -17496,7 +17543,7 @@ function ctField(field,record,article){
   function fill(query){list.replaceChildren();const options=ctOptions(field,record.sheet,draft.values[field.col]).filter(o=>!query||(o.label+' '+o.value+' '+(o.person?staffDropdownPerson(o.person).role:'')).toLowerCase().includes(query.toLowerCase()));for(const o of options){const item=ctNode('div','dropdown-item',o.label);if(isStaff&&o.value)staffDropdownOption(item,o.person||{name:o.label,value:o.value});item.setAttribute('aria-selected',String(o.value===draft.values[field.col]));item.setAttribute('role','option');item.tabIndex=0;const select=()=>{changed(o.value);input.value=displayValue();setDropdownOpen(dropdown,false);};item.onclick=select;item.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();select();}};list.append(item);}if(!options.length)list.append(ctNode('div','dropdown-item','Совпадений нет'));list.updateScrollRail?.();}
   const open=()=>{document.querySelectorAll('.custom-dropdown.open').forEach(d=>{if(d!==dropdown)setDropdownOpen(d,false);});setDropdownOpen(dropdown,true);};
   input.onfocus=()=>{input.select();fill('');open();};input.onclick=event=>{event.stopPropagation();fill('');open();};input.oninput=()=>{fill(input.value);open();};input.onblur=()=>setTimeout(()=>{if(!dropdown.contains(document.activeElement)){input.value=displayValue();setDropdownOpen(dropdown,false);}},170);input.onkeydown=e=>{if(e.key==='Escape'){input.value=displayValue();setDropdownOpen(dropdown,false);input.blur();}};
-  dropdown.append(input,list);if(['router','stb','cableChoice'].includes(field.type)){dropdown.classList.add('ii-art-picker');const info=iiAssetInfo_(()=>draft.values[field.col]),clear=ctNode('button','ii-art-clear','×');clear.type='button';clear.setAttribute('aria-label','Очистить '+field.label);clear.onclick=e=>{e.preventDefault();e.stopPropagation();if(input.disabled)return;changed('');input.value='';setDropdownOpen(dropdown,false);};if(ctPart==='stock'&&!record.__ctBatch){dropdown.classList.add('ct-art-external');dropdown.append(clear);}else dropdown.append(info,clear);}wrapper.append(dropdown);
+  dropdown.append(input,list);if(['router','stb','cableChoice'].includes(field.type)){dropdown.classList.add('ii-art-picker');if(field.type!=='cableChoice')dropdown.classList.add('ct-model-picker');const info=iiAssetInfo_(()=>draft.values[field.col]),clear=ctNode('button','ii-art-clear','×');clear.type='button';clear.setAttribute('aria-label','Очистить '+field.label);clear.onclick=e=>{e.preventDefault();e.stopPropagation();if(input.disabled)return;changed('');input.value='';setDropdownOpen(dropdown,false);};if(ctPart==='stock'&&!record.__ctBatch){dropdown.classList.add('ct-art-external');dropdown.append(clear);}else dropdown.append(info,clear);}wrapper.append(dropdown);
  }else{
   input=ctNode(field.label==='Комментарий'&&(ctPart==='acts'||field.group!=='visible')?'textarea':'input');
   if(input.tagName==='INPUT'){input.type=field.type==='date'?'date':'text';if(field.type==='number')input.inputMode='decimal';}
