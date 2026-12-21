@@ -4680,11 +4680,15 @@ html[data-app-layout=mobile] #screen-tmc-requests-management .card>.tmr-toolbar>
 :is(#screen-tmc-requests-management,#screen-tmc-request,#screen-virtual-warehouse) .ii-tmr-model-choice>.dropdown-select-btn>.dropdown-arrow{flex:none;margin-left:auto}
 </style>
 <style id="mobileNavigationAligned">
-/* Report finishing row: preserve the existing desktop placement. */
-html[data-app-layout=desktop] #screen-technician-reports .mobile-report-finish-nav > .btn[onclick*="prev"]{grid-column:1;grid-row:1}
-html[data-app-layout=desktop] #screen-technician-reports .mobile-report-finish-nav > .btn[onclick*="exitTechnicianReports"]{grid-column:2;grid-row:1}
-html[data-app-layout=desktop] #screen-technician-reports .mobile-report-finish-nav > .report-finish-btn{grid-column:1/-1;grid-row:2;margin:0!important}
-#screen-technician-reports .report-full-next-nav>.main-btn{grid-column:1/-1!important;width:100%!important;max-width:none}
+html[data-app-layout=desktop] #tr-ppr-step-3>.mobile-report-finish-nav>.btn[onclick*="prev"]{grid-column:1;grid-row:1}
+html[data-app-layout=desktop] #tr-ppr-step-3>.mobile-report-finish-nav>.btn[onclick*="exitTechnicianReports"]{grid-column:2;grid-row:1}
+html[data-app-layout=desktop] #tr-ppr-step-3>.mobile-report-finish-nav>.report-finish-btn{grid-column:1/-1;grid-row:2;margin:0!important}
+html[data-app-layout=desktop] #screen-technician-reports :is(.report-full-next-nav,#tr-step-finish>.mobile-report-finish-nav)>:is(.main-btn,.report-finish-btn){
+ grid-column:1/-1!important;grid-row:1;margin:0!important;
+}
+html[data-app-layout=desktop] #screen-technician-reports :is(.report-full-next-nav,#tr-step-finish>.mobile-report-finish-nav)>.danger-btn{grid-row:2;margin:0!important}
+html[data-app-layout=mobile] #screen-technician-reports .report-full-next-nav>:is(.main-btn,.common-full-btn){grid-column:1/-1!important}
+html[data-app-layout=mobile] #screen-technician-reports .report-full-next-nav>.danger-btn:not(.common-full-btn){grid-row:1}
 /* Both navigation buttons share the available width on phones. */
 html[data-app-layout=mobile] .app-screen .common-nav-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;max-width:none!important;width:100%!important;box-sizing:border-box}
 html[data-app-layout=mobile] .app-screen .common-nav-row > .btn{grid-column:auto!important;flex-basis:auto!important;min-width:0!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;padding:11px 7px!important;font-size:13px!important;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
@@ -8002,10 +8006,10 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                             </div>
                         </div>
                         <div class="common-nav-row report-full-next-nav">
-                            <button type="button" class="btn danger-btn" onclick="prevStep(2)">🔙 Назад</button>
                             <button type="button" class="btn main-btn" onclick="nextStep(2)">Далее ➡️</button>
+                            <button type="button" class="btn danger-btn" onclick="prevStep(2)">🔙 Назад</button>
+                            <button type="button" class="btn danger-btn common-full-btn" onclick="exitTechnicianReports()">🔚 Главное меню</button>
                         </div>
-                        <button type="button" class="btn danger-btn common-full-btn" onclick="exitTechnicianReports()">🔚 Главное меню</button>
                     </div>
 
                     <!-- ШАГ 3: ОБОРУДОВАНИЕ -->
@@ -8159,10 +8163,10 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
 
                         </div>
                         <div class="common-nav-row report-full-next-nav">
-                            <button type="button" class="btn danger-btn" onclick="prevStep(3)">🔙 Назад</button>
                             <button type="button" class="btn main-btn" onclick="nextStep(3)">Далее ➡️</button>
+                            <button type="button" class="btn danger-btn" onclick="prevStep(3)">🔙 Назад</button>
+                            <button type="button" class="btn danger-btn common-full-btn" onclick="exitTechnicianReports()">🔚 Главное меню</button>
                         </div>
-                        <button type="button" class="btn danger-btn common-full-btn" onclick="exitTechnicianReports()">🔚 Главное меню</button>
                     </div>
 
                     <!-- ШАГ 4: ЗАВЕРШЕНИЕ СТАНДАРТНОГО ОТЧЕТА -->
@@ -8197,10 +8201,10 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                         </div>
 
                         <div class="common-nav-row mobile-report-finish-nav">
-<button type="button" class="btn danger-btn" onclick="prevStep(4)">🔙 Назад</button>
-<button type="submit" class="btn report-finish-btn common-full-btn">📝 Завершить отчет</button>
-<button type="button" class="btn danger-btn" onclick="exitTechnicianReports()">🔚 Главное меню</button>
-</div>
+                            <button type="submit" class="btn report-finish-btn common-full-btn">📝 Завершить отчет</button>
+                            <button type="button" class="btn danger-btn" onclick="prevStep(4)">🔙 Назад</button>
+                            <button type="button" class="btn danger-btn" onclick="exitTechnicianReports()">🔚 Главное меню</button>
+                        </div>
                     </div>
                 </div>
 
