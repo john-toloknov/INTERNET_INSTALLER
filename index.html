@@ -3280,15 +3280,15 @@ html[data-app-layout] .return-reason-picker textarea { font-size:14px; }
 .my-stock-defect-form .return-reason-picker .custom-dropdown:not(.open)>.dropdown-list {
   display:none!important;
 }
-#myEquipmentList .act-debts-entry>summary:has(.my-equipment-controls) {
+:is(#myEquipmentList,#screen-virtual-warehouse) .act-debts-entry>summary:has(.my-equipment-controls) {
   display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px;
 }
-#myEquipmentList .act-debts-entry>summary>.my-equipment-controls {
+:is(#myEquipmentList,#screen-virtual-warehouse) .act-debts-entry>summary>.my-equipment-controls {
   grid-column:2; grid-row:1 / span 3; align-self:center; display:grid;
   justify-items:center; gap:3px;
 }
-#myEquipmentList .my-equipment-controls .ii-art-info {position:static;inset:auto;margin:0!important;}
-#myEquipmentList .my-equipment-controls .act-debts-arrow {margin:0;}
+:is(#myEquipmentList,#screen-virtual-warehouse) .my-equipment-controls .ii-art-info {position:static;inset:auto;margin:0!important;}
+:is(#myEquipmentList,#screen-virtual-warehouse) .my-equipment-controls .act-debts-arrow {margin:0;}
 .my-stock-defect-state { margin:0; color:var(--text-secondary); }
 #screen-my-equipment .my-stock-return-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 #screen-my-equipment .my-stock-return-actions:has(>.btn:only-child){grid-template-columns:minmax(0,1fr)}
@@ -4849,7 +4849,11 @@ html[data-app-layout=mobile] #myEquipmentList{grid-template-columns:minmax(0,1fr
 .vs-material-card.vs-low{border-left-color:#ffb56b}
 .vs-material-card.vs-low small{color:var(--ui-fg-ffb56b,#ffb56b)}
 .vs-toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
-.vs-toolbar input{flex:1;min-width:180px}.vs-toolbar .app-refresh-button{margin-left:auto!important;width:auto!important}
+.vs-toolbar input{flex:1;min-width:0}.vs-toolbar .app-refresh-button{flex:none;margin-left:auto!important;width:auto!important}
+html[data-app-layout] #screen-virtual-warehouse :is(#vsWarehouseSearch,.vs-toolbar>.app-refresh-button,.vs-warehouse>.vs-stock-edit-button.main-btn){
+ box-sizing:border-box;height:34px!important;min-height:34px!important;padding:4px 8px!important;
+ font-size:12px!important;line-height:1.15!important
+}
 .vs-stock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
 .vs-stock-grid input{width:100%;box-sizing:border-box}.vs-stock-grid .tmr-field{min-width:0}
 .vs-available{display:block;font-size:11px;color:var(--text-secondary,var(--ui-fg-aaaaaa,#aaa));margin-top:4px}
@@ -4871,12 +4875,12 @@ html[data-app-layout=mobile] .vs-stock-grid{grid-template-columns:repeat(3,minma
 .ii-warehouse-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0;min-width:0}
 .ii-warehouse-columns .act-debts-group{min-width:0;margin:0}
 .ii-warehouse-columns .act-debts-entry{margin:0}
-#screen-virtual-warehouse .ii-warehouse-columns .act-debts-entry>summary{display:block!important;padding:12px 14px!important;list-style:none;font-size:13px;font-weight:400}
+#screen-virtual-warehouse .ii-warehouse-columns .act-debts-entry>summary{padding:12px 9px 12px 14px!important;list-style:none;font-size:13px;font-weight:400}
 #screen-virtual-warehouse .ii-warehouse-columns .act-debts-address{display:block;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 #screen-virtual-warehouse .ii-warehouse-columns .act-debts-meta{display:flex;align-items:center;gap:12px;margin:8px 0 0;min-width:0;font-size:12px}
 #screen-virtual-warehouse .ii-warehouse-columns .act-debts-date{font-size:12px;min-width:0;overflow-wrap:anywhere}
 #screen-virtual-warehouse .ii-warehouse-columns .my-equipment-mac{display:block;margin-top:7px;font-size:12px;overflow-wrap:anywhere}
-#screen-virtual-warehouse .ii-warehouse-columns .act-debts-arrow{margin-left:auto;color:var(--accent-ink)}
+#screen-virtual-warehouse .ii-warehouse-columns .act-debts-arrow{color:var(--accent-ink)}
 @media (max-width:1100px){.ii-warehouse-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.ii-warehouse-columns{grid-template-columns:minmax(0,1fr)}}.vs-stock-edit .vs-stock-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media (max-width:700px){.vs-stock-edit .vs-stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
@@ -5731,9 +5735,8 @@ html[data-app-layout=mobile] #screen-scanner .scanner-navigation-actions:has(>#s
 #screen-scanner :is(#manual-box,#camera-scanned-box) .manual-scan-cable-meters{font-family:inherit;font-size:12px;font-weight:500;line-height:16px;letter-spacing:normal}
 #screen-scanner #last-scanned-text{font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:20px;letter-spacing:normal;word-break:normal!important;overflow-wrap:anywhere}
 html[data-app-layout] :is(#screen-scanner,#screen-form,#screen-success)
- :is(.btn,.mode-btn,.dropdown-select-btn,.dropdown-item,input:is([type=text],[type=search],[type=number])),
-html[data-app-layout] body:has(:is(#screen-scanner,#screen-form,#screen-success).active) #beelineModalButtons .btn,
-html[data-app-layout=mobile]:has(:is(#screen-scanner,#screen-form,#screen-success).active) #appMobileNavigation>.btn{
+ :is(.btn:not(.tmc-section-tabs>.btn),.mode-btn,.dropdown-select-btn,.dropdown-item,input:is([type=text],[type=search],[type=number])),
+html[data-app-layout] body:has(:is(#screen-scanner,#screen-form,#screen-success).active) #beelineModalButtons .btn{
  box-sizing:border-box;min-height:34px!important;height:auto!important;
  padding-block:4px!important;font-size:12px!important;line-height:16px!important
 }
@@ -5746,7 +5749,6 @@ html[data-app-layout] :is(#screen-scanner,#screen-form) :is(.ii-tmr-model-choice
 html[data-app-layout] #screen-form #installer-btn{padding-inline-end:34px!important}
 #screen-form #installerDropdown::after{top:17px;transform:translateY(-50%)}
 #screen-form #installerDropdown.open::after{transform:translateY(-50%) rotate(180deg)}
-html[data-app-layout=mobile]:has(:is(#screen-scanner,#screen-form,#screen-success).active){--app-mobile-nav-height:43px}
 </style>
 <style id="mobileScheduleAndTmcButtonsStyle">
 .tmc-section-tabs .tmc-tab-short{display:none}
@@ -7967,7 +7969,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
             <button class="btn main-btn" id="scannerAppBtn" style="display: none;" onclick="openTmcHub()">📦 Заявки на Выдачу ТМЦ</button>
             <button class="btn main-btn" id="adminPanelBtn" style="display: none;" onclick="openAdminPanel()">⚙️ Админ-панель</button>
             
-            <button class="btn danger-btn" onclick="logout()" style="margin-top: 20px;">🔚 Выйти</button>
+            <button id="mainLogoutBtn" class="btn danger-btn" type="button" onclick="logout()" style="margin-top: 20px;">🔚 Выйти</button>
         </div>
     </div>
 
@@ -16071,7 +16073,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Список экранов, на которых должна работать умная кнопка прокрутки
 const allowedScrollScreens = [
-    'screen-channel-catalog','screen-tmc-request','screen-tmc-requests-management',
+    'screen-channel-catalog','screen-tmc-requests-management',
     'screen-admin-table','screen-admin-ppr-reports','screen-admin-returns','screen-admin-stock-routers','screen-admin-stock-stbs','screen-admin-stock-cable','screen-admin-employees',
     'screen-refarb','screen-admin-refarb',   // Рефарб: сотрудник и руководство
     'screen-check-return',   // Проверить возврат
@@ -20444,7 +20446,7 @@ function initPersistentAppNavigation(){
  const back=button('⬅️ Назад'),home=button('🔚 Главное меню');
  mobile.append(back,home);container.after(mobile);
 
- const authScreens=new Set(['screen-login','screen-forgot','screen-reset','screen-register','screen-owner-city','screen-main']);
+ const authScreens=new Set(['screen-login','screen-forgot','screen-reset','screen-register','screen-owner-city']);
  const overlays='[aria-modal="true"],dialog[open],.ppr-plan-overlay,.universal-scanner-modal,#beelineModal,.app-calendar,.app-time-picker';
  let activeScreen=null,backSource=null,homeSource=null,sources=[],dirty=true,scheduled=false;
  const body=document.body,root=document.documentElement;
@@ -20465,7 +20467,7 @@ function initPersistentAppNavigation(){
   for(const control of screen.querySelectorAll('button.danger-btn,button[data-view-original-back],button[data-view-main-menu]')){
    if(control.closest(overlays))continue;
    const label=control.textContent.trim();
-   const isHome=/^(?:🔚|🔙|↩️?|⬅️?)?\s*главное\s+меню$/i.test(label);
+   const isHome=control.id==='mainLogoutBtn'||/^(?:🔚|🔙|↩️?|⬅️?)?\s*главное\s+меню$/i.test(label);
    const isBack=/^(?:🔙|↩️?|⬅️?)?\s*назад$/i.test(label)||control.matches('.ii-staff-hub-back>button');
    if(!(isHome||isBack)||!rendered(control))continue;
    sources.push(control);
@@ -20520,6 +20522,8 @@ function initPersistentAppNavigation(){
 
   back.hidden=!games&&!backSource;
   back.disabled=games?egState.busy:!!backSource?.matches(':disabled,[aria-disabled="true"]');
+  const homeLabel=active.id==='screen-main'?'🔚 Выйти':'🔚 Главное меню';
+  if(home.textContent!==homeLabel)home.textContent=homeLabel;
   home.disabled=games?egState.busy:!!homeSource?.matches(':disabled,[aria-disabled="true"]');
   mobile.hidden=!!(keyboard||overlayOpen||body.dataset.menuOpen==='true');
  }
@@ -21585,14 +21589,9 @@ function iiRenderEquipmentGroups(list,items,personal=false) {
                 const meta = actDebtsNode('span', 'act-debts-meta');
                 meta.appendChild(actDebtsNode('span', 'act-debts-date', (type === 'Приставки' ? 'STB: ' : 'Серийный номер: ') + (entry.serial || 'Не указан')));
                 if (type === 'Кабель') meta.appendChild(actDebtsNode('span', 'act-debts-status', '● ' + entry.meters + ' м'));
-                const arrow=actDebtsNode('span','act-debts-arrow','▼');
-                const info=iiAssetInfo_(entry.name);
-                if(personal){
-                    const controls=actDebtsNode('span','my-equipment-controls');
-                    controls.append(info,arrow);summary.append(meta,controls);
-                }else{
-                    meta.append(arrow);summary.append(meta,info);
-                }
+                const controls=actDebtsNode('span','my-equipment-controls');
+                controls.append(iiAssetInfo_(entry.name),actDebtsNode('span','act-debts-arrow','▼'));
+                summary.append(meta,controls);
                 if (type !== 'Кабель' && String(entry.mac || '').trim()) summary.appendChild(actDebtsNode('span', 'act-debts-date my-equipment-mac', 'MAC адрес: ' + String(entry.mac).trim().toUpperCase()));
                 card.appendChild(summary);
                 const details = actDebtsNode('dl', 'act-debts-details');
