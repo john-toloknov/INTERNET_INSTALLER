@@ -6042,29 +6042,29 @@ html[data-app-layout=mobile] .su-card{padding:14px}
 html[data-app-layout=mobile] .su-row{gap:10px;font-size:13px}
 html[data-app-layout=mobile] .su-take-home{padding:20px 16px;font-size:18px}
 html[data-app-layout=mobile] .su-take-home strong{font-size:24px}
-#salaryContentContainer details{padding:0!important}
-#salaryContentContainer details>summary{
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) details{padding:0!important}
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) details>summary{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   box-sizing:border-box;min-height:32px;padding:4px 10px;margin:0;
   font-size:13px;line-height:1.2;list-style:none;
 }
-#salaryContentContainer details:not(.su-card,.pa-block)>summary::-webkit-details-marker{display:none}
-#salaryContentContainer details:not(.su-card,.pa-block)>summary::after{content:"▾";flex:none;color:var(--accent-ink)}
-#salaryContentContainer details[open]:not(.su-card,.pa-block)>summary::after{transform:rotate(180deg)}
-#salaryContentContainer details>div{padding:0 10px 10px}
-#salaryContentContainer .su-take-home{
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) details:not(.su-card,.pa-block)>summary::-webkit-details-marker{display:none}
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) details:not(.su-card,.pa-block)>summary::after{content:"▾";flex:none;color:var(--accent-ink)}
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) details[open]:not(.su-card,.pa-block)>summary::after{transform:rotate(180deg)}
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) details>div{padding:0 10px 10px}
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) .su-take-home{
   box-sizing:border-box;min-height:34px;padding:6px 10px;gap:4px 10px;font-size:13px;line-height:1.2;
 }
-#salaryContentContainer .su-take-home strong{font-size:16px}
+:is(#salaryContentContainer,#pwEntries .pw-employee>div) .su-take-home strong{font-size:16px}
 html[data-app-layout=mobile] .su-goal h4{gap:6px;font-size:12px}
 html[data-app-layout=mobile] .su-goal-label-first .su-goal-label-full{display:none}
 html[data-app-layout=mobile] .su-goal-label-short{display:inline}
 html[data-app-layout=mobile] .su-goal-fact{padding:2px 4px}
 </style>
 <style id="payrollPublicationStyles">
-#screen-admin-payroll{width:100%;max-width:var(--view-width,1100px);margin:0 auto;min-width:0}#screen-admin-payroll>.card{width:100%;box-sizing:border-box;min-width:0}.pw-toolbar{display:grid;grid-template-columns:minmax(180px,240px) auto auto auto;grid-template-areas:"city city city city" "month choose upload refresh";justify-content:start;gap:12px;align-items:end}.pw-toolbar>div{min-width:0}.pw-city{grid-area:city;margin:0;line-height:1.5;align-self:center;overflow-wrap:break-word}.pw-month{grid-area:month}.pw-month>label{display:block;margin:0 0 6px;font-size:12px;line-height:16px}.pw-toolbar .custom-dropdown{min-width:0;width:100%;margin:0}.pw-toolbar .dropdown-select-btn{height:46px;min-height:46px;margin:0;box-sizing:border-box}#screen-admin-payroll .pw-toolbar>button.btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;margin:0!important;height:46px!important;min-height:46px!important;padding:12px 16px;align-self:end!important;line-height:18px;white-space:nowrap}#screen-admin-payroll #pwChoose{grid-area:choose}#screen-admin-payroll #pwUpload{grid-area:upload}#screen-admin-payroll #pwReload{grid-area:refresh;align-self:end!important;justify-self:end!important;height:46px!important;min-height:46px!important;margin:0!important}.pw-native-file{display:none!important}.pw-filename{margin:12px 0;color:var(--text-secondary);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.pw-choose{border:1px solid var(--accent);box-shadow:0 3px 12px rgba(183,237,85,.16)}.pw-publication{padding:14px;margin:12px 0;border:1px solid var(--accent);background:rgba(183,237,85,.1);border-radius:12px;font-size:13px;line-height:1.6;color:var(--text-main);overflow-wrap:anywhere}.pw-publication>div{margin-top:5px}.pw-contact{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:auto;margin-top:10px;padding:10px 14px}.pw-contact svg{flex-shrink:0}.pw-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}#screen-admin-payroll #pwActions:empty{display:none;margin:0}
+#screen-admin-payroll{width:100%;max-width:var(--view-width,1100px);margin:0 auto;min-width:0}#screen-admin-payroll>.card{width:100%;box-sizing:border-box;min-width:0}.pw-toolbar{display:grid;grid-template-columns:minmax(180px,240px) auto auto auto;grid-template-areas:"city city city city" "month choose upload refresh";justify-content:start;gap:12px;align-items:end}.pw-toolbar>div{min-width:0}.pw-city{grid-area:city;margin:0;line-height:1.5;align-self:center;overflow-wrap:break-word}.pw-month{grid-area:month}.pw-month>label{display:block;margin:0 0 6px;font-size:12px;line-height:16px}.pw-toolbar .custom-dropdown{min-width:0;width:100%;margin:0}.pw-toolbar .dropdown-select-btn{height:46px;min-height:46px;margin:0;box-sizing:border-box}#screen-admin-payroll .pw-toolbar>button.btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;margin:0!important;height:34px!important;min-height:34px!important;padding:4px 8px!important;align-self:end!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap}#screen-admin-payroll #pwChoose{grid-area:choose}#screen-admin-payroll #pwUpload{grid-area:upload}#screen-admin-payroll #pwReload{grid-area:refresh;align-self:end!important;justify-self:end!important;height:34px!important;min-height:34px!important;margin:0!important}.pw-native-file{display:none!important}.pw-filename{margin:12px 0;color:var(--text-secondary);font-size:12px;line-height:1.5;overflow-wrap:anywhere}.pw-choose{border:1px solid var(--accent);box-shadow:0 3px 12px rgba(183,237,85,.16)}.pw-publication{padding:14px;margin:12px 0;border:1px solid var(--accent);background:rgba(183,237,85,.1);border-radius:12px;font-size:13px;line-height:1.6;color:var(--text-main);overflow-wrap:anywhere}.pw-publication>div{margin-top:5px}.pw-contact{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}.pw-contact svg{flex-shrink:0}.pw-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}#screen-admin-payroll #pwActions:empty{display:none;margin:0}
 #screen-admin-payroll #pwSummary>:last-child{margin-bottom:0}
-.pw-actions .btn{width:auto;margin:0;flex:1 1 180px}.pw-employee{padding:14px;margin:12px 0;border:1px solid var(--card-border);border-radius:12px}.pw-employee>summary{cursor:pointer;font-weight:600;line-height:1.5;overflow-wrap:anywhere}.pw-employee>div{padding-top:14px}#pwStatus{line-height:1.5;overflow-wrap:anywhere}html[data-app-layout=mobile] #screen-admin-payroll .pw-toolbar{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"city refresh" "month month" "choose upload";gap:12px 10px;justify-content:stretch;align-items:center}html[data-app-layout=mobile] #screen-admin-payroll .pw-city{margin:0;align-self:center}html[data-app-layout=mobile] #screen-admin-payroll .pw-toolbar>button.btn{min-width:0;width:100%;height:auto!important;min-height:52px!important;align-self:stretch!important;white-space:normal!important;word-break:normal;overflow-wrap:normal;font-size:13px;line-height:18px;padding:9px 8px}html[data-app-layout=mobile] #screen-admin-payroll #pwReload{width:auto!important;height:44px!important;min-height:44px!important;align-self:center!important;justify-self:end!important;padding:10px 12px!important;font-size:13px!important;line-height:18px!important}.pw-toolbar button:disabled{cursor:default;opacity:.55}
+.pw-actions .btn{width:auto;margin:0;flex:1 1 180px}.pw-employee{padding:10px;margin:12px 0;border:1px solid var(--card-border);border-radius:12px}.pw-employee>summary{cursor:pointer;font-weight:600;font-size:13px;line-height:1.35;overflow-wrap:anywhere}.pw-employee>div{padding-top:10px}#pwStatus{line-height:1.5;overflow-wrap:anywhere}html[data-app-layout=mobile] #screen-admin-payroll .pw-toolbar{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"city refresh" "month month" "choose upload";gap:12px 10px;justify-content:stretch;align-items:center}html[data-app-layout=mobile] #screen-admin-payroll .pw-city{margin:0;align-self:center}html[data-app-layout=mobile] #screen-admin-payroll .pw-toolbar>button.btn{min-width:0;width:100%;align-self:stretch!important;white-space:normal!important;word-break:normal;overflow-wrap:normal}html[data-app-layout=mobile] #screen-admin-payroll #pwReload{width:auto!important;align-self:center!important;justify-self:end!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important}.pw-toolbar button:disabled{cursor:default;opacity:.55}
 
 #pwStatus.pw-feedback{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:16px;margin:16px 0;border:1px solid var(--card-border);border-radius:12px;background:var(--card-bg);color:var(--text-main)}#pwStatus[hidden]{display:none!important}.pw-feedback-content{min-width:0}.pw-feedback-title{display:block;font-size:15px;line-height:1.5}#pwStatus p{margin:5px 0 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}#pwStatus.pw-feedback-loading{border-color:var(--accent);background:rgba(183,237,85,.08)}#pwStatus.pw-feedback-success{border-color:var(--accent);background:rgba(183,237,85,.12)}#pwStatus.pw-feedback-error{border-color:var(--danger);background:rgba(239,68,68,.08)}.pw-feedback-error .pw-feedback-title{color:var(--danger)}.pw-feedback-icon{font-size:20px;line-height:24px}.pw-hourglass{display:inline-block;flex:none;line-height:1;vertical-align:middle;transform-origin:50% 50%;animation:bounceSpinDrop 1.6s infinite ease-in-out}.pw-feedback-loading>.pw-feedback-icon{align-self:start;justify-self:center;width:24px;height:24px;line-height:24px}.btn>.pw-hourglass{margin-right:6px}.pw-progress-steps{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;margin:12px 0 0;list-style:none;font-size:12px;line-height:1.5;color:var(--text-secondary)}.pw-progress-steps .active,.pw-progress-steps .done{color:var(--accent-ink)}.pw-progress-steps .active{font-weight:700}html[data-app-layout=mobile] .pw-progress-steps{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 
@@ -6092,29 +6092,18 @@ html[data-app-layout=desktop] #screen-admin-payroll #pwSearchCount{font-size:13p
 html[data-app-layout=desktop] #screen-admin-payroll #pwEntries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 html[data-app-layout=desktop] #screen-admin-payroll .pw-employee{min-width:0;margin:0;padding:12px}
 html[data-app-layout=desktop] #screen-admin-payroll .pw-employee[hidden]{display:none!important}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-employee>summary{font-size:13px;line-height:1.6}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-employee>div{padding-top:10px}
-html[data-app-layout=desktop] #screen-admin-payroll .su-profile{padding:8px;margin-bottom:10px;font-size:12px}
-html[data-app-layout=desktop] #screen-admin-payroll .su-profile>div{font-size:11px;margin-top:4px}
 html[data-app-layout=desktop] #screen-admin-payroll .su-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
 html[data-app-layout=desktop] #screen-admin-payroll .su-side{display:contents}
 html[data-app-layout=desktop] #screen-admin-payroll .su-main{grid-column:1;grid-row:1}
 html[data-app-layout=desktop] #screen-admin-payroll .su-taxes{grid-column:2;grid-row:1}
 html[data-app-layout=desktop] #screen-admin-payroll .su-additions{grid-column:1;grid-row:2}
 html[data-app-layout=desktop] #screen-admin-payroll .su-fines{grid-column:2;grid-row:2}
-html[data-app-layout=desktop] #screen-admin-payroll .su-take-home{grid-column:1/-1;padding:12px;font-size:15px}
-html[data-app-layout=desktop] #screen-admin-payroll .su-take-home strong{font-size:20px}
-html[data-app-layout=desktop] #screen-admin-payroll .su-card{padding:10px}
-html[data-app-layout=desktop] #screen-admin-payroll .su-card summary{gap:6px;font-size:12px;line-height:1.5}
 html[data-app-layout=desktop] #screen-admin-payroll .su-row{flex-wrap:wrap;gap:4px 8px;padding:7px 0;font-size:12px}
 html[data-app-layout=desktop] #screen-admin-payroll .su-row>strong{max-width:100%;margin-left:auto}
 html[data-app-layout=desktop] #screen-admin-payroll .su-goal{padding:9px 0}
 html[data-app-layout=desktop] #screen-admin-payroll .su-goal h4{font-size:12px;gap:5px;margin-bottom:4px}
 html[data-app-layout=desktop] #screen-admin-payroll .su-goal-weight{font-size:11px;margin-top:4px}
 html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar.pw-has-rework{grid-template-columns:minmax(150px,190px) repeat(4,minmax(0,max-content));grid-template-areas:"city city city city city" "month choose upload refresh rework";justify-content:start}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar>:is(#pwChoose,#pwUpload,#pwReload,#pwRework){box-sizing:border-box;width:auto!important;height:52px!important;min-height:52px!important;max-height:52px!important;align-self:end!important;justify-self:start!important;margin:0!important;padding:8px 16px!important;line-height:18px!important;font-size:13px!important;white-space:normal!important;overflow-wrap:normal;word-break:normal}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-month .dropdown-select-btn{box-sizing:border-box;height:52px!important;min-height:52px!important;max-height:52px!important;margin:0!important}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar{align-items:end}
 html[data-app-layout=desktop] #screen-admin-payroll #pwRework{grid-area:rework;background:var(--danger);border:1px solid var(--danger);color:#fff;box-shadow:none}
 html[data-app-layout=desktop] #screen-admin-payroll #pwRework:disabled{opacity:.55;cursor:default}
 }
@@ -6130,8 +6119,8 @@ html[data-app-layout=mobile] #screen-salary .pa-own-profile{
 }
 #screen-salary .pa-own-profile>span{color:var(--text-secondary);font-size:11px}
 html[data-app-layout=mobile] #salaryContentContainer :is(.su-profile,.pa-legacy-profile){display:none}
-#salaryContentContainer .pw-publication-month{display:flex;align-items:center;gap:12px;margin:0}
-#salaryContentContainer .pw-publication-month>.pw-contact{
+.pw-publication>.pw-publication-month{display:flex;align-items:center;gap:12px;margin:0}
+:is(#salaryContentContainer,#pwSummary) .pw-publication-month>.pw-contact{
   flex:none;box-sizing:border-box;width:auto!important;height:34px!important;min-height:34px!important;
   margin:0 0 0 auto!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2;white-space:nowrap;
 }
@@ -6150,7 +6139,10 @@ html[data-app-layout=mobile] .pa-label-mobile{display:inline}
 @media(prefers-reduced-motion:reduce){:is(.pw-employee,.pa-block)>summary::after{transition:none}}
 
 .pa-block>div{padding:0 12px 12px}
-.pa-net{padding:20px;margin-top:16px;border-radius:14px;background:var(--accent);color:#142006;font-size:23px;font-weight:800;text-align:center;grid-column:1/-1}
+#pwEntries .su-profile{padding:8px;margin-bottom:10px;font-size:12px;overflow-wrap:anywhere}
+#pwEntries .su-profile>div{font-size:11px;margin-top:4px}
+#pwEntries .pa-block{background:var(--card-bg)}
+#pwEntries .pa-block>summary::after{content:"▾"}
 .pa-empty{margin:8px 0;color:var(--text-secondary);font-size:14px;line-height:1.6}
 .pa-error{color:var(--danger);white-space:pre-line}
 .pa-orders{width:100%;margin:12px 0;min-width:0;overflow-x:auto}
@@ -6204,9 +6196,9 @@ html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar{display:flex!imp
 html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar>.pw-city{flex:0 0 auto!important;width:auto!important;margin:0!important;font-size:12px;line-height:18px;white-space:nowrap}
 html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar>.pw-month{flex:0 1 130px!important;width:130px;min-width:105px;margin:0!important;padding:0!important}
 html[data-app-layout=desktop] #screen-admin-payroll .pw-month>label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar>.btn{flex:0 1 auto!important;width:auto!important;min-width:0!important;margin:0!important;min-height:36px!important;height:36px!important;padding:7px 10px!important;font-family:inherit;font-weight:600;font-size:12px;line-height:20px;white-space:nowrap;box-sizing:border-box}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar>:is(#pwChoose,#pwUpload,#pwReload,#pwRework){height:36px!important;min-height:36px!important;max-height:36px!important;align-self:center!important;justify-self:auto!important;padding:7px 10px!important;font-family:inherit!important;font-size:12px!important;line-height:20px!important;white-space:nowrap!important}
-html[data-app-layout=desktop] #screen-admin-payroll .pw-month .dropdown-select-btn{height:36px!important;min-height:36px!important;margin:0!important;padding:7px 10px!important;box-sizing:border-box;font-size:12px;line-height:20px}
+html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar>.btn{flex:0 1 auto!important;width:auto!important;min-width:0!important;margin:0!important;align-self:center!important;padding:4px 8px!important;font-family:inherit!important;font-weight:600;font-size:12px!important;line-height:1.2!important;white-space:nowrap!important;box-sizing:border-box}
+html[data-app-layout=desktop] #screen-admin-payroll .pw-toolbar>#pwReload{align-self:center!important;justify-self:auto!important}
+html[data-app-layout=desktop] #screen-admin-payroll .pw-month .dropdown-select-btn{height:34px!important;min-height:34px!important;margin:0!important;padding:4px 8px!important;box-sizing:border-box;font-size:12px;line-height:20px}
 #screen-admin-payroll .pw-search{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;width:100%;max-width:none!important;margin:0;min-width:0}
 #screen-admin-payroll .pw-employee-dropdown{width:100%;max-width:540px;min-width:0;margin:0!important}
 #screen-admin-payroll #pwEmployeeFilterButton{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;height:36px;min-height:36px;padding:7px 10px;border:1px solid var(--accent);border-radius:9px;box-sizing:border-box;background:var(--surface-dark);color:var(--text-main);font-family:inherit;font-size:12px;line-height:20px;text-align:left}
@@ -6280,12 +6272,9 @@ function paRender(entry,host,section){host.replaceChildren();
  });
  paSalesDetails(entry,host,'minus');paSalesDetails(entry,host,'plus');paSwapDetails(entry,host);
  paAccordion(host,'Налоги и итоги',body=>{for(const label of ['ОПВ','ВОСМС','ИПН','СО','Сумма налогов','Итоговая сумма'])if(a[label])paRow(body,label,paMoney(a[label]));if(String(a['Льгота']).toLowerCase()==='да')paRow(body,'Льгота','Да');});
- const amount=paMoney(a['Сумма на руки']);
- if(host.id==='salaryContentContainer'){
-  const total=paNode('div',undefined,'su-take-home su-wide');
-  total.append(paNode('span','На руки'),paNode('strong',amount));
-  host.append(total);
- }else host.append(paNode('div','На руки · '+amount,'pa-net'));
+ const total=paNode('div',undefined,'su-take-home su-wide');
+ total.append(paNode('span','На руки'),paNode('strong',paMoney(a['Сумма на руки'])));
+ host.append(total);
 }
 function paSwapDetails(entry,host){paAccordion(host,'SWAP · Детализация заявок',body=>paRender(entry,body,'swap'));}
 function paSalesDetails(entry,host,sign){
@@ -6328,7 +6317,7 @@ function paShowNoPayouts(host){host.replaceChildren(paNode('p','В опубли�
 async function openMyPayout(section='agency',period='',force=false){
  if(!currentUser||['Стажер','Инженер'].includes(currentUser.role)||!['swap','agency'].includes(section))return;
  paEnsureCacheScope();section='agency';paOwnSection=section;const cacheEpoch=paCacheEpoch,cacheOwner=paCacheOwner(),request=++paOwnRequest,scope=[currentUser.dwLogin,currentUser.city,currentUser.district].join('|');paOwnTabs();switchScreen('screen-salary');const host=document.getElementById('salaryContentContainer');if(!force&&paRestoreOwn('payouts',period,host)){paOwnLoading(false);return;}paOwnLoading(true);host.innerHTML=liveLoading('Загружаем расчёт…');
- try{const response=await districtFetch(GLOBAL_AUTH_SALARY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'getSalary',kind:'payouts',salaryPeriod:period,fullName:currentUser.fullName,city:currentUser.city,actorLogin:currentUser.dwLogin,actorPassword:currentUser.password})});const result=await response.json();if(cacheEpoch!==paCacheEpoch||cacheOwner!==paCacheOwner()||request!==paOwnRequest||scope!==[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|'))return;if(result.status!=='ok'||!result.data)throw new Error(result.message||'Расчёт не найден');if(result.data.noPayouts){paShowNoPayouts(host);paRememberOwn('payouts',period,result.data,host);return;}if(result.data.unpublished){host.replaceChildren(paNode('p','Расчёт ещё не опубликован. После публикации ответственным он появится здесь, и вам придёт уведомление.','pa-empty'));paRememberOwn('payouts',period,result.data,host);return;}paRender(result.data,host,section);const contact=paNode('div');contact.innerHTML=pwPublicationHtml(result.data.publication,{personal:true});host.prepend(contact);paRememberOwn('payouts',period,result.data,host);}
+ try{const response=await districtFetch(GLOBAL_AUTH_SALARY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'getSalary',kind:'payouts',salaryPeriod:period,fullName:currentUser.fullName,city:currentUser.city,actorLogin:currentUser.dwLogin,actorPassword:currentUser.password})});const result=await response.json();if(cacheEpoch!==paCacheEpoch||cacheOwner!==paCacheOwner()||request!==paOwnRequest||scope!==[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|'))return;if(result.status!=='ok'||!result.data)throw new Error(result.message||'Расчёт не найден');if(result.data.noPayouts){paShowNoPayouts(host);paRememberOwn('payouts',period,result.data,host);return;}if(result.data.unpublished){host.replaceChildren(paNode('p','Расчёт ещё не опубликован. После публикации ответственным он появится здесь, и вам придёт уведомление.','pa-empty'));paRememberOwn('payouts',period,result.data,host);return;}paRender(result.data,host,section);const contact=paNode('div');contact.innerHTML=pwPublicationHtml(result.data.publication);host.prepend(contact);paRememberOwn('payouts',period,result.data,host);}
  catch(error){if(cacheEpoch===paCacheEpoch&&cacheOwner===paCacheOwner()&&request===paOwnRequest&&scope===[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|')){if(String(error.message||'').includes('Нет опубликованных выплат для вашего логина DW')){paShowNoPayouts(host);paRememberOwn('payouts',period,{noPayouts:true},host);}else host.replaceChildren(paNode('p',error.message||'Ошибка соединения','pa-error'));}}
  finally{if(request===paOwnRequest)paOwnLoading(false);}
 }
@@ -6469,16 +6458,16 @@ function pwTelegramChatHref(publisher){
  if(!number)return '';
  return android?`tg://resolve?phone=${number}`:`https://t.me/+${number}`;
 }
-function pwPublicationHtml(publication,{label='Опубликовал',personal=false}={}){
+function pwPublicationHtml(publication,{label='Опубликовал'}={}){
  if(!publication)return '';
  const p=publication.publisher||{},esc=escapeScheduleHtml,phone=String(p.phone||''),date=new Date(publication.publishedAt);
  const month=`<strong>📅 ${esc(pwPeriodLabel(publication.period))}</strong>`;
  const chatHref=pwTelegramChatHref(p);
  const contact=chatHref
-  ? `<a class="btn action-btn pw-contact" href="${chatHref}" aria-label="Написать в Telegram">${pwTelegramIcon()} ${personal?'Написать':'Написать в Telegram'}</a>`
+  ? `<a class="btn action-btn pw-contact" href="${chatHref}" aria-label="Написать в Telegram">${pwTelegramIcon()} Написать</a>`
   : '';
- const heading=personal?`<div class="pw-publication-month">${month}${contact}</div>`:month;
- return `<div class="pw-publication">${heading}${publication.correcting?'<div>✏️ Идёт корректировка. Сейчас показан ранее опубликованный расчёт.</div>':publication.corrected?'<div>✅ Расчёт скорректирован.</div>':''}<div>${esc(label)}: <b>${esc(p.fullName||'—')} · ${esc(p.role||'—')}</b></div><div>${Number.isNaN(date.getTime())?'':esc(date.toLocaleString('ru-RU'))}</div>${phone?`<div>Рабочий телефон: ${esc(phone)}</div>`:''}${personal?'':contact}</div>`;
+ const heading=`<div class="pw-publication-month">${month}${contact}</div>`;
+ return `<div class="pw-publication">${heading}${publication.correcting?'<div>✏️ Идёт корректировка. Сейчас показан ранее опубликованный расчёт.</div>':publication.corrected?'<div>✅ Расчёт скорректирован.</div>':''}<div>${esc(label)}: <b>${esc(p.fullName||'—')} · ${esc(p.role||'—')}</b></div><div>${Number.isNaN(date.getTime())?'':esc(date.toLocaleString('ru-RU'))}</div>${phone?`<div>Рабочий телефон: ${esc(phone)}</div>`:''}</div>`;
 }
 // Один блок состояния и ответственного вместо повторных карточек загрузки/публикации.
 function pwAdminPublicationHtml(state){
@@ -10703,7 +10692,7 @@ function engineerSchedulePresentation(){
         const role=senior?'Старший техник':d.role==='Бригадир'?'Бригадир':'Техник-универсал';
         container.innerHTML=`<div class="salary-universal">
           <div class="su-profile"><strong>👤 ${d.fullName||escapeScheduleHtml(currentUser.fullName)}</strong><div>${role} · ${d.city||escapeScheduleHtml(currentUser.city)}</div></div>
-          ${typeof pwPublicationHtml==='function'?pwPublicationHtml(d.publication,{personal:container.id==='salaryContentContainer'}):''}
+          ${typeof pwPublicationHtml==='function'?pwPublicationHtml(d.publication):''}
           ${noSalary?'<p class="su-warning">В таблице не заполнен месячный оклад.</p>':''}
           <div class="su-grid${side?'':' su-grid-single'}">
             <details class="su-card su-main"><summary>🎯 KPI и основная зарплата</summary><div class="su-section-body">
@@ -10752,7 +10741,7 @@ function engineerSchedulePresentation(){
                 <div style="font-size: 15px; color: var(--accent-ink); font-weight: 800;">👤 ${d.fullName || escapeScheduleHtml(currentUser.fullName)}</div>
                 <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Роль: <b>${role}</b> | Город: <b>${d.city || escapeScheduleHtml(currentUser.city)}</b></div>
             </div>
-            ${pwPublicationHtml(d.publication,{personal:true})}
+            ${pwPublicationHtml(d.publication)}
         `;
 
         if (role === "Старший Техник") {
