@@ -3993,7 +3993,6 @@ html[data-app-layout] :is(
   :is(#screen-act-debts,#screen-my-hours) .act-debts-toolbar>.app-refresh-button,
   #screen-my-reports :is(.my-reports-toolbar,.my-report-card,.my-report-save)>.btn,
   #screen-salary .pa-own-toolbar>.app-refresh-button,
-  #screen-tmc-request .tmr-toolbar>.app-refresh-button,
   #screen-channel-catalog :is(.channel-tabs>.btn,#channelReload),
   #shiftSwapContent .shift-swap-verify,
   #beelineModal .rr-preview-actions>.btn,
@@ -5417,6 +5416,197 @@ html[data-app-layout=mobile] #screen-tmc-requests-management .tmr-record .tmr-ac
 html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-record .tmr-grid,
 html[data-app-layout=desktop] #screen-tmc-request .tmr-grid.tmr-request-grid,
 html[data-app-layout=desktop] #screen-virtual-warehouse .vs-stock-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+
+#screen-tmc-request .tmr-state:empty,
+#screen-tmc-request .tmr-history[hidden],
+.ii-tmr-issue-record [hidden],
+.ii-issue-batch[hidden]{display:none!important}
+#screen-tmc-request .tmr-request-schedule{
+ display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:8px 10px;
+ border-radius:10px;margin:0;color:var(--text-secondary);line-height:1.4;font-size:13px
+}
+.tmr-grouped-form,.tmr-request-equipment,.tmr-request-materials{display:grid;gap:12px;min-width:0}
+.tmr-grouped-form h3,.ii-tmr-fact h3{margin:0;color:var(--accent-ink);font-size:16px;line-height:1.35}
+.tmr-request-equipment-grid{
+ display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));align-items:start;gap:12px
+}
+.tmr-request-materials{border-top:1px solid var(--card-border);padding-top:12px;gap:8px}
+.tmr-material-group{
+ border:1px solid var(--card-border);border-radius:10px;min-width:0;background:var(--card-bg)
+}
+.tmr-material-group>summary{
+ display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:8px;
+ min-height:36px;padding:6px 10px;box-sizing:border-box;list-style:none;cursor:pointer;
+ background:var(--surface-dark);border-radius:9px;font-size:13px;line-height:1.3
+}
+.tmr-material-group[open]>summary{border-radius:9px 9px 0 0;border-bottom:1px solid var(--card-border)}
+.tmr-material-group>summary::-webkit-details-marker,.ii-tmr-need>summary::-webkit-details-marker{display:none}
+.tmr-material-group[open]>summary>.dropdown-arrow{transform:rotate(180deg)}
+.tmr-material-counter{
+ padding:2px 7px;border-radius:6px;background:var(--card-bg);color:var(--text-secondary);
+ font-size:11px;white-space:nowrap
+}
+.tmr-material-counter.has-quantities{
+ background:color-mix(in srgb,var(--accent) 24%,var(--surface-dark));color:var(--accent-ink);font-weight:650
+}
+.tmr-request-material-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:10px}
+.tmr-material-group:not([data-material-group=optics]) .tmr-request-material-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:1140px){
+ .tmr-material-group:not([data-material-group=optics]) .tmr-request-material-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+.tmr-request-current{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12px}
+.tmr-grouped-form .tmr-field,.ii-tmr-issue-record .tmr-field{gap:5px}
+.tmr-grouped-form .tmr-field>span,.ii-tmr-issue-record .tmr-field>span{
+ padding:0 2px;line-height:1.3;font-size:12px;overflow-wrap:anywhere
+}
+.tmr-request-material-grid .tmr-quantity,.ii-tmr-issue-record .ii-issue-quantities>.tmr-quantity{justify-content:flex-end}
+html[data-app-layout] :is(#screen-tmc-request .tmr-grouped-form,#screen-tmc-requests-management .ii-issue-batch,#screen-tmc-requests-management .ii-tmr-issue-record)
+ :is(.tmr-field>input,.dropdown-select-btn,.ii-tmr-material-picker>input){
+ box-sizing:border-box;min-width:0;min-height:36px!important;height:auto!important;margin:0!important;
+ padding:6px 8px;line-height:20px;font-size:13px;border-radius:8px
+}
+html[data-app-layout] #screen-tmc-requests-management .ii-tmr-issue-record .tmr-quantity>input{height:36px!important}
+#screen-tmc-request .tmr-grouped-form .tmr-quantity>input{text-align:center!important}
+#screen-tmc-request .tmr-grouped-form .tmr-quantity>.ii-art-info{bottom:4px;right:5px;height:28px}
+.tmr-grouped-form .ii-issue-filled,.ii-tmr-issue-record input.ii-issue-filled{
+ background:color-mix(in srgb,#ffd600 22%,var(--surface-dark))!important;border-color:#b58d12!important;color:var(--text-main)!important
+}
+html[data-app-layout] #screen-tmc-request .tmr-request-header{
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap
+}
+html[data-app-layout] #screen-tmc-request .tmr-request-header .tmr-form-date{order:0;flex:0 1 148px}
+html[data-app-layout] #screen-tmc-request .tmr-request-header>.app-refresh-button{order:1;width:auto!important;margin:0!important;align-self:center!important}
+html[data-app-layout] #screen-tmc-request :is(.tmr-request-header .app-date-trigger,.tmr-request-header>.app-refresh-button,.tmr-request-actions>.btn){
+ box-sizing:border-box;height:36px!important;min-height:36px!important;padding:5px 9px!important;line-height:1.2
+}
+
+html[data-app-layout] #screen-tmc-requests-management .tmr-record.ii-tmr-issue-record{padding:0;border-radius:14px}
+#screen-tmc-requests-management .ii-tmr-issue-record>summary{min-height:46px;padding:6px 12px;box-sizing:border-box}
+.ii-tmr-issue-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+#screen-tmc-requests-management .ii-tmr-issue-meta .tmr-issue-badge{margin:0}
+.ii-tmr-issue-meta .tmr-issue-pending{background:color-mix(in srgb,#ffd600 16%,var(--card-bg));color:var(--text-main)}
+.ii-tmr-issue-record .tmr-delete-request{font-size:15px;line-height:1}
+.ii-tmr-issue-layout{
+ display:grid;grid-template-columns:minmax(194px,1fr) minmax(0,3.35fr);
+ border-top:1px solid var(--card-border);min-width:0
+}
+.ii-tmr-need{min-width:0;padding:12px;border-right:1px solid var(--card-border);background:var(--surface-dark)}
+#screen-tmc-requests-management .ii-tmr-need>summary{
+ display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:8px;
+ min-height:36px;box-sizing:border-box;padding:5px 9px;border:1px solid var(--card-border);
+ border-radius:9px;background:var(--card-bg);color:var(--accent-ink);list-style:none
+}
+#screen-tmc-requests-management .ii-tmr-need>summary>.dropdown-arrow{transform:none}
+#screen-tmc-requests-management .ii-tmr-need[open]>summary>.dropdown-arrow{transform:rotate(180deg)}
+.ii-tmr-need-count{font-size:12px;color:var(--text-secondary)}
+.ii-tmr-need-list{display:grid;gap:6px;margin:8px 0 0;max-height:360px;overflow:auto;min-width:0;padding:0}
+.ii-tmr-need-item{padding:7px 8px;border:1px solid var(--card-border);border-radius:8px;background:var(--card-bg);overflow-wrap:anywhere}
+.ii-tmr-need-item dt{font-size:12px;color:var(--text-secondary)}
+.ii-tmr-need-item dd{margin:0;font-size:13px;font-weight:650}
+.ii-tmr-fact,.ii-tmr-fact-section{display:grid;align-content:start;gap:12px;min-width:0}
+.ii-tmr-fact{padding:12px}
+.ii-tmr-fact p,.ii-tmr-issue-footer p{margin:0}
+.ii-tmr-fact-section + .ii-tmr-fact-section{border-top:1px solid var(--card-border);padding-top:12px}
+.ii-tmr-section-heading{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,284px);align-items:center;gap:12px
+}
+.ii-tmr-section-heading h4{margin:0;font-size:14px;line-height:1.3}
+html[data-app-layout] #screen-tmc-requests-management :is(.ii-tmr-section-heading,.ii-tmr-issue-footer)>.btn{
+ box-sizing:border-box;min-width:0;min-height:36px!important;height:auto!important;margin:0!important;
+ padding:6px 8px!important;font-size:12px!important;line-height:1.25;white-space:normal
+}
+.ii-tmr-issue-footer{
+ display:flex;align-items:center;justify-content:flex-end;gap:12px;
+ border-top:1px solid var(--card-border);padding:10px 12px
+}
+.ii-tmr-issue-footer .tmr-summary{margin-right:auto;font-size:12px}
+
+.ii-issue-batch{gap:12px;align-items:start;margin:0}
+.ii-issue-batch>.ii-issue-group{display:grid;gap:8px;padding:0;border:0;min-width:0}
+.ii-issue-group-title{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px;margin:0;padding:6px 8px;
+ border:1px solid color-mix(in srgb,var(--accent) 70%,var(--card-border));border-radius:9px;
+ background:color-mix(in srgb,var(--accent) 18%,var(--card-bg));color:var(--accent-ink);font-size:13px;box-sizing:border-box
+}
+.ii-issue-group>.ii-issue-device{
+ display:grid;gap:6px;padding:8px;margin:0;border:1px solid var(--card-border);border-radius:9px;background:var(--card-bg)
+}
+.ii-issue-device-model-row{display:flex;align-items:center;gap:8px;min-width:0}
+.ii-issue-device-model-row>.tmr-field{flex:1 1 auto}
+.ii-issue-device-fields{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:8px}
+.ii-issue-device[data-issue-mode=cable] .ii-issue-device-fields{grid-template-columns:minmax(0,1.4fr) minmax(50px,1fr)}
+.ii-issue-batch .ii-model-with-art{min-width:0}
+.ii-issue-batch .ii-tmr-model-choice .dropdown-select-btn>span:first-child{overflow-wrap:anywhere}
+.ii-tmr-item-remove{
+ position:relative;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--card-border);
+ border-radius:8px;background:var(--card-bg);color:var(--danger);cursor:pointer
+}
+.ii-tmr-item-remove::before,.ii-tmr-item-remove::after{
+ content:"";position:absolute;top:50%;left:50%;width:10px;height:2px;border-radius:1px;
+ background:currentColor;transform:translate(-50%,-50%) rotate(45deg);pointer-events:none
+}
+.ii-tmr-item-remove::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.ii-tmr-item-remove:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ii-tmr-issue-record .ii-issue-quantities{margin:0}
+.ii-tmr-issue-record .ii-issue-quantities>.tmr-quantity>span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ii-tmr-issue-record .ii-issue-quantities>.tmr-quantity>span>.ii-art-info{width:20px!important;min-width:20px;flex:0 0 20px;height:18px;font-size:13px}
+.ii-tmr-issue-record .tmr-quantity>input{padding-right:32px!important}
+.ii-tmr-issue-record .ii-tmr-material-remove{position:absolute;bottom:3px;right:1px;border:0;background:transparent}
+.ii-tmr-material-picker{display:grid;gap:8px;padding:8px;border:1px solid var(--card-border);border-radius:10px;background:var(--surface-dark)}
+.ii-tmr-material-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:214px;overflow:auto;padding:2px}
+.ii-tmr-material-option{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;padding:5px 8px;
+ border:1px solid var(--card-border);border-radius:8px;background:var(--card-bg);color:var(--text-main);
+ font:inherit;font-size:12px;text-align:left;cursor:pointer;overflow-wrap:anywhere
+}
+.ii-tmr-material-option:hover{border-color:var(--accent)}
+.ii-tmr-material-plus{flex:none;color:var(--accent-ink);font-size:18px}
+.ii-tmr-material-options>.tmr-empty{grid-column:1/-1}
+
+html[data-app-layout=mobile] #screen-tmc-request .tmr-request-schedule{display:grid;gap:3px}
+html[data-app-layout=mobile] .tmr-request-equipment-grid,
+html[data-app-layout=mobile] .tmr-request-material-grid,
+html[data-app-layout=mobile] .tmr-material-group:not([data-material-group=optics]) .tmr-request-material-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr))
+}
+html[data-app-layout=mobile] .tmr-request-cable{grid-column:1/-1}
+html[data-app-layout=mobile] .ii-tmr-issue-layout,
+html[data-app-layout=mobile] .ii-tmr-section-heading,
+html[data-app-layout=mobile] .ii-tmr-material-options{grid-template-columns:minmax(0,1fr)}
+html[data-app-layout=mobile] .ii-tmr-need{border:0;border-bottom:1px solid var(--card-border)}
+html[data-app-layout=mobile] #screen-tmc-requests-management .ii-tmr-need>summary{
+ background:color-mix(in srgb,#ffd600 22%,var(--card-bg));border-color:#b58d12;color:var(--text-main)
+}
+html[data-app-layout=mobile] .ii-tmr-issue-record .ii-issue-quantities{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-app-layout=mobile] .ii-tmr-issue-footer{flex-direction:column;align-items:stretch}
+
+html:has(#beelineModal[style*="display: flex"] .ii-tmr-issue-review){overflow:hidden}
+html[data-app-layout] #beelineModal:has(.ii-tmr-issue-review) .beeline-modal-card{
+ width:490px!important;max-height:calc(100dvh - 28px);overflow:hidden;padding:14px!important
+}
+html[data-app-layout] #beelineModal:has(.ii-tmr-issue-review) #beelineModalText{
+ display:flex;min-height:0;overflow:hidden;text-align:left
+}
+.ii-tmr-issue-review{display:flex;flex-direction:column;min-height:0;width:100%;gap:8px}
+.ii-tmr-issue-review>strong,.ii-tmr-issue-review>p{flex:none;margin:0}
+.ii-tmr-issue-review>p{font-size:12px}
+.ii-tmr-review-scroll{
+ min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+ border-radius:9px;padding-inline-end:4px
+}
+.ii-tmr-review-list{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.ii-tmr-review-list>li{padding:5px 8px;background:var(--surface-dark);border-radius:6px;overflow-wrap:anywhere}
+:is(.ii-tmr-review-scroll,.ii-tmr-need-list)::-webkit-scrollbar{width:8px}
+:is(.ii-tmr-review-scroll,.ii-tmr-need-list)::-webkit-scrollbar-track{background:var(--surface-dark);border-radius:8px}
+:is(.ii-tmr-review-scroll,.ii-tmr-need-list)::-webkit-scrollbar-thumb{
+ background:var(--accent);border:1px solid var(--surface-dark);border-radius:8px
+}
+@supports not selector(::-webkit-scrollbar){
+ :is(.ii-tmr-review-scroll,.ii-tmr-need-list){scrollbar-width:thin;scrollbar-color:var(--accent) var(--surface-dark)}
+}
+html[data-app-layout] #beelineModal #beelineModalButtons>.ii-tmr-review-actions>button.btn{
+ height:36px!important;min-height:36px!important;padding:4px 6px!important;font-size:12px!important;white-space:nowrap
+}
 </style>
 <style id="tmcIssueStatusFilterStyles">
 #screen-tmc-requests-management .tmr-issue-filter>.custom-dropdown{width:100%;margin:0}
@@ -11978,9 +12168,8 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".acui-picker-p
         if(!tmcContext&&iiTmrScanContext){scannedBatch=[];iiTmrScanContext=null;scannerIssueId='';}
         if (!['Старший Техник','Супервайзер','Владелец'].includes(currentUser?.role)) return;
         document.getElementById('iiTmrScannerActions')?.remove();const back=document.getElementById('scan-request-back');if(back)back.hidden=!iiTmrScanContext;switchScreen('screen-scanner');
-        initScannerDefaults();
+        initScannerDefaults(document.documentElement.dataset.appLayout === 'desktop');
         loadInstallersDropdown();
-        startScanner();
     }
 
     let allInstallersData = [];
@@ -12033,23 +12222,25 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".acui-picker-p
     }
 
     // Обрабатывает сканер Defaults.
-    function initScannerDefaults() {
+    function initScannerDefaults(manual = false) {
         const cameraSection = document.getElementById('camera-section');
         const manualBox = document.getElementById('manual-box');
         const toggleBtn = document.getElementById('toggle-camera-btn');
-        
-        if (cameraSection) cameraSection.style.display = 'flex';
-        if (manualBox) manualBox.style.display = 'none';
-        if (toggleBtn) toggleBtn.innerHTML = 'Внести вручную ⌨️';
+        const serialInput = document.getElementById('manual-serial-input');
+
+        if (cameraSection) cameraSection.style.display = manual ? 'none' : 'flex';
+        if (manualBox) manualBox.style.display = manual ? 'flex' : 'none';
+        if (toggleBtn) toggleBtn.textContent = manual ? 'Включить камеру 📷' : 'Внести вручную ⌨️';
+        if (serialInput) serialInput.value = '';
+        if (manual) stopScanner();
         setEquipmentMode('router');
         renderManualScannedRows();
+        if (manual) serialInput?.focus({preventScroll: true});
     }
-
     // Обрабатывает сканер.
     function startScanner() {
         const readerElement = document.getElementById('reader');
-        if (!readerElement) return;
-        if (isCameraRunning) return;
+        if (!readerElement || document.getElementById('camera-section')?.style.display === 'none' || isCameraRunning) return;
 
         // Небольшая задержка гарантирует, что элемент #reader успел отрисоваться и не скрыт display: none
         setTimeout(() => {
@@ -18599,7 +18790,7 @@ function tmrSetBusy(value){
  if(tmrUi.manager)iiTmrCreateToolbar_(root);
 }
 // Выполняет кабель выбор — модуль заявок ТМЦ.
-function tmrCablePicker(options,selected,disabled){const wrap=ctNode('div','custom-dropdown tmr-cable'),button=ctNode('button','dropdown-select-btn'),label=ctNode('span'),arrow=ctNode('span','dropdown-arrow','▼'),list=ctNode('div','dropdown-list');button.type='button';button.disabled=disabled;button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');list.setAttribute('role','listbox');list.setAttribute('aria-multiselectable','true');const values=new Set(selected||[]);function sync(){label.textContent=values.size?[...values].join(' · '):'Выберите наименования кабеля';list.querySelectorAll('[data-value]').forEach(b=>{const on=values.has(b.dataset.value);b.setAttribute('aria-selected',String(on));});}for(const name of [...new Set([...options,...selected])]){const item=ctNode('div','dropdown-item');item.tabIndex=0;item.onkeydown=e=>{if(e.target===item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();}};item.dataset.value=name;item.setAttribute('role','option');const check=ctNode('span','custom-checkbox');check.setAttribute('aria-hidden','true');item.append(check,ctNode('span','',name));const info=iiAssetInfo_(name);item.append(info);item.onclick=e=>{e.stopPropagation();values.has(name)?values.delete(name):values.add(name);sync();};list.append(item);}button.append(label,arrow);button.onclick=e=>{e.stopPropagation();const open=!wrap.classList.contains('open');document.querySelectorAll('.custom-dropdown.open').forEach(n=>setDropdownOpen(n,false));setDropdownOpen(wrap,open);button.setAttribute('aria-expanded',String(open));};wrap.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(wrap,false);button.focus();}};wrap.append(button,list);wrap.tmrValues=()=>[...values];sync();return wrap;}
+function tmrCablePicker(options,selected,disabled){const wrap=ctNode('div','custom-dropdown tmr-cable'),button=ctNode('button','dropdown-select-btn'),label=ctNode('span'),arrow=ctNode('span','dropdown-arrow','▼'),list=ctNode('div','dropdown-list');button.type='button';button.disabled=disabled;button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');list.setAttribute('role','listbox');list.setAttribute('aria-multiselectable','true');const values=new Set(selected||[]);function sync(){label.textContent=values.size?[...values].join(' · '):'Выберите наименования кабеля';list.querySelectorAll('[data-value]').forEach(b=>{const on=values.has(b.dataset.value);b.setAttribute('aria-selected',String(on));});}for(const name of [...new Set([...options,...selected])]){const item=ctNode('div','dropdown-item');item.tabIndex=0;item.onkeydown=e=>{if(e.target===item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();}};item.dataset.value=name;item.setAttribute('role','option');const check=ctNode('span','custom-checkbox');check.setAttribute('aria-hidden','true');item.append(check,ctNode('span','',name));const info=iiAssetInfo_(name);item.append(info);item.onclick=e=>{e.stopPropagation();if(button.disabled)return;values.has(name)?values.delete(name):values.add(name);sync();wrap.dispatchEvent(new Event('tmr-cables-changed'));};list.append(item);}button.append(label,arrow);button.onclick=e=>{e.stopPropagation();const open=!wrap.classList.contains('open');document.querySelectorAll('.custom-dropdown.open').forEach(n=>setDropdownOpen(n,false));setDropdownOpen(wrap,open);button.setAttribute('aria-expanded',String(open));};wrap.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(wrap,false);button.focus();}};wrap.append(button,list);wrap.tmrValues=()=>[...values];sync();return wrap;}
 // Выполняет поле — модуль заявок ТМЦ.
 function tmrField(label,value,readonly=false){const wrap=ctNode('label','tmr-field'),input=ctNode('input');input.value=value||'';input.readOnly=readonly;wrap.append(ctNode('span','',label),input);if(iiAssetId_(label)){wrap.classList.add('ii-art-quantity');wrap.append(iiAssetInfo_(label));}return {wrap,input};}
 // Выполняет интерфейс форма — модуль заявок ТМЦ.
@@ -18635,13 +18826,95 @@ function tmrIssueStatusFilter(initial,onchange){
  dropdown.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();setDropdownOpen(dropdown,false);trigger.focus();}else if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();event.stopPropagation();setDropdownOpen(dropdown,true);const buttons=[...list.querySelectorAll('button')],index=buttons.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?buttons.length-1:index<0?options.findIndex(o=>o[0]===value):(index+(event.key==='ArrowUp'?-1:1)+buttons.length)%buttons.length;buttons[next]?.focus();}else if(event.key==='Tab')setDropdownOpen(dropdown,false);};
  field.append(ctNode('span','','Состояние выдачи'),dropdown);field.tmrValue=()=>value;field.tmrReset=()=>{value='pending';sync();setDropdownOpen(dropdown,false);};sync();return field;
 }
-function tmrRenderBeforeWarehouse(){const root=tmrScreen(tmrUi.manager),content=root.querySelector('.tmr-content'),data=tmrUi.data;if(tmrUi.manager){iiRenderTmrManagement(root,data);return;}root.querySelector('.tmr-management-filters')?.remove();content.replaceChildren();if(!data)return;const info=ctNode('div','tmr-info');info.append(ctNode('strong','',data.city),ctNode('p','','Заявки: понедельник и четверг, 09:00–21:00. Выдача: вторник и пятница. Кабель выбирается по наименованию, без количества. Оборудование и расходные материалы укажите в нужном вам количестве.'));content.append(info);if(!tmrUi.manager){const form=tmrUiForm(data.current,!data.editable),actions=ctNode('div','tmr-request-actions'),historyButton=ctNode('button','btn main-btn','Мои заявки ▼'),save=ctNode('button','btn main-btn',data.current?'💾 Сохранить изменения':'📨 Подать заявку');const header=root.querySelector('.tmr-toolbar');header.classList.add('tmr-request-header');header.querySelector('.tmr-form-date')?.remove();header.append(form.tmrDate);save.type='button';save.disabled=!data.editable;save.onclick=()=>{try{tmrSave('save',{version:data.current?.version||0,values:tmrUiValidate(form.tmrValues())});}catch(e){tmrUiMessage(e.message,true);}};content.append(form,ctNode('p','tmr-summary',data.editable?'До 21:00 изменения сохраняются в этой же заявке. После сохранения руководство получит уведомление.':'Приём заявок закрыт. Форма доступна по понедельникам и четвергам с 09:00 до 21:00 по времени города.'),actions);actions.append(save,historyButton);if(data.current){content.append(ctNode('p','tmr-summary','Выдача: '+tmrDayLabel(data.current.issueDate)));tmrStatusChips(content,data.current);}const history=ctNode('div','tmr-history');history.id='tmrRequestHistory';history.hidden=true;historyButton.type='button';historyButton.setAttribute('aria-controls',history.id);historyButton.setAttribute('aria-expanded','false');historyButton.onclick=()=>{history.hidden=!history.hidden;historyButton.setAttribute('aria-expanded',String(!history.hidden));historyButton.textContent=history.hidden?'Мои заявки ▼':'Мои заявки ▲';};for(const item of data.items.filter(item=>item.login===currentUser.dwLogin.toLowerCase())){const card=ctNode('details','tmr-record'),summary=ctNode('summary');summary.append(ctNode('strong','',tmrDayLabel(item.date)+' · Выдача '+tmrDayLabel(item.issueDate)),ctNode('span','dropdown-arrow','▼'));card.append(summary,ctNode('p','tmr-summary',tmrUiSummary(item)));tmrStatusChips(card,item);history.append(card);}if(!data.items.length)history.append(ctNode('p','tmr-empty','Заявок пока нет.'));content.append(history);}else{const filters=tmrUi.issueFilters||(tmrUi.issueFilters={status:'pending',date:''}),toolbar=ctNode('div','tmr-toolbar'),search=tmrStaffFilter(()=>draw()),date=tmrField('Дата заявки',''),issueStatus=tmrIssueStatusFilter(filters.status,()=>{filters.status=issueStatus.tmrValue();draw();}),clear=ctNode('button','btn danger-btn tmr-reset-filter','Сбросить фильтры'),list=ctNode('div');date.input.type='date';date.input.value=filters.date||'';clear.type='button';toolbar.classList.add('tmr-management-filters');const staffField=ctNode('div','tmr-field tmr-staff-label'),staffLabel=ctNode('span','','ФИО монтажника');staffLabel.id='tmrStaffFilterLabel';search.querySelector('input').setAttribute('aria-labelledby',staffLabel.id);staffField.append(staffLabel,search);toolbar.append(staffField,date.wrap,issueStatus,clear);content.append(toolbar,list);tmrPositionManagementFilters(root);function draw(){list.replaceChildren();const rows=data.items.filter(item=>tmrIssueMatches(item,issueStatus.tmrValue())&&(!date.input.value||item.date===date.input.value)&&search.tmrMatches(item));if(!rows.length)list.append(ctNode('p','tmr-empty','Заявки не найдены. Измените фильтры.'));for(const item of rows){const card=ctNode('details','tmr-record'),summary=ctNode('summary'),requestDate=ctNode('time','tmr-record-date',tmrDayLabel(item.date));card.dataset.tmrId=String(item.id);requestDate.dateTime=item.date;requestDate.title='Дата заявки: '+tmrDayLabel(item.date);const heading=ctNode('strong','',item.name),state=tmrIssueState(item);heading.append(ctNode('span','tmr-issue-badge tmr-issue-'+state,{pending:'Не выдано',issued:'Выдано',cancelled:'Отменено'}[state]));summary.append(heading,requestDate,ctNode('span','dropdown-arrow','▼'));card.append(summary);tmrStatusChips(card,item);const form=tmrUiForm(item,false),actions=ctNode('div','tmr-actions');for(const [op,label,done] of [['managerSave','💾 Сохранить состав',false],['oneC','✅ Оформлено в 1С',item.oneC],['entered','✅ Оформил в таблицу: Да',item.entered]]){const button=ctNode('button','btn '+(done?'action-btn':'main-btn')+' tmr-action-'+op,label);button.dataset.tmrOperation=op;button.type='button';button.disabled=done;button.onclick=()=>{try{const values=tmrUiValidate(form.tmrValues());if(op!=='managerSave'&&JSON.stringify(values)!==JSON.stringify({cables:item.cables,quantities:item.quantities})){tmrUiMessage('Сначала сохраните изменённый состав заявки, затем отметьте оформление.',true);return;}tmrSave(op,{id:item.id,version:item.version,...(op==='managerSave'?{values}: {})});}catch(e){tmrUiMessage(e.message,true);}};actions.append(button);}card.append(form,actions,ctNode('p','tmr-summary','Выдача: '+tmrDayLabel(item.issueDate)));list.append(card);}}date.input.onchange=()=>{filters.date=date.input.value;draw();};clear.onclick=()=>{search.tmrReset();date.input.value='';filters.date='';issueStatus.tmrReset();filters.status='pending';draw();};draw();if(typeof mountAppCalendars==='function')mountAppCalendars();}tmrUiMessage('Данные загружены');}
-// Выполняет статус Chips — модуль заявок ТМЦ.
+function tmrRenderBeforeWarehouse(){
+    const root = tmrScreen(tmrUi.manager);
+    const data = tmrUi.data;
+    if (tmrUi.manager) {
+        iiRenderTmrManagement(root, data);
+        return;
+    }
+
+    const content = root.querySelector('.tmr-content');
+    const toolbar = root.querySelector('.tmr-toolbar');
+    content.replaceChildren();
+    toolbar.querySelector('.tmr-form-date')?.remove();
+    if (!data) return;
+
+    const schedule = ctNode('div', 'tmr-info tmr-request-schedule');
+    schedule.append(
+        ctNode('strong', '', data.city),
+        ctNode('span', '', 'Заявки · Пн и Чт, 09:00–21:00'),
+        ctNode('span', '', 'Выдача · Вт и Пт')
+    );
+
+    const form = tmrUiForm(data.current, !data.editable);
+    toolbar.classList.add('tmr-request-header');
+    toolbar.prepend(form.tmrDate);
+
+    const actions = ctNode('div', 'tmr-request-actions');
+    const historyButton = ctNode('button', 'btn action-btn', 'Мои заявки ▼');
+    const save = ctNode('button', 'btn main-btn', data.current ? '💾 Сохранить изменения' : '📨 Подать заявку');
+    save.type = historyButton.type = 'button';
+    save.disabled = !data.editable;
+    save.onclick = () => {
+        const invalid = form.querySelector('input[type="number"]:invalid');
+        if (invalid) {
+            const group = invalid.closest('.tmr-material-group');
+            if (group) group.open = true;
+            invalid.reportValidity();
+            return;
+        }
+        try {
+            tmrSave('save', {version: data.current?.version || 0, values: tmrUiValidate(form.tmrValues())});
+        } catch (error) {
+            tmrUiMessage(error.message, true);
+        }
+    };
+    actions.append(historyButton, save);
+
+    const hint = ctNode('p', 'tmr-summary', data.editable
+        ? 'До 21:00 изменения сохраняются в этой же заявке. После сохранения руководство получит уведомление.'
+        : 'Приём заявок закрыт. Форма доступна по понедельникам и четвергам с 09:00 до 21:00 по времени города.');
+    content.append(schedule, form, hint, actions);
+
+    if (data.current) {
+        const status = ctNode('div', 'tmr-request-current');
+        status.append(ctNode('span', '', 'Выдача: ' + tmrDayLabel(data.current.issueDate)));
+        tmrStatusChips(status, data.current);
+        content.append(status);
+    }
+
+    const history = ctNode('div', 'tmr-history');
+    history.id = 'tmrRequestHistory';
+    history.hidden = true;
+    historyButton.setAttribute('aria-controls', history.id);
+    historyButton.setAttribute('aria-expanded', 'false');
+    historyButton.onclick = () => {
+        history.hidden = !history.hidden;
+        historyButton.setAttribute('aria-expanded', String(!history.hidden));
+        historyButton.textContent = history.hidden ? 'Мои заявки ▼' : 'Мои заявки ▲';
+    };
+    const login = String(currentUser?.dwLogin || '').toLowerCase();
+    for (const item of data.items.filter(item => item.login === login)) {
+        const card = ctNode('details', 'tmr-record');
+        const summary = ctNode('summary');
+        summary.append(
+            ctNode('strong', '', tmrDayLabel(item.date) + ' · Выдача ' + tmrDayLabel(item.issueDate)),
+            ctNode('span', 'dropdown-arrow', '▼')
+        );
+        card.append(summary, ctNode('p', 'tmr-summary', tmrUiSummary(item)));
+        tmrStatusChips(card, item);
+        history.append(card);
+    }
+    if (!history.childElementCount) history.append(ctNode('p', 'tmr-empty', 'Заявок пока нет.'));
+    content.append(history);
+    mountAppCalendars();
+}
 function tmrStatusChips(root,item){root.append(ctNode('span','tmr-chip'+(item.issued?' done':''),item.issued?'Выдано':'Не выдано'));if(item.actual?.by&&item.issued)root.append(ctNode('p','tmr-summary','Выдал: '+item.actual.by+' · '+item.actual.date));}
 // Сохраняет операцию — модуль заявок ТМЦ.
 async function tmrSave(op,fields){if(tmrUi.busy)return;const owner=tmrOwner();if(!tmrUi.pending)tmrUi.pending={op,fields:{...JSON.parse(JSON.stringify(fields||{})),requestId:ctRequestId()}};const pending=tmrUi.pending;tmrSetBusy(true);tmrUiMessage('Сохраняем заявку…',false,true);try{const data=await tmrApi(pending.op,pending.fields);if(owner!==tmrOwner())return;tmrUi.pending=null;tmrUi.data=data;if(pending.op==='createAndIssue'){tmrUi.createDraft=null;tmrUi.openId='direct_'+pending.fields.requestId;tmrUi.issueFilters={status:'all',date:''};}tmrRender();tmrUiMessage(data.warning||'✅ Заявка сохранена. Уведомления поставлены в очередь Telegram.');}catch(e){if(owner!==tmrOwner())return;if(e.confirmed)tmrUi.pending=null;tmrUiMessage(e.message+(e.confirmed?'':' Результат не подтверждён. Нажмите «Проверить сохранение» — операция повторится с тем же ID.'),true);}finally{if(owner===tmrOwner()){tmrSetBusy(false);if(tmrUi.pending){const root=tmrScreen(tmrUi.manager);root.querySelectorAll('.tmr-content button,.tmr-content input').forEach(n=>n.disabled=true);const retry=ctNode('button','btn main-btn','🔄 Проверить сохранение');retry.type='button';retry.onclick=()=>{retry.remove();tmrSave(pending.op,pending.fields);};root.querySelector('.tmr-state').append(retry);}}}}
 // Получает операцию — модуль заявок ТМЦ.
-async function tmrLoad(){if(tmrUi.busy||tmrUi.pending)return;const owner=tmrOwner();tmrSetBusy(true);tmrUiMessage('Загружаем заявки…',false,true);try{const data=await tmrApi('list');if(owner!==tmrOwner())return;tmrUi.owner=owner;tmrUi.data=data;tmrRender();tmrUiMessage('Данные загружены');}catch(e){if(owner===tmrOwner())tmrUiMessage(e.message,true);}finally{if(owner===tmrOwner())tmrSetBusy(false);}}
+async function tmrLoad(){if(tmrUi.busy||tmrUi.pending)return;const owner=tmrOwner();tmrSetBusy(true);tmrUiMessage('Загружаем заявки…',false,true);try{const data=await tmrApi('list');if(owner!==tmrOwner())return;tmrUi.owner=owner;tmrUi.data=data;tmrRender();tmrUiMessage(tmrUi.manager?'Данные загружены':'');}catch(e){if(owner===tmrOwner())tmrUiMessage(e.message,true);}finally{if(owner===tmrOwner())tmrSetBusy(false);}}
 // Показывает ТМЦ запрос.
 async function openTmcRequest(){return tmrOpen(false);}
 // Показывает ТМЦ Requests руководство.
@@ -18841,7 +19114,91 @@ function vsInitUi(){document.getElementById('tr-reportType')?.addEventListener('
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vsInitUi);else vsInitUi();
 
 function renderMyEquipment(items,consumables=[]){renderMyEquipmentBeforeWarehouse(items);return vsRenderConsumables(document.getElementById('myEquipmentList'),consumables);}
-function tmrUiForm(item,disabled){disabled=disabled||!!(item?.oneC||item?.entered||item?.cancelled);const grid=ctNode('div','tmr-grid tmr-request-grid'),data=tmrUi.data,date=tmrField('',item?.date||data.today,true);date.wrap.classList.add('tmr-form-date');if(!tmrUi.manager){date.wrap.querySelector('span').remove();date.input.type='date';date.input.min=date.input.max=date.input.value;date.input.setAttribute('aria-label','Дата заявки');date.input.classList.add('tmr-request-calendar');grid.append(date.wrap);}const cable=tmrCablePicker(data.cableOptions,item?.cables||[],disabled),cableLabel=ctNode('div','tmr-field tmr-cable');cableLabel.append(ctNode('span','','Наименование кабеля'),cable);grid.append(cableLabel);const inputs={},fields=[...TMR_UI_FIELDS.slice(0,2),...iiTmrMaterialFields()];for(const [key,label] of fields){const unit=VS_UI_FIELDS.find(f=>f[0]===key)?.[2]||'шт.',field=tmrField(label+' · '+unit,item?.quantities[key]||'');field.wrap.classList.add('tmr-quantity');field.input.type='number';field.input.inputMode='numeric';field.input.min='0';field.input.max='999999';field.input.step='1';field.input.placeholder='0';field.input.disabled=disabled;inputs[key]=field.input;grid.append(field.wrap);}grid.tmrDate=date.wrap;grid.tmrValues=()=>({cables:cable.tmrValues(),quantities:Object.fromEntries(TMR_UI_FIELDS.map(([key])=>[key,inputs[key].value===''?0:Number(inputs[key].value)]))});return grid;}
+function tmrQuantityField(label, unit, value, disabled = false) {
+    const field = tmrField(label + ' · ' + unit, value);
+    field.wrap.classList.add('tmr-quantity');
+    field.input.type = 'number';
+    field.input.inputMode = 'numeric';
+    field.input.min = '0';
+    field.input.max = '999999';
+    field.input.step = '1';
+    field.input.placeholder = '0';
+    field.input.disabled = disabled;
+    const highlight = () => field.input.classList.toggle('ii-issue-filled', Number(field.input.value) > 0);
+    field.input.addEventListener('input', highlight);
+    highlight();
+    return field;
+}
+
+function tmrUiForm(item, disabled) {
+    const locked = disabled || !!(item?.oneC || item?.entered || item?.cancelled);
+    const data = tmrUi.data;
+    const form = ctNode('div', 'tmr-grouped-form');
+    const date = tmrField('', item?.date || data.today, true);
+    date.wrap.classList.add('tmr-form-date');
+    date.wrap.firstElementChild.remove();
+    date.input.type = 'date';
+    date.input.min = date.input.max = date.input.value;
+    date.input.setAttribute('aria-label', 'Дата заявки');
+    date.input.classList.add('tmr-request-calendar');
+
+    const cable = tmrCablePicker(data.cableOptions, item?.cables || [], locked);
+    const cableField = ctNode('div', 'tmr-field tmr-request-cable');
+    const cableButton = cable.querySelector('.dropdown-select-btn');
+    cableButton.setAttribute('aria-label', 'Наименование кабеля');
+    const markCable = () => cableButton.classList.toggle('ii-issue-filled', cable.tmrValues().length > 0);
+    cable.addEventListener('tmr-cables-changed', markCable);
+    markCable();
+    cableField.append(ctNode('span', '', '🔌 Наименование кабеля'), cable);
+
+    const inputs = {};
+    const values = item?.quantities || {};
+    const equipment = ctNode('section', 'tmr-request-equipment');
+    const equipmentGrid = ctNode('div', 'tmr-request-equipment-grid');
+    equipmentGrid.append(cableField);
+    for (const [key, label] of [['routers', '🛜 Роутеры'], ['stbs', '📺 Приставки']]) {
+        const field = tmrQuantityField(label, 'шт.', values[key], locked);
+        inputs[key] = field.input;
+        equipmentGrid.append(field.wrap);
+    }
+    equipment.append(ctNode('h3', '', 'Оборудование и кабель'), equipmentGrid);
+
+    const materials = ctNode('section', 'tmr-request-materials');
+    materials.append(ctNode('h3', '', 'Расходные материалы'));
+    const fields = new Map(iiTmrMaterialFields().map(([key, label, unit]) => [key, {label, unit}]));
+    for (const [index, group] of II_TMR_MATERIAL_GROUPS.entries()) {
+        const details = ctNode('details', 'tmr-material-group');
+        details.dataset.materialGroup = group.id;
+        details.open = index === 0 && document.documentElement.dataset.appLayout === 'desktop';
+        const summary = ctNode('summary');
+        const counter = ctNode('span', 'tmr-material-counter');
+        summary.append(ctNode('strong', '', group.title), counter, ctNode('span', 'dropdown-arrow', '▼'));
+        const grid = ctNode('div', 'tmr-request-material-grid');
+        for (const key of group.keys) {
+            const {label, unit} = fields.get(key);
+            const field = tmrQuantityField(label, unit, values[key], locked);
+            inputs[key] = field.input;
+            grid.append(field.wrap);
+        }
+        const sync = () => {
+            const filled = group.keys.filter(key => Number(inputs[key].value) > 0).length;
+            counter.textContent = filled ? 'Заполнено ' + filled : 'Пусто';
+            counter.classList.toggle('has-quantities', filled > 0);
+        };
+        grid.addEventListener('input', sync);
+        sync();
+        details.append(summary, grid);
+        materials.append(details);
+    }
+
+    form.append(equipment, materials);
+    form.tmrDate = date.wrap;
+    form.tmrValues = () => ({
+        cables: cable.tmrValues(),
+        quantities: Object.fromEntries(TMR_UI_FIELDS.map(([key]) => [key, Number(inputs[key].value)]))
+    });
+    return form;
+}
 function tmrRender(){tmrRenderBeforeWarehouse();vsAfterTmrRender();}
 function vsWatchTmrCards(){for(const id of ['screen-tmc-requests-management','screen-tmc-request']){const root=document.getElementById(id);if(root)new MutationObserver(()=>{if(tmrUi.manager&&root.id==='screen-tmc-requests-management')vsAfterTmrRender();}).observe(root,{childList:true,subtree:true});}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vsWatchTmrCards);else vsWatchTmrCards();
@@ -20523,10 +20880,29 @@ function iiSyncRemoteImage(){
 </script><script id="iiUnifiedTmcIssue">
 let iiTmrScanContext=null;
 const iiTmrDrafts=new Map();
-const II_TMR_MATERIAL_KEYS=["clips", "connectors", "ties", "tape", "uy2", "heatShrinkSmall", "heatShrinkLarge", "cc1015", "cc2010", "cc4025", "cc6040", "dowels", "extCorner", "intCorner", "turnCorner", "tail", "wallIn", "optMeters", "fast", "soc", "kdzs", "adapter", "ftthClip"];
+const II_TMR_MATERIAL_GROUPS = [
+    {id: 'basic', title: '🧰 Основные расходники', keys: ['clips', 'connectors', 'ties', 'tape', 'uy2', 'heatShrinkSmall', 'heatShrinkLarge']},
+    {id: 'channels', title: '🛠️ Кабель-канал и крепёж', keys: ['cc1015', 'cc2010', 'cc4025', 'cc6040', 'dowels', 'extCorner', 'intCorner']},
+    {id: 'optics', title: '🔌 Оптика и FTTH', keys: ['turnCorner', 'tail', 'wallIn', 'optMeters', 'fast', 'soc', 'kdzs', 'adapter', 'ftthClip']}
+];
+const II_TMR_MATERIAL_KEYS = II_TMR_MATERIAL_GROUPS.flatMap(group => group.keys);
 function iiTmrMaterialFields(){return II_TMR_MATERIAL_KEYS.map(key=>VS_UI_FIELDS.find(field=>field[0]===key));}
 
-function iiTmrDraft(item){const key=tmrOwner()+'|'+item.id+'|'+item.version;if(!iiTmrDrafts.has(key)){const actual=item.actual||{},source=actual.cancelled&&actual.cancelVersion===item.version?actual:null;iiTmrDrafts.set(key,{version:item.version,batchData:source?.batchData?.map(i=>({...i}))||[],quantities:{...(source?.quantities||item.quantities)}});}return iiTmrDrafts.get(key);}
+function iiTmrDraft(item) {
+    const key = tmrOwner() + '|' + item.id + '|' + item.version;
+    if (!iiTmrDrafts.has(key)) {
+        const actual = item.actual;
+        const source = actual?.cancelled && actual.cancelVersion === item.version ? actual : null;
+        const quantities = {...(source?.quantities || item.requested?.quantities || item.quantities)};
+        iiTmrDrafts.set(key, {
+            version: item.version,
+            batchData: source?.batchData?.map(device => ({...device})) || [],
+            quantities,
+            materialKeys: new Set(II_TMR_MATERIAL_KEYS.filter(material => Number(quantities[material]) > 0))
+        });
+    }
+    return iiTmrDrafts.get(key);
+}
 function iiBeginTmrScan(item,draft){
  iiTmrScanContext={owner:tmrOwner(),id:item.id,version:item.version,draft};scannerIssueId='';
  scannedBatch=draft.batchData.map(i=>({type:i.mode,code:i.serial,model:sxDisplayModel_(i.model||''),fullText:i.serial,cableName:i.cableName||i.model||'',meters:i.meters||0,metersEdited:i.metersEdited===true}));
@@ -20564,18 +20940,92 @@ function iiTmrModelChoice(mode,current,readonly,onChange){
 }
 document.addEventListener('click',event=>document.querySelectorAll('.ii-tmr-model-choice.open').forEach(dropdown=>{if(!dropdown.contains(event.target))setDropdownOpen(dropdown,false);}));
 
-function iiRenderIssueBatch(host,item,draft,readonly=false){
- const list=ctNode('div','ii-issue-batch');host.append(list);
- function draw(){list.replaceChildren();for(const [mode,title] of [['router','Роутеры'],['stb','Приставки'],['cable','Кабель']]){const rows=draft.batchData.filter(i=>i.mode===mode),group=ctNode('details','ii-issue-group');group.open=rows.length>0;group.append(ctNode('summary','',title+' · '+rows.length));for(const device of rows){
-  const line=ctNode('div','ii-issue-device'),sn=tmrField('Серийный номер',device.serial,readonly);let meters;
-  sn.input.oninput=()=>device.serial=sn.input.value.trim().toUpperCase().replace(/\s+/g,'');sn.input.onchange=()=>sn.input.value=device.serial;
-  const model=iiTmrModelChoice(mode,device.model||device.cableName||'',readonly,value=>{
-   const changed=value!==(device.model||device.cableName||'');device.model=value;if(mode==='cable'){device.cableName=value;const length=Number(tmrUi.data?.cableMeters?.[value]??ctIssueCableOptions().find(option=>option.name===value)?.meters);if(changed&&Number.isFinite(length)&&length>0){device.meters=length;device.metersEdited=false;if(meters)meters.input.value=String(length);}}
-  });line.dataset.issueMode=mode;line.append(sn.wrap,model.wrap);
-  if(mode==='cable'){meters=tmrField('Метраж',device.meters,readonly);meters.input.type='number';meters.input.min='0';meters.input.step='any';meters.input.oninput=()=>{device.meters=Number(meters.input.value);device.metersEdited=true;};line.append(meters.wrap);}
-  if(!readonly){const remove=ctNode('button','btn danger-btn ii-issue-remove','×');remove.type='button';remove.title='Удалить из выдачи';remove.setAttribute('aria-label','Удалить из выдачи '+device.serial);remove.onclick=()=>{draft.batchData=draft.batchData.filter(i=>i!==device);draw();};line.append(remove);}group.append(line);
- }list.append(group);}}
- draw();
+function iiTmrItemRemove(label, className, onClick) {
+    const button = ctNode('button', 'ii-tmr-item-remove ' + className);
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.onclick = onClick;
+    return button;
+}
+
+function iiRenderIssueBatch(host, draft, readonly = false, onChange = () => {}) {
+    const grid = ctNode('div', 'ii-issue-batch');
+    host.append(grid);
+
+    function draw() {
+        grid.replaceChildren();
+        for (const [mode, title, modelLabel] of [
+            ['router', '🛜 Роутеры', 'Модель роутера'],
+            ['stb', '📺 Приставки', 'Модель приставки'],
+            ['cable', '🔌 Кабель', 'Наименование кабеля']
+        ]) {
+            const devices = draft.batchData.filter(device => device.mode === mode);
+            if (!devices.length) continue;
+
+            const group = ctNode('section', 'ii-issue-group');
+            const heading = ctNode('h5', 'ii-issue-group-title');
+            heading.append(ctNode('span', '', title), ctNode('strong', '', String(devices.length)));
+            group.append(heading);
+
+            for (const device of devices) {
+                const card = ctNode('div', 'ii-issue-device');
+                const modelRow = ctNode('div', 'ii-issue-device-model-row');
+                const fields = ctNode('div', 'ii-issue-device-fields');
+                card.dataset.issueMode = mode;
+                let meters;
+                const serial = tmrField('Серийный номер', device.serial, readonly);
+                serial.input.oninput = () => { device.serial = deviceInputSerial(serial.input.value); };
+                serial.input.onchange = () => { serial.input.value = device.serial; };
+                fields.append(serial.wrap);
+
+                if (mode === 'cable') {
+                    meters = tmrField('Метраж · м', device.meters, readonly);
+                    meters.input.type = 'number';
+                    meters.input.min = '0';
+                    meters.input.step = 'any';
+                    meters.input.inputMode = 'decimal';
+                    meters.input.oninput = () => {
+                        device.meters = Number(meters.input.value);
+                        device.metersEdited = true;
+                    };
+                    fields.append(meters.wrap);
+                }
+
+                const model = iiTmrModelChoice(mode, device.model || device.cableName || '', readonly, value => {
+                    const changed = value !== (device.model || device.cableName || '');
+                    device.model = value;
+                    if (mode === 'cable') {
+                        device.cableName = value;
+                        const length = Number(tmrUi.data?.cableMeters?.[value] ?? ctIssueCableOptions().find(option => option.name === value)?.meters);
+                        if (changed && Number.isFinite(length) && length > 0) {
+                            device.meters = length;
+                            device.metersEdited = false;
+                            meters.input.value = String(length);
+                        }
+                    }
+                });
+                model.wrap.firstElementChild.textContent = modelLabel;
+                modelRow.append(model.wrap);
+
+                if (!readonly) {
+                    modelRow.append(iiTmrItemRemove('Убрать ' + device.serial + ' из выдачи', 'ii-tmr-device-remove', () => {
+                        draft.batchData = draft.batchData.filter(row => row !== device);
+                        draw();
+                        onChange();
+                        host.querySelector('.ii-tmr-scan-button')?.focus({preventScroll: true});
+                    }));
+                }
+                card.append(modelRow, fields);
+                group.append(card);
+            }
+
+            grid.append(group);
+        }
+        grid.hidden = !grid.childElementCount;
+    }
+
+    draw();
 }
 function iiTmrCreateToolbar_(root){
  const header=root.querySelector('.card>.tmr-toolbar');if(!header)return;let actions=header.querySelector('.tmr-management-actions');
@@ -20600,7 +21050,7 @@ function iiTmrPersonPicker_(people,draft){
 function iiTmrCreateForm_(host,data){
  const draft=tmrUi.createDraft;if(!draft)return;const card=ctNode('section','tmr-record ii-tmr-create-form'),title=ctNode('h3','','Создать и выдать ТМЦ'),fields=ctNode('div','ii-tmr-create-fields'),date=tmrField('Дата заявки',draft.date),message=ctNode('p','tmr-state');card.dataset.tmrId=draft.id;date.input.type='date';date.input.onchange=()=>draft.date=date.input.value;fields.append(iiTmrPersonPicker_(data.staff||[],draft),date.wrap);card.append(title,fields);
  const materials=ctNode('div','tmr-grid ii-issue-quantities');for(const [key,label,unit] of iiTmrMaterialFields()){const field=tmrField(label+' · '+unit,draft.quantities[key]||'');field.input.type='number';field.input.min='0';field.input.max='999999';field.input.step='1';field.input.placeholder='Не выдаётся';field.input.oninput=()=>draft.quantities[key]=field.input.value===''?0:Number(field.input.value);materials.append(field.wrap);}card.append(materials);
- const scan=ctNode('button','btn action-btn ii-tmr-add-devices','📷 Добавить оборудование и кабель'),batch=ctNode('div');scan.type='button';scan.setAttribute('aria-label','Добавить роутеры, приставки и кабель');scan.onclick=()=>iiBeginTmrScan(draft,draft);card.append(scan,batch);iiRenderIssueBatch(batch,draft,draft);
+ const scan=ctNode('button','btn action-btn ii-tmr-add-devices','📷 Добавить оборудование и кабель'),batch=ctNode('div');scan.type='button';scan.setAttribute('aria-label','Добавить роутеры, приставки и кабель');scan.onclick=()=>iiBeginTmrScan(draft,draft);card.append(scan,batch);iiRenderIssueBatch(batch,draft);
  const actions=ctNode('div','common-nav-row'),cancel=ctNode('button','btn danger-btn','❌ Отменить'),issue=ctNode('button','btn main-btn','✅ Выдать');cancel.type=issue.type='button';cancel.onclick=()=>{if(tmrUi.pending)return;tmrUi.createDraft=null;tmrRender();};issue.onclick=()=>{
   message.textContent='';if(!(data.staff||[]).some(p=>p.login===draft.personLogin)){message.textContent='Выберите сотрудника из списка';return;}if(!draft.date){message.textContent='Укажите дату заявки';return;}
   for(const [key,label] of iiTmrMaterialFields()){const n=Number(draft.quantities[key]||0);if(!Number.isSafeInteger(n)||n<0||n>999999){message.textContent=label+': проверьте количество';return;}}
@@ -20608,27 +21058,338 @@ function iiTmrCreateForm_(host,data){
   tmrSave('createAndIssue',{targetLogin:draft.personLogin,date:draft.date,values:{quantities:draft.quantities},batchData:draft.batchData});
  };actions.append(cancel,issue);card.append(message,actions);host.append(card);if(typeof mountAppCalendars==='function')mountAppCalendars();
 }
-function iiRenderTmrManagement(root,data){
- root.querySelector('.tmr-management-filters')?.remove();const content=root.querySelector('.tmr-content');content.replaceChildren();iiTmrCreateToolbar_(root);if(!data)return;iiTmrCreateForm_(content,data);const validDrafts=new Set(data.items.map(i=>tmrOwner()+'|'+i.id+'|'+i.version));for(const key of iiTmrDrafts.keys())if(!validDrafts.has(key))iiTmrDrafts.delete(key);
- const info=ctNode('div','tmr-info','Заполните фактический состав выдачи. Подтверждение сразу записывает оборудование и расходники; сотрудник получит одно личное уведомление.');content.append(info);
- const filters=tmrUi.issueFilters||(tmrUi.issueFilters={status:'pending',dates:[]}),toolbar=ctNode('div','tmr-toolbar tmr-management-filters'),list=ctNode('div','tmr-record-list'),search=tmrStaffFilter(draw);
- const date=appDateFilter('Дата заявки',filters.dates,dates=>{filters.dates=dates;draw();}),dateField=ctNode('div','tmr-field tmr-date-filter');
- dateField.append(ctNode('span','','Дата заявки'),date.wrap);
- const state=tmrIssueStatusFilter(filters.status,()=>{filters.status=state.tmrValue();draw();}),clear=ctNode('button','btn danger-btn tmr-reset-filter','Сбросить фильтры');clear.type='button';
- clear.onclick=()=>{closeAppCalendar();search.tmrReset();date.set([]);filters.dates=[];state.tmrReset();filters.status='pending';draw();};toolbar.append(search,dateField,state,clear);content.append(toolbar,list);tmrPositionManagementFilters(root);
- function draw(){list.replaceChildren();for(const item of data.items.filter(i=>tmrIssueMatches(i,state.tmrValue())&&appDateFilterMatches(i.date,filters.dates)&&search.tmrMatches(i))){
-  const card=ctNode('details','tmr-record'),summary=ctNode('summary');card.dataset.tmrId=item.id;if(tmrUi.openId===item.id)card.open=true;summary.append(ctNode('strong','tmr-record-name',item.name),ctNode('span','tmr-record-date',tmrDayLabel(item.date)+' · '+(item.issued?'Выдано':'Не выдано')));if(!item.issued){const remove=ctNode('button','tmr-delete-request','✕');remove.type='button';remove.setAttribute('aria-label','Удалить потребность: '+item.name);remove.onclick=event=>{event.preventDefault();event.stopPropagation();if(tmrUi.busy)return;ctConfirm('Удалить потребность ТМЦ?',item.name+'\n\nБудет удалён запрос на выдачу ТМЦ этого сотрудника. Остальные строки листа, остатки и история ранее проведённых выдач сохранятся.',()=>tmrSave('deleteRequest',{id:item.id,version:item.version}));};summary.append(remove);}summary.append(ctNode('span','dropdown-arrow','▼'));card.append(summary);
-  const requested=item.requested||{cables:item.cables,quantities:item.quantities};card.append(ctNode('p','tmr-summary','Потребность: '+tmrUiSummary({...item,...requested})));
-  if(item.cancelNotifications){const delivery=item.cancelNotifications;card.append(ctNode('p','tmr-summary',delivery.failed?'⚠️ Telegram: не удалось обработать '+delivery.failed+' уведомлений отменённой выдачи. Проверьте сообщения вручную.':delivery.pending?'⏳ Telegram: удаляем сообщения отменённой выдачи…':delivery.marked?'❌ Telegram: выдача помечена отменённой в '+delivery.marked+' сообщениях; остальные обработаны.':'✅ Telegram: сообщения отменённой выдачи удалены или не отправлялись.'));}
-  if(item.issued){const actual=item.actual;if(actual){card.append(ctNode('p','tmr-summary','Выдано '+actual.date+' · '+actual.by));iiRenderIssueBatch(card,item,{batchData:actual.batchData||[]},true);const quantities=ctNode('div','vs-stock-lines');for(const [key,label,unit] of iiTmrMaterialFields())if(actual.quantities?.[key])quantities.append(ctNode('p','',label+': '+actual.quantities[key]+' '+unit));card.append(quantities);}
-   const cancel=ctNode('button','btn danger-btn','Отменить выдачу');cancel.type='button';cancel.onclick=()=>ctConfirm('Отменить выдачу ТМЦ?','Будет отменена вся выдача. Если хотя бы одна позиция использована или зарезервирована, операция будет запрещена.',()=>tmrSave('cancel',{id:item.id,version:item.version}));card.append(cancel);
-  }else{
-   const draft=iiTmrDraft(item),form=ctNode('div','tmr-grid ii-issue-quantities');for(const [key,label,unit] of iiTmrMaterialFields()){const field=tmrField(label+' · '+unit,draft.quantities[key]||'');field.input.type='number';field.input.min='0';field.input.max='999999';field.input.step='1';field.input.placeholder='Не выдаётся';const highlight=()=>field.input.classList.toggle('ii-issue-filled',field.input.value!==''&&Number(field.input.value)>0);highlight();field.input.oninput=()=>{draft.quantities[key]=field.input.value===''?0:Number(field.input.value);highlight();};form.append(field.wrap);}card.append(form);
-   const scan=ctNode('button','btn action-btn','📷 Добавить оборудование и кабель');scan.type='button';scan.setAttribute('aria-label','Добавить роутеры, приставки и кабель');scan.onclick=()=>iiBeginTmrScan(item,draft);card.append(scan);iiRenderIssueBatch(card,item,draft);
-   const confirm=ctNode('button','btn main-btn','✅ Подтвердить выдачу ТМЦ'),hint=ctNode('p','tmr-summary','Фактическое количество может отличаться от потребности. В склад попадут только позиции этой выдачи.');confirm.type='button';confirm.onclick=()=>{for(const [key,label] of iiTmrMaterialFields()){const n=draft.quantities[key]||0;if(!Number.isSafeInteger(n)||n<0||n>999999){tmrUiMessage(label+': укажите целое количество от 0 до 999999',true);return;}}const seen=new Set();for(const d of draft.batchData){const serial=String(d.serial||'').trim().toUpperCase().replace(/\s+/g,'');if(!serial){tmrUiMessage('Укажите серийный номер оборудования или кабеля',true);return;}if(seen.has(serial)){tmrUiMessage('Повтор серийного номера: '+serial,true);return;}seen.add(serial);if(!String(d.model||d.cableName||'').trim()){tmrUiMessage('Выберите модель для '+serial,true);return;}}tmrSave('confirm',{id:item.id,version:item.version,values:{quantities:draft.quantities},batchData:draft.batchData});};card.append(hint,confirm);
-  }list.append(card);
- }if(!list.children.length)list.append(ctNode('p','tmr-empty','Заявки по выбранным фильтрам не найдены'));}
- draw();if(typeof mountAppCalendars==='function')mountAppCalendars();tmrUiMessage('Данные загружены');
+function iiTmrNeed(requested) {
+    const need = ctNode('details', 'ii-tmr-need');
+    need.open = document.documentElement.dataset.appLayout === 'desktop';
+    const summary = ctNode('summary');
+    const rows = ctNode('dl', 'ii-tmr-need-list');
+    const quantities = requested.quantities || {};
+    function line(label, value) {
+        const row = ctNode('div', 'ii-tmr-need-item');
+        row.append(ctNode('dt', '', label), ctNode('dd', '', value));
+        rows.append(row);
+    }
+    for (const [key, label] of TMR_UI_FIELDS.slice(0, 2)) {
+        if (quantities[key] > 0) line(label, quantities[key] + ' шт.');
+    }
+    for (const cable of requested.cables || []) line('Кабель', cable);
+    for (const [key, label, unit] of iiTmrMaterialFields()) {
+        if (quantities[key] > 0) line(label, quantities[key] + ' ' + unit);
+    }
+    const count = ctNode('span', 'ii-tmr-need-count', rows.childElementCount ? String(rows.childElementCount) : '');
+    count.setAttribute('aria-label', 'Позиций: ' + rows.childElementCount);
+    summary.append(ctNode('strong', '', 'Потребность'), count, ctNode('span', 'dropdown-arrow', '▼'));
+    need.append(summary, rows.childElementCount ? rows : ctNode('p', 'tmr-empty', 'Позиции не указаны.'));
+    return need;
+}
+
+function iiTmrMaterialEditor(draft, requested, onChange) {
+    const section = ctNode('section', 'ii-tmr-fact-section');
+    const heading = ctNode('div', 'ii-tmr-section-heading');
+    const add = ctNode('button', 'btn main-btn', '🧰 Добавить расходные материалы');
+    const picker = ctNode('div', 'ii-tmr-material-picker');
+    const search = ctNode('input');
+    const options = ctNode('div', 'ii-tmr-material-options');
+    const grid = ctNode('div', 'tmr-grid ii-issue-quantities');
+    const empty = ctNode('p', 'tmr-empty', 'Расходники ещё не добавлены.');
+    const fields = iiTmrMaterialFields();
+
+    add.type = 'button';
+    add.setAttribute('aria-expanded', 'false');
+    search.type = 'search';
+    search.placeholder = 'Найти расходный материал';
+    search.setAttribute('aria-label', search.placeholder);
+    picker.hidden = true;
+    picker.append(search, options);
+    heading.append(ctNode('h4', '', 'Расходные материалы'), add);
+    section.append(heading, picker, grid, empty);
+
+    function setPicker(open) {
+        picker.hidden = !open;
+        add.setAttribute('aria-expanded', String(open));
+        if (open) {
+            search.value = '';
+            drawOptions();
+        }
+    }
+
+    function drawOptions() {
+        const query = search.value.trim().toLocaleLowerCase('ru');
+        options.replaceChildren();
+        for (const [key, label] of fields) {
+            if (draft.materialKeys.has(key) || !label.toLocaleLowerCase('ru').includes(query)) continue;
+            const option = ctNode('button', 'ii-tmr-material-option');
+            option.type = 'button';
+            const plus = ctNode('span', 'ii-tmr-material-plus', '+');
+            plus.setAttribute('aria-hidden', 'true');
+            option.append(ctNode('span', '', label), plus);
+            option.onclick = () => {
+                draft.materialKeys.add(key);
+                draft.quantities[key] = Number(requested.quantities?.[key]) || 0;
+                setPicker(false);
+                drawFields();
+                grid.querySelector('[data-material="' + key + '"] input').focus();
+                onChange();
+            };
+            options.append(option);
+        }
+        if (!options.childElementCount) {
+            options.append(ctNode('p', 'tmr-empty', query ? 'Совпадений нет.' : 'Все расходные материалы уже добавлены.'));
+        }
+    }
+
+    function drawFields() {
+        grid.replaceChildren();
+        for (const [key, label, unit] of fields) {
+            if (!draft.materialKeys.has(key)) continue;
+            const field = tmrQuantityField(label, unit, draft.quantities[key]);
+            field.wrap.dataset.material = key;
+            const info = field.wrap.querySelector('.ii-art-info');
+            if (info) field.wrap.firstElementChild.append(info);
+            field.input.addEventListener('input', () => {
+                draft.quantities[key] = Number(field.input.value);
+                onChange();
+            });
+            field.wrap.append(iiTmrItemRemove('Убрать ' + label, 'ii-tmr-material-remove', () => {
+                draft.materialKeys.delete(key);
+                draft.quantities[key] = 0;
+                drawFields();
+                if (!picker.hidden) drawOptions();
+                add.focus({preventScroll: true});
+                onChange();
+            }));
+            grid.append(field.wrap);
+        }
+        grid.hidden = !grid.childElementCount;
+        empty.hidden = !grid.hidden;
+    }
+
+    add.onclick = () => {
+        setPicker(picker.hidden);
+        if (!picker.hidden && document.documentElement.dataset.appLayout === 'desktop') search.focus();
+    };
+    search.oninput = drawOptions;
+    drawFields();
+    return section;
+}
+
+function iiTmrReviewIssue(item, draft, trigger, fact) {
+    const invalid = fact.querySelector('input[type="number"]:invalid');
+    if (invalid) {
+        invalid.reportValidity();
+        return;
+    }
+
+    const list = ctNode('ul', 'ii-tmr-review-list');
+    const materials = [];
+    const quantities = {...draft.quantities};
+    for (const [key, label, unit] of iiTmrMaterialFields()) {
+        const amount = quantities[key] ?? 0;
+        if (!Number.isSafeInteger(amount) || amount < 0 || amount > 999999) {
+            tmrUiMessage(label + ': укажите целое количество от 0 до 999999', true);
+            return;
+        }
+        if (amount > 0) materials.push(ctNode('li', '', label + ' · ' + amount + ' ' + unit));
+    }
+
+    const batchData = [];
+    const seen = new Set();
+    for (const device of draft.batchData) {
+        const serial = deviceInputSerial(device.serial);
+        const model = String(device.model || device.cableName || '').trim();
+        if (!serial || seen.has(serial) || !model) {
+            tmrUiMessage(seen.has(serial) ? 'Повтор серийного номера: ' + serial : 'Проверьте серийный номер и модель оборудования', true);
+            return;
+        }
+        seen.add(serial);
+        const cable = device.mode === 'cable';
+        if (cable && (!Number.isFinite(Number(device.meters)) || Number(device.meters) <= 0)) {
+            tmrUiMessage('Бухта ' + serial + ': укажите метраж больше нуля', true);
+            return;
+        }
+        batchData.push({...device, serial});
+        list.append(ctNode('li', '', model + ' · ' + serial + (cable ? ' · ' + device.meters + ' м' : '')));
+    }
+    list.append(...materials);
+    if (!list.childElementCount) {
+        tmrUiMessage('Добавьте оборудование, кабель или расходные материалы.', true);
+        return;
+    }
+
+    const content = ctNode('div', 'ii-tmr-issue-review');
+    const scroll = ctNode('div', 'ii-tmr-review-scroll');
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', 'Состав выдачи');
+    scroll.append(list);
+    content.append(ctNode('strong', '', item.name), scroll, ctNode('p', 'tmr-summary', 'В склад попадут только позиции этой выдачи.'));
+
+    const actions = ctNode('div', 'ii-tmr-review-actions');
+    const back = ctNode('button', 'btn danger-btn', '🔙 Назад');
+    const confirm = ctNode('button', 'btn main-btn', '✅ Подтвердить');
+    back.type = confirm.type = 'button';
+    back.onclick = () => {
+        closeBeelineModal();
+        trigger.focus({preventScroll: true});
+    };
+    confirm.onclick = () => {
+        closeBeelineModal();
+        tmrSave('confirm', {id: item.id, version: item.version, values: {quantities}, batchData});
+    };
+    actions.append(back, confirm);
+    showBeelineModalNode('Проверьте состав выдачи', content, '', actions);
+    back.focus({preventScroll: true});
+}
+
+function iiTmrIssueRecord(item) {
+    const record = ctNode('details', 'tmr-record ii-tmr-issue-record');
+    const summary = ctNode('summary');
+    const date = ctNode('time', '', tmrDayLabel(item.date));
+    date.dateTime = item.date;
+    const state = tmrIssueState(item);
+    const badge = ctNode('span', 'tmr-issue-badge tmr-issue-' + state, {pending: 'Не выдано', issued: 'Выдано', cancelled: 'Отменено'}[state]);
+    const metadata = ctNode('span', 'tmr-record-date ii-tmr-issue-meta');
+    metadata.append(date, badge);
+    summary.append(ctNode('strong', 'tmr-record-name', item.name), metadata);
+
+    record.dataset.tmrId = item.id;
+    record.open = tmrUi.openId === item.id;
+    record.addEventListener('toggle', () => {
+        if (record.open) tmrUi.openId = item.id;
+        else if (tmrUi.openId === item.id) tmrUi.openId = '';
+    });
+
+    if (!item.issued) {
+        const remove = ctNode('button', 'tmr-delete-request', '✕');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Удалить потребность: ' + item.name);
+        remove.onclick = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (tmrUi.busy) return;
+            ctConfirm('Удалить потребность ТМЦ?', item.name + '\n\nБудет удалён запрос на выдачу ТМЦ этого сотрудника. Остальные строки листа, остатки и история ранее проведённых выдач сохранятся.',
+                () => tmrSave('deleteRequest', {id: item.id, version: item.version}));
+        };
+        summary.append(remove);
+    }
+
+    summary.append(ctNode('span', 'dropdown-arrow', '▼'));
+    record.append(summary);
+
+    const requested = item.requested || {cables: item.cables, quantities: item.quantities};
+    const layout = ctNode('div', 'ii-tmr-issue-layout');
+    const fact = ctNode('section', 'ii-tmr-fact');
+    fact.append(ctNode('h3', '', 'Фактическая выдача'));
+    layout.append(iiTmrNeed(requested), fact);
+    record.append(layout);
+
+    if (item.cancelNotifications) {
+        const delivery = item.cancelNotifications;
+        const notice = delivery.failed ? '⚠️ Telegram: не удалось обработать ' + delivery.failed + ' уведомлений отменённой выдачи. Проверьте сообщения вручную.'
+            : delivery.pending ? '⏳ Telegram: удаляем сообщения отменённой выдачи…'
+            : delivery.marked ? '❌ Telegram: выдача помечена отменённой в ' + delivery.marked + ' сообщениях; остальные обработаны.'
+            : '✅ Telegram: сообщения отменённой выдачи удалены или не отправлялись.';
+        fact.append(ctNode('p', 'tmr-summary', notice));
+    }
+
+    const footer = ctNode('div', 'ii-tmr-issue-footer');
+    if (item.issued) {
+        if (item.actual) {
+            const actual = item.actual;
+            fact.append(ctNode('p', 'tmr-summary', 'Выдано ' + actual.date + ' · ' + actual.by));
+            iiRenderIssueBatch(fact, {batchData: actual.batchData || []}, true);
+            const quantities = ctNode('div', 'vs-stock-lines');
+            for (const [key, label, unit] of iiTmrMaterialFields()) {
+                if (actual.quantities?.[key] > 0) quantities.append(ctNode('p', '', label + ': ' + actual.quantities[key] + ' ' + unit));
+            }
+            if (quantities.childElementCount) fact.append(quantities);
+        }
+        const cancel = ctNode('button', 'btn danger-btn', 'Отменить выдачу');
+        cancel.type = 'button';
+        cancel.onclick = () => ctConfirm('Отменить выдачу ТМЦ?',
+            'Будет отменена вся выдача. Если хотя бы одна позиция использована или зарезервирована, операция будет запрещена.',
+            () => tmrSave('cancel', {id: item.id, version: item.version}));
+        footer.append(cancel);
+    } else {
+        const draft = iiTmrDraft(item);
+        const confirm = ctNode('button', 'btn main-btn', '✅ Подтвердить выдачу ТМЦ');
+        confirm.type = 'button';
+        const sync = () => {
+            confirm.disabled = !draft.batchData.length && !II_TMR_MATERIAL_KEYS.some(key => Number(draft.quantities[key]) > 0);
+        };
+        confirm.onclick = () => iiTmrReviewIssue(item, draft, confirm, fact);
+
+        const equipment = ctNode('section', 'ii-tmr-fact-section');
+        const heading = ctNode('div', 'ii-tmr-section-heading');
+        const scan = ctNode('button', 'btn main-btn ii-tmr-scan-button', '📷 Добавить оборудование и кабель');
+        scan.type = 'button';
+        scan.onclick = () => iiBeginTmrScan(item, draft);
+        heading.append(ctNode('h4', '', 'Оборудование и кабель'), scan);
+        equipment.append(heading);
+        iiRenderIssueBatch(equipment, draft, false, sync);
+        fact.append(equipment, iiTmrMaterialEditor(draft, requested, sync));
+        footer.append(ctNode('p', 'tmr-summary', 'Фактическое количество может отличаться от потребности.'), confirm);
+        sync();
+    }
+
+    record.append(footer);
+    return record;
+}
+
+function iiRenderTmrManagement(root, data) {
+    root.querySelector('.tmr-management-filters')?.remove();
+    const content = root.querySelector('.tmr-content');
+    content.replaceChildren();
+    iiTmrCreateToolbar_(root);
+    if (!data) return;
+    iiTmrCreateForm_(content, data);
+    const validDrafts = new Set(data.items.map(item => tmrOwner() + '|' + item.id + '|' + item.version));
+    for (const key of iiTmrDrafts.keys()) {
+        if (!validDrafts.has(key)) iiTmrDrafts.delete(key);
+    }
+    content.append(ctNode('div', 'tmr-info', 'Заполните фактический состав выдачи. Подтверждение записывает оборудование и расходники; сотрудник получит одно личное уведомление.'));
+
+    const filters = tmrUi.issueFilters || (tmrUi.issueFilters = {status: 'pending', dates: []});
+    const toolbar = ctNode('div', 'tmr-toolbar tmr-management-filters');
+    const list = ctNode('div', 'tmr-record-list');
+    const search = tmrStaffFilter(draw);
+    const date = appDateFilter('Дата заявки', filters.dates, dates => {
+        filters.dates = dates;
+        draw();
+    });
+    const dateField = ctNode('div', 'tmr-field tmr-date-filter');
+    dateField.append(ctNode('span', '', 'Дата заявки'), date.wrap);
+
+    const state = tmrIssueStatusFilter(filters.status, () => {
+        filters.status = state.tmrValue();
+        draw();
+    });
+    const clear = ctNode('button', 'btn danger-btn tmr-reset-filter', 'Сбросить фильтры');
+    clear.type = 'button';
+    clear.onclick = () => {
+        closeAppCalendar();
+        search.tmrReset();
+        date.set([]);
+        filters.dates = [];
+        state.tmrReset();
+        filters.status = 'pending';
+        draw();
+    };
+    toolbar.append(search, dateField, state, clear);
+    content.append(toolbar, list);
+    tmrPositionManagementFilters(root);
+
+    function draw() {
+        const items = data.items.filter(item =>
+            tmrIssueMatches(item, state.tmrValue()) && appDateFilterMatches(item.date, filters.dates) && search.tmrMatches(item)
+        );
+        list.replaceChildren(...items.map(iiTmrIssueRecord));
+        if (!items.length) list.append(ctNode('p', 'tmr-empty', 'Заявки по выбранным фильтрам не найдены'));
+    }
+
+    draw();
+    mountAppCalendars();
+    tmrUiMessage('Данные загружены');
 }
 
 </script><script>
