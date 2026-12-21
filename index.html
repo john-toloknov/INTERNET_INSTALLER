@@ -3313,9 +3313,9 @@ html[data-app-layout] #screen-my-equipment .act-debts-toolbar>.app-refresh-butto
 #screen-admin-returns .ctr-equipment-status[data-status="Брак"]{background:#ff3038!important}
 #screen-admin-returns .ctr-equipment-status[data-status="Рефарб"]{background:#b7ed55!important}
 .ctr-export-months .dropdown-item.ctr-month-option{display:flex;align-items:center;gap:10px;white-space:normal}
-.ctr-month-option>.custom-checkbox{box-sizing:border-box;width:20px;height:20px;flex:0 0 20px}
-.ctr-month-option[aria-selected=true]>.custom-checkbox{background:var(--accent);border-color:var(--accent)}
-.ctr-month-option[aria-selected=true]>.custom-checkbox::after{transform:rotate(45deg) scale(1);border-color:#000}
+:is(.ctr-month-option,.tmr-cable .dropdown-item)>.custom-checkbox{box-sizing:border-box;width:20px;height:20px;flex:0 0 20px}
+:is(.ctr-month-option,.tmr-cable .dropdown-item)[aria-selected=true]>.custom-checkbox{background:var(--accent);border-color:var(--accent)}
+:is(.ctr-month-option,.tmr-cable .dropdown-item)[aria-selected=true]>.custom-checkbox::after{transform:rotate(45deg) scale(1);border-color:#000}
 :is(#screen-refarb,#screen-admin-refarb) .rf-toolbar>.app-refresh-button{margin-left:auto!important;order:10}
 </style>
 <style id="cityTableStyles">
@@ -3778,7 +3778,7 @@ html[data-app-layout=mobile] .ct-filter-grid{grid-template-columns:1fr}html[data
 .staff-dropdown .dropdown-list{background:var(--ui-bg-1c1c1c,#1c1c1c);padding:2px 0;border:1px solid var(--ui-border-333333,#333);border-radius:12px}
 .staff-dropdown .staff-option,.gs-picker .staff-option{display:block;width:100%;box-sizing:border-box;text-align:left;padding:12px 14px!important;border:0;border-bottom:1px solid var(--ui-border-282828,#282828);border-radius:0;background:transparent;color:var(--ui-fg-ffffff,#fff);font:inherit;font-size:14px;white-space:normal;cursor:pointer}
 .gs-vac-row{grid-template-columns:minmax(220px,400px) minmax(180px,220px) minmax(180px,220px) minmax(100px,1fr);gap:12px;align-items:end}.gs-vac-person,.gs-vac-row>label{display:flex;flex-direction:column;gap:6px;min-width:0}#screen-admin-work-schedule .gs-vac-row .gs-vac-label{display:block;color:var(--text-secondary);font-size:11px!important;font-weight:400!important;line-height:1.4!important;text-transform:none!important;letter-spacing:normal!important;padding-left:1ch}.gs-vac-row input,.gs-vac-row .app-date-control{margin:0!important;width:100%;min-width:0}.gs-vac-tail{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0;height:46px;align-self:end}.gs-vac-days{display:flex;align-items:center;justify-content:flex-end;height:46px;font-size:12px}.gs-vac-delete{display:grid;place-items:center;flex:0 0 36px;width:36px;height:46px;border:0;padding:0;background:transparent;color:var(--danger);cursor:pointer;font-size:20px}.gs-vac-original{grid-column:1/-1}.gs-vacation-actions{gap:12px!important}.gs-vacation-actions>.btn{min-width:0}.gs-toolbar{gap:12px}#screen-admin-work-schedule>.card{display:flex;flex-direction:column;gap:12px}#screen-admin-work-schedule>.card>*{margin-block:0!important}
-.gs-vac-row .gs-name-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:46px;height:46px;box-sizing:border-box;text-align:left;white-space:normal;padding:10px;border:1px solid var(--ui-border-444444,#444);border-radius:8px;background:var(--ui-bg-111111,#111);color:var(--ui-fg-ffffff,#fff);cursor:pointer}
+.gs-vac-row .gs-name-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:34px;height:34px;box-sizing:border-box;text-align:left;white-space:normal;padding:4px 8px;border:1px solid var(--ui-border-444444,#444);border-radius:8px;background:var(--ui-bg-111111,#111);color:var(--ui-fg-ffffff,#fff);cursor:pointer}
 .gs-vacation-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.gs-vacation-actions .btn{flex:1;margin:0;min-width:200px}
 .gs-vac-days{color:var(--accent-ink);font-weight:700;white-space:nowrap}
 @media(max-width:1000px){.gs-vac-row{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-vac-person{grid-column:1/-1;grid-row:1}.gs-vac-start{grid-column:1;grid-row:2}.gs-vac-end{grid-column:2;grid-row:2}.gs-vac-tail{grid-column:1/-1;grid-row:3}}
@@ -3800,8 +3800,8 @@ html[data-app-layout=mobile] .gs-vac-person{grid-column:1/-1;grid-row:1}html[dat
 .staff-dropdown .staff-multi-option[aria-selected=true]>.custom-checkbox{background:var(--accent);border-color:var(--accent)}
 .staff-dropdown .staff-multi-option[aria-selected=true]>.custom-checkbox::after{transform:rotate(45deg) scale(1);border-color:#111}
 
-#screen-admin-work-schedule .gs-inline-staff{width:var(--staff-picker-width);min-width:0;max-width:100%;height:var(--staff-picker-height);margin:0!important;flex:0 1 auto}
-#screen-admin-work-schedule .gs-inline-staff>.staff-search-trigger{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;box-sizing:border-box;margin:0!important;padding:8px 34px 8px 10px;border:1px solid var(--accent);border-radius:9px;background:var(--surface-dark);color:var(--text-main);font:inherit}
+#screen-admin-work-schedule .gs-inline-staff{width:var(--staff-picker-width);min-width:0;max-width:100%;height:34px;margin:0!important;flex:0 1 auto}
+#screen-admin-work-schedule .gs-inline-staff>.staff-search-trigger{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;box-sizing:border-box;margin:0!important;padding:4px 30px 4px 8px;border:1px solid var(--accent);border-radius:9px;background:var(--surface-dark);color:var(--text-main);font:inherit;font-size:12px}
 #screen-admin-work-schedule .gs-inline-original[hidden]{display:none!important}
 </style>
 <style id="mobileMainMenuWidth">
@@ -4684,6 +4684,7 @@ html[data-app-layout=mobile] #screen-tmc-requests-management .card>.tmr-toolbar>
 html[data-app-layout=desktop] #screen-technician-reports .mobile-report-finish-nav > .btn[onclick*="prev"]{grid-column:1;grid-row:1}
 html[data-app-layout=desktop] #screen-technician-reports .mobile-report-finish-nav > .btn[onclick*="exitTechnicianReports"]{grid-column:2;grid-row:1}
 html[data-app-layout=desktop] #screen-technician-reports .mobile-report-finish-nav > .report-finish-btn{grid-column:1/-1;grid-row:2;margin:0!important}
+#screen-technician-reports .report-full-next-nav>.main-btn{grid-column:1/-1!important;width:100%!important;max-width:none}
 /* Both navigation buttons share the available width on phones. */
 html[data-app-layout=mobile] .app-screen .common-nav-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;max-width:none!important;width:100%!important;box-sizing:border-box}
 html[data-app-layout=mobile] .app-screen .common-nav-row > .btn{grid-column:auto!important;flex-basis:auto!important;min-width:0!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;padding:11px 7px!important;font-size:13px!important;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
@@ -4762,7 +4763,7 @@ html[data-app-layout] #screen-admin-themes>.card>*{margin:0!important}
 #screen-admin-themes .admin-themes-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;width:100%;min-width:0}
 #screen-admin-themes .admin-themes-toolbar>p{flex:1 1 auto;margin:0!important;min-width:0}
 html[data-app-layout] #screen-admin-themes .admin-themes-actions{display:grid;grid-template-columns:repeat(2,minmax(max-content,1fr));flex:0 0 auto;gap:12px;width:max-content;max-width:100%;margin:0 0 0 auto!important}
-html[data-app-layout] #screen-admin-themes .admin-themes-actions>.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:10px 14px!important;font-size:13px!important;line-height:20px!important;white-space:nowrap}
+html[data-app-layout] #screen-admin-themes .admin-themes-actions>.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;margin:0!important;padding:4px 8px!important;font-size:12px!important;line-height:1.15!important;white-space:nowrap}
 #screen-admin-themes #adminThemesState:empty,#screen-admin-themes #adminThemesResult:empty{display:none!important}
 #screen-admin-themes #adminThemesResult{gap:12px!important}
 #screen-admin-themes #adminThemesResult>*{margin-block:0!important}
@@ -4935,6 +4936,12 @@ html[data-app-layout=mobile] .rf-card-main{grid-template-columns:repeat(2,minmax
 html[data-app-layout=mobile] .rf-card-grid .rf-card-main>.rf-span2{grid-column:1/-1}
 .rf-card-actions{margin-top:10px}
 .rf-card-actions:has(>.btn:only-child){grid-template-columns:minmax(0,1fr)}
+html[data-app-layout=desktop] .rf-root .rf-card-actions{
+  --rf-card-action-width:96px;
+  grid-template-columns:repeat(2,var(--rf-card-action-width));justify-content:end;
+}
+html[data-app-layout=desktop] .rf-root .rf-card-actions:has(>.btn:only-child){grid-template-columns:var(--rf-card-action-width)}
+html[data-app-layout=desktop] .rf-root .rf-batch-actions{width:max-content;max-width:100%;justify-self:end}
 .rf-root :is(.rf-batch-actions,.rf-card-actions)>.btn{width:100%!important;min-width:0;margin:0!important;white-space:normal}
 .rf-card-grid .rf-field{gap:4px}
 .rf-grid .rf-field>input:not(.app-date-input),.rf-grid .rf-field>.app-date-control>.app-date-trigger,.rf-grid .rf-dropdown>.dropdown-trigger{height:46px;min-height:46px;box-sizing:border-box;margin:0;padding:10px 12px;font-size:13px;line-height:20px;border:1px solid var(--ui-border-414141,#414141);border-radius:10px;background:var(--surface-dark);color:var(--text-main)}
@@ -5517,7 +5524,11 @@ html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar{
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;width:100%;min-width:0;
 }
 html[data-app-layout=mobile] #screen-admin-work-schedule .gs-main-toolbar>:is(#gsStaffFilter,#gsAddEmployee){grid-column:1/-1}
-html[data-app-layout=mobile] #screen-admin-work-schedule .gs-staff-filter .dropdown-select-btn{width:100%!important;min-width:0!important;max-width:100%;min-height:48px!important;box-sizing:border-box;margin:0!important;border-radius:12px;padding:12px 8px!important;font-size:14px!important;line-height:22px;white-space:nowrap!important}
+html[data-app-layout] #screen-admin-work-schedule .gs-staff-filter .dropdown-select-btn{
+ width:100%!important;min-width:0!important;max-width:100%;height:34px!important;min-height:34px!important;
+ box-sizing:border-box;margin:0!important;border-radius:9px;padding:4px 30px 4px 8px!important;
+ font-size:12px!important;line-height:1.2;white-space:nowrap!important;
+}
 html[data-app-layout=mobile] #screen-admin-work-schedule :is(#gsTabs .gs-months,#gsTabs,.gs-main-toolbar)>button.btn{
  width:100%!important;min-width:0!important;max-width:100%;height:34px!important;min-height:34px!important;box-sizing:border-box;
  margin:0!important;border-radius:9px!important;padding:3px 4px!important;font-size:clamp(10px,3vw,12px)!important;
@@ -6575,7 +6586,16 @@ async function pwMutation(action,revision){if(pwAdminBusy)return;paEnsureCacheSc
 
 </script>
 <style id="myReportsStyle">.ret-draft-status{font-size:12px;line-height:1.5;color:var(--text-secondary);margin:6px 0 10px}.ret-draft-matches{display:grid;gap:8px;margin-bottom:10px}.ret-draft-matches:empty{display:none}.ret-draft-match{padding:10px 12px;border:1px solid var(--accent,#b7ed55);border-radius:10px;background:var(--surface-dark);color:var(--text-main);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}.ret-draft-match:focus-visible{outline:2px solid var(--accent,#b7ed55)}
-.my-reports-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.my-reports-toolbar p{margin:0;color:var(--text-secondary)}#screen-my-reports #myReportsRefresh{margin-left:auto!important}.my-report-card{padding:16px;border:1px solid var(--card-border);border-radius:12px;margin:12px 0;background:var(--surface-dark)}.my-report-card>.btn{margin:8px 0 0}.my-report-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.my-report-field{display:block;min-width:0;width:100%;box-sizing:border-box;margin:0;padding:0}.my-report-field>span{display:block;margin:0 0 6px;padding-inline-start:1ch;box-sizing:border-box}.my-report-field input,.my-report-field textarea,.my-report-field .custom-dropdown{width:100%;min-width:0;box-sizing:border-box;margin:0}.my-report-field .dropdown-select-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}.my-report-field .dropdown-arrow{flex:none}.my-report-field .dropdown-select-btn>span:first-child{min-width:0;white-space:normal;overflow-wrap:anywhere}.my-report-field:has(textarea){grid-column:1/-1}.my-report-field input:disabled{opacity:.65}.my-report-field[hidden]{display:none}.my-report-field .kit-option-row{display:flex;align-items:center;gap:10px;padding:10px;margin:0}.my-report-field .kit-option-row input{width:18px;height:18px;margin:0;flex:none}html[data-app-layout=mobile] .my-report-fields{grid-template-columns:minmax(0,1fr)}
+.my-reports-toolbar{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:12px}
+#screen-my-reports #myReportsSearch{
+  box-sizing:border-box;width:100%;min-width:0;height:34px!important;min-height:34px!important;
+  margin:0!important;padding:4px 8px!important;font-size:12px;line-height:1.2;
+}
+.my-reports-note,.my-reports-empty{margin:0;color:var(--text-secondary)}
+#myReportsContent:has(>.my-report-card){display:grid;gap:12px}
+#myReportsContent>.my-report-card{margin:0}
+#myReportsContent>.my-report-card[hidden],#myReportsContent>.my-reports-empty[hidden]{display:none!important}
+.my-report-card{padding:16px;border:1px solid var(--card-border);border-radius:12px;margin:12px 0;background:var(--surface-dark)}.my-report-card>.btn{margin:8px 0 0}.my-report-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.my-report-field{display:block;min-width:0;width:100%;box-sizing:border-box;margin:0;padding:0}.my-report-field>span{display:block;margin:0 0 6px;padding-inline-start:1ch;box-sizing:border-box}.my-report-field input,.my-report-field textarea,.my-report-field .custom-dropdown{width:100%;min-width:0;box-sizing:border-box;margin:0}.my-report-field .dropdown-select-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}.my-report-field .dropdown-arrow{flex:none}.my-report-field .dropdown-select-btn>span:first-child{min-width:0;white-space:normal;overflow-wrap:anywhere}.my-report-field:has(textarea){grid-column:1/-1}.my-report-field input:disabled{opacity:.65}.my-report-field[hidden]{display:none}.my-report-field .kit-option-row{display:flex;align-items:center;gap:10px;padding:10px;margin:0}.my-report-field .kit-option-row input{width:18px;height:18px;margin:0;flex:none}html[data-app-layout=mobile] .my-report-fields{grid-template-columns:minmax(0,1fr)}
 /* Компоновка исправления отчёта и штатные списки выбора. */
 #myReportsContent .dropdown-list{background:var(--surface-dark);border:1px solid var(--accent);border-radius:10px;max-height:260px;overflow-y:auto;z-index:99999}
 #myReportsContent .custom-dropdown:not(.open)>.dropdown-list{max-height:0!important;visibility:hidden;opacity:0;pointer-events:none}
@@ -6607,7 +6627,7 @@ html[data-app-layout=mobile] .my-report-materials{grid-template-columns:repeat(5
 @media(prefers-reduced-motion:reduce){.my-report-device>summary::after{transition:none}}
 .equipment-o-hint{display:block;color:var(--danger);font-size:12px;line-height:1.4;margin-top:5px}.equipment-o-hint[hidden]{display:none}
 .inventory-transfer-item{white-space:pre-line}
-#screen-my-reports>.card{display:flex;flex-direction:column;gap:12px!important}#screen-my-reports>.card>:is(.my-reports-toolbar,#myReportsStatus,#myReportsContent,.common-nav-row){margin:0!important}#myReportsStatus:empty{display:none}#myReportsContent>h3{margin:0 0 12px!important}#myReportsContent .my-report-autogrow{min-height:64px;max-height:none!important;overflow-y:hidden;resize:none;box-sizing:border-box}
+#screen-my-reports>.card{display:flex;flex-direction:column;gap:12px!important}#screen-my-reports>.card>:is(.my-reports-toolbar,.my-reports-note,#myReportsStatus,#myReportsContent,.common-nav-row){margin:0!important}#myReportsStatus:empty,#myReportsContent:empty{display:none}#myReportsContent>h3{margin:0 0 12px!important}#myReportsContent .my-report-autogrow{min-height:64px;max-height:none!important;overflow-y:hidden;resize:none;box-sizing:border-box}
 #myReportsContent .my-report-used:not(input[type=checkbox]){background:rgba(255,214,0,.22)!important;background-clip:padding-box!important;border-color:#d5ad00!important;color:var(--text-main)!important;opacity:1!important}#myReportsContent input.my-report-used[type=checkbox]{accent-color:#d5ad00}
 #myReportsContent .my-report-save{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 #myReportsContent .my-report-save>.btn{width:100%!important;margin:0!important;min-width:0}
@@ -6626,7 +6646,7 @@ let myReportsState={records:[],day:'',timezone:'Asia/Qyzylorda',busy:false,owner
 function reportLocalToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Qyzylorda',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 function reportTypeLabel(type){const emoji={'Включение':'🔌','Переезд':'📦','Сервис':'🛠️','Демонтаж':'❌','ППР':'♻️'};return (emoji[String(type).split(' ')[0]]||'📋')+' '+type;}
 function myReportsCloseDropdowns(){document.querySelectorAll('#myReportsContent .custom-dropdown.open').forEach(n=>setDropdownOpen(n,false));}
-function myReportsReset(){myReportsRestoreNav();myReportsState.loaded=false;myReportsCloseDropdowns();myReportsState.epoch++;myReportsState.busy=false;myReportsState.records=[];myReportsState.edit=null;myReportsState.pending=null;myReportsState.owner='';myReportsState.day='';document.getElementById('myReportsContent')?.replaceChildren();document.getElementById('myReportsStatus')?.replaceChildren();}
+function myReportsReset(){myReportsRestoreNav();myReportsState.loaded=false;myReportsCloseDropdowns();myReportsState.epoch++;myReportsState.busy=false;myReportsState.records=[];myReportsState.edit=null;myReportsState.pending=null;myReportsState.owner='';myReportsState.day='';const search=document.getElementById('myReportsSearch');if(search)search.value='';document.getElementById('myReportsContent')?.replaceChildren();document.getElementById('myReportsStatus')?.replaceChildren();}
 function myReportsDetectModels(record,grid,changes){
  for(const field of record.schema.fields){const match=/^(Роутер|Приставка) ([1-3]) · S\/N$/.exec(field.label);if(!match)continue;const modelField=record.schema.fields.find(f=>f.label===match[1]+' '+match[2]+' · Модель');if(!modelField)continue;
   const serial=grid.querySelector(`[data-report-col="${field.col}"] input`),model=grid.querySelector(`[data-report-col="${modelField.col}"]`);if(!serial||serial.disabled||!model?.myReportSetValue)continue;
@@ -6711,7 +6731,7 @@ function myReportsCurrent(owner){return currentUser&&owner===managementOwnerKey(
 async function myReportsApiRaw_(operation,fields={}){const user=currentUser,owner=managementOwnerKey(),url=CITIES_CONFIG[user.city]?.reportsScriptUrl;if(!isConfiguredCityUrl(url))throw new Error('Не настроен скрипт города');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'myReportEdits',operation,city:user.city,actorLogin:user.dwLogin,actorPassword:user.password,...fields}),signal:controller.signal});if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(!response.ok)throw new Error('HTTP '+response.status);const result=await response.json();if(result.status==='error'){const error=new Error(result.message);error.confirmed=true;throw error;}return result;}finally{clearTimeout(timer);}}
 function myReportsStatus(text,loading=false){const host=document.getElementById('myReportsStatus');if(loading)host.innerHTML=liveLoading(text);else host.textContent=text;}
 let myReportsDecorationStop=null;
-function myReportsRestoreNav(){myReportsDecorationStop?.();myReportsDecorationStop=null;const back=document.getElementById('myReportsBack');if(back)back.hidden=false;}
+function myReportsRestoreNav(){myReportsDecorationStop?.();myReportsDecorationStop=null;const back=document.getElementById('myReportsBack'),search=document.getElementById('myReportsSearch');if(back)back.hidden=false;if(search)search.disabled=false;}
 function myReportsCancel(){if(myReportsState.busy)return;if(myReportsState.edit){if(!pcDiscard(myReportsState.edit))return;myReportsState.edit=null;myReportsRender();}else switchScreen('screen-installer-menu');}
 function myReportsDecorate(grid){
  myReportsDecorationStop?.();let stopped=false,frame=0;
@@ -6726,11 +6746,46 @@ function myReportsDecorate(grid){
  function schedule(){if(!stopped&&!frame)frame=requestAnimationFrame(refresh);}
  grid.addEventListener('input',schedule);grid.addEventListener('change',schedule);const observer=new MutationObserver(schedule);observer.observe(grid,{childList:true,subtree:true,characterData:true});let resize;if(typeof ResizeObserver!=='undefined'){let width;resize=new ResizeObserver(entries=>{const next=entries[0]?.contentRect.width;if(next!==width){width=next;schedule();}});resize.observe(grid);}window.addEventListener('resize',schedule);myReportsDecorationStop=()=>{stopped=true;cancelAnimationFrame(frame);observer.disconnect();resize?.disconnect();grid.removeEventListener('input',schedule);grid.removeEventListener('change',schedule);window.removeEventListener('resize',schedule);};refresh();schedule();
 }
-function myReportsScreen(){let screen=document.getElementById('screen-my-reports');if(screen)return screen;screen=ctNode('div','app-screen uniform-screen');screen.id='screen-my-reports';screen.innerHTML='<h2>📜 Мои отчёты сегодня</h2><div class="card"><div class="my-reports-toolbar"><p>Исправление доступно до 00:00 по времени города.</p><button type="button" class="btn action-btn app-refresh-button" id="myReportsRefresh">🔄 Обновить</button></div><div id="myReportsStatus" role="status" aria-live="polite"></div><div id="myReportsContent"></div><div class="common-nav-row"><button type="button" class="btn danger-btn" id="myReportsBack">🔙 Назад</button><button type="button" class="btn danger-btn" id="myReportsHome">🔚 Главное меню</button></div></div>';document.querySelector('body>.container').append(screen);screen.querySelector('#myReportsRefresh').onclick=()=>myReportsLoad();const exit=id=>{if(myReportsState.busy)return;if(myReportsState.edit&&!pcDiscard(myReportsState.edit))return;myReportsState.edit=null;switchScreen(id);};screen.querySelector('#myReportsBack').onclick=myReportsCancel;screen.querySelector('#myReportsHome').onclick=()=>exit('screen-main');return screen;}
-async function openMyReports(){if(!myReportsAllowed())return;if(myReportsState.owner===managementOwnerKey()&&myReportsState.loaded&&myReportsState.day===myReportsDay()){myReportsScreen();switchScreen('screen-my-reports');if(!myReportsState.edit)myReportsRender();return;}if(myReportsState.owner!==managementOwnerKey()){myReportsState.epoch++;myReportsState.busy=false;myReportsState.edit=null;myReportsState.records=[];myReportsState.pending=null;}myReportsScreen();switchScreen('screen-my-reports');await myReportsLoad();}
+function myReportsScreen(){let screen=document.getElementById('screen-my-reports');if(screen)return screen;screen=ctNode('div','app-screen uniform-screen');screen.id='screen-my-reports';screen.innerHTML='<h2>📜 Мои отчёты сегодня</h2><div class="card"><div class="my-reports-toolbar"><input id="myReportsSearch" type="search" placeholder="🔍 Логин или № заявки" aria-label="Поиск по логину абонента или номеру заявки" aria-controls="myReportsContent" autocomplete="off"><button type="button" class="btn action-btn app-refresh-button" id="myReportsRefresh">🔄 Обновить</button></div><p class="my-reports-note">Исправление доступно до 00:00 по времени города.</p><div id="myReportsStatus" role="status" aria-live="polite"></div><div id="myReportsContent"></div><div class="common-nav-row"><button type="button" class="btn danger-btn" id="myReportsBack">🔙 Назад</button><button type="button" class="btn danger-btn" id="myReportsHome">🔚 Главное меню</button></div></div>';document.querySelector('body>.container').append(screen);screen.querySelector('#myReportsSearch').oninput=myReportsFilter;screen.querySelector('#myReportsRefresh').onclick=()=>myReportsLoad();const exit=id=>{if(myReportsState.busy)return;if(myReportsState.edit&&!pcDiscard(myReportsState.edit))return;myReportsState.edit=null;switchScreen(id);};screen.querySelector('#myReportsBack').onclick=myReportsCancel;screen.querySelector('#myReportsHome').onclick=()=>exit('screen-main');return screen;}
+async function openMyReports(){if(!myReportsAllowed())return;if(myReportsState.owner===managementOwnerKey()&&myReportsState.loaded&&myReportsState.day===myReportsDay()){myReportsScreen();switchScreen('screen-my-reports');if(!myReportsState.edit)myReportsRender();return;}if(myReportsState.owner!==managementOwnerKey()){myReportsState.epoch++;myReportsState.busy=false;myReportsState.edit=null;myReportsState.records=[];myReportsState.pending=null;myReportsScreen().querySelector('#myReportsSearch').value='';}myReportsScreen();switchScreen('screen-my-reports');await myReportsLoad();}
 async function myReportsLoad(){if(myReportsState.busy)return;if(myReportsState.edit&&pcDirty(myReportsState.edit)&&pcRecord(myReportsState.edit)._pcDraft?.job){showBeelineModal('Сохранение фотографий','Сначала нажмите Сохранить для проверки и завершения операции.','⚠️');return;}if(myReportsState.edit&&!confirm('Обновить список и отменить несохранённые изменения?'))return;if(myReportsState.edit)pcDiscard(myReportsState.edit);const owner=managementOwnerKey(),epoch=++myReportsState.epoch;myReportsState.owner=owner;myReportsCloseDropdowns();myReportsState.edit=null;myReportsState.pending=null;myReportsState.loaded=false;myReportsState.records=[];myReportsState.busy=true;myReportsScreen();myReportsRestoreNav();document.getElementById('myReportsContent').replaceChildren();myReportsStatus('Загружаем ваши отчёты…',true);try{const result=await myReportsApi('list');if(!myReportsCurrent(owner)||epoch!==myReportsState.epoch)return;myReportsState.records=result.records;myReportsState.day=result.day;myReportsState.timezone=result.timezone;myReportsState.loaded=true;myReportsStatus('');myReportsRender();}catch(error){if(myReportsCurrent(owner))myReportsStatus('⚠️ '+myReportsFriendlyError(error.message));}finally{if(myReportsCurrent(owner))myReportsState.busy=false;}}
-function myReportsRender(){myReportsRestoreNav();myReportsCloseDropdowns();const host=document.getElementById('myReportsContent');host.replaceChildren();if(myReportsState.day!==myReportsDay()||!myReportsState.records.length){host.append(ctNode('p','','Сегодня отправленных отчётов для исправления нет.'));return;}for(const record of myReportsState.records){const card=ctNode('article','my-report-card'),title=ctNode('strong','',reportTypeLabel(record.sheet)+(/^ППР/.test(record.sheet)?'':` · №${record.values.A||'—'}`)),address=ctNode('p','','📍 '+(record.values[/^ППР/.test(record.sheet)?'A':'B']||'—')),time=ctNode('p','','🕒 Отправлен в '+record.submitted),edit=ctNode('button','btn main-btn','✏️ Редактировать');edit.type='button';edit.onclick=()=>myReportsEdit(record);card.append(title,address,time,edit);host.append(card);if(/^ППР/.test(record.sheet)||rpSupportedSheet(record.sheet))rpWatchPhotos(card,record,true);}}
-function myReportsEdit(record){if(!myReportsCurrent(managementOwnerKey())||myReportsState.busy)return;if(myReportsState.day!==myReportsDay()){myReportsRender();return;}myReportsRestoreNav();myReportsState.edit=record;const host=document.getElementById('myReportsContent');host.replaceChildren();host.append(ctNode('h3','',reportTypeLabel(record.sheet)));const grid=ctNode('div','my-report-fields'),changes={},controls=[];
+function myReportsFilter(){
+ const query=document.getElementById('myReportsSearch').value.trim().replace(/^№\s*/,'').toLocaleLowerCase('ru');
+ const host=document.getElementById('myReportsContent'),empty=host.querySelector('.my-reports-no-results');
+ if(!empty)return;
+ let matched=false;
+ for(const card of host.querySelectorAll('.my-report-card')){
+  card.hidden=!!query&&!card.myReportSearchKeys.some(value=>value.includes(query));
+  if(!card.hidden)matched=true;
+ }
+ empty.hidden=matched;
+}
+function myReportsRender(){
+ myReportsRestoreNav();myReportsCloseDropdowns();
+ const host=document.getElementById('myReportsContent');
+ host.replaceChildren();
+ if(myReportsState.day!==myReportsDay()||!myReportsState.records.length){
+  host.append(ctNode('p','my-reports-empty','Сегодня отправленных отчётов для исправления нет.'));
+  return;
+ }
+ for(const record of myReportsState.records){
+  const ppr=/^ППР/.test(record.sheet),ticket=ppr?'':record.values.A;
+  const loginColumn=record.schema?.login||record.schema?.fields?.find(field=>field.label==='Логин')?.col||(ppr?'E':'C');
+  const card=ctNode('article','my-report-card');
+  card.myReportSearchKeys=[record.values[loginColumn],ticket].map(value=>String(value??'').trim().toLocaleLowerCase('ru'));
+  const title=ctNode('strong','',reportTypeLabel(record.sheet)+(ppr?'':` · №${ticket||'—'}`));
+  const address=ctNode('p','','📍 '+(record.values[ppr?'A':'B']||'—'));
+  const time=ctNode('p','','🕒 Отправлен в '+record.submitted);
+  const edit=ctNode('button','btn main-btn','✏️ Редактировать');
+  edit.type='button';edit.onclick=()=>myReportsEdit(record);
+  card.append(title,address,time,edit);host.append(card);
+  if(ppr||rpSupportedSheet(record.sheet))rpWatchPhotos(card,record,true);
+ }
+ const empty=ctNode('p','my-reports-empty my-reports-no-results','По этому логину или номеру заявки ничего не найдено.');
+ empty.hidden=true;empty.setAttribute('role','status');host.append(empty);
+ myReportsFilter();
+}
+function myReportsEdit(record){if(!myReportsCurrent(managementOwnerKey())||myReportsState.busy)return;if(myReportsState.day!==myReportsDay()){myReportsRender();return;}myReportsRestoreNav();myReportsState.edit=record;document.getElementById('myReportsSearch').disabled=true;const host=document.getElementById('myReportsContent');host.replaceChildren();host.append(ctNode('h3','',reportTypeLabel(record.sheet)));const grid=ctNode('div','my-report-fields'),changes={},controls=[];
  for(const field of record.schema.fields.filter(f=>!myReportsHiddenField(f)&&!record.readonly.includes(f.col))){const label=ctNode('label','my-report-field'),title=ctNode('span','',field.label),locked=record.readonly.includes(field.col),value=record.values[field.col]||'';label.dataset.reportCol=field.col;label.dataset.reportLabel=field.label;label.dataset.reportGroup=field.group||'';if(field.label==='Количество кабеля для патч-корда')title.textContent='Количество патч-корда';if(field.label==='Коннекторы'){title.textContent='Коннектор';title.title=field.label;}label.append(title);let input;
   if(!locked&&['pprPlace','pprWork'].includes(field.type)){const selected=()=>prSplit(changes[field.col]??value),multi=prMulti(field.label,()=>[...prValues(field.type==='pprPlace'?'place':'work'),...prSplit(value)],selected,next=>{const text=next.join(', ');if(text===value)delete changes[field.col];else changes[field.col]=text;});multi.classList.add('my-report-field');multi.dataset.reportLabel=field.label;multi.dataset.reportCol=field.col;controls.push(...multi.querySelectorAll('input,button'));grid.append(multi);continue;}
   if(!locked&&['router','stb','method','theme'].includes(field.type)){const select=ctNode('div','custom-dropdown'),button=ctNode('button','dropdown-select-btn'),list=ctNode('div','dropdown-list');button.type='button';const text=ctNode('span','',value||'— Выберите —');button.append(text,ctNode('span','dropdown-arrow','▼'));button.setAttribute('aria-label',field.label);button.setAttribute('aria-expanded','false');button.onclick=event=>{event.stopPropagation();myReportsToggleDropdown(select);};label.myReportSetValue=next=>{const note=label.querySelector('.my-report-model-note');if(note)note.textContent='';text.textContent=next||'— Выберите —';if(next===value)delete changes[field.col];else changes[field.col]=next;list.querySelectorAll('[role=option]').forEach(n=>n.setAttribute('aria-selected',String(n.dataset.modelValue===next)));};for(const choice of ctOptions(field,record.sheet,value)){const option=ctNode('div','dropdown-item',choice.label);option.tabIndex=0;option.setAttribute('role','option');option.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();option.click();}};option.dataset.modelValue=choice.value;option.onclick=()=>{label.myReportSetValue(choice.value);setDropdownOpen(select,false);};list.append(option);}select.append(button,list);label.append(select);controls.push(button);grid.append(label);continue;}
@@ -7359,28 +7414,34 @@ button.ii-file-busy{background:#6b7280!important;color:#fff!important;border-col
 
 <style id="directTmcIssueStyle">
 .tmr-management-actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;min-width:0}.tmr-management-actions>.btn{height:44px!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box!important;display:inline-flex;align-items:center;justify-content:center;margin:0!important;white-space:nowrap}.ii-tmr-create-form{display:grid;gap:12px;margin-bottom:12px}.ii-tmr-create-form>h3,.ii-tmr-create-form .tmr-state{margin:0}.ii-tmr-create-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(140px,1fr);gap:12px}.ii-tmr-create-form>.ii-tmr-add-devices{width:100%;min-width:0;margin:0!important}.ii-tmr-create-form>.common-nav-row{justify-content:flex-end}.ii-tmr-person .dropdown-search-trigger{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}.ii-tmr-person{min-width:0}.ii-tmr-person .dropdown-search-trigger{width:100%;min-width:0}.return-repeat-review{display:grid;gap:12px}.return-repeat-review p{margin:0}.return-repeat-record{display:grid;gap:6px;padding:12px;border:1px solid var(--card-border);border-radius:12px}
-html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar{grid-template-columns:minmax(180px,1fr) 140px 160px 140px auto!important}html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-management-actions{grid-column:5;grid-row:1}
+html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar{grid-template-columns:minmax(0,1fr) repeat(2,140px) max-content max-content!important}html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-management-actions{grid-column:5;grid-row:1}
 html[data-app-layout=mobile] .tmr-management-actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);width:100%}html[data-app-layout=mobile] .tmr-management-actions>.btn{width:100%!important;min-width:0;padding:8px 6px!important;font-size:12px!important;white-space:normal}html[data-app-layout=mobile] .ii-tmr-create-fields{grid-template-columns:minmax(0,1fr)}
-@media(min-width:1000px) and (max-width:1199px){html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar{grid-template-columns:minmax(160px,1fr) 140px 160px 140px!important}html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-management-actions{grid-column:1/-1;grid-row:2}}
+@media(max-width:1000px){
+ html[data-app-layout=desktop] #screen-tmc-requests-management .card>.tmr-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html[data-app-layout=desktop] #screen-tmc-requests-management .tmr-management-actions{grid-column:2;grid-row:3}
+}
 html[data-app-layout] #screen-tmc-requests-management :is(
  .tmr-date-filter .app-date-trigger,.tmr-issue-filter .dropdown-select-btn,
+ .tmr-management-filters>.tmr-staff-filter>.dropdown-trigger,
  .tmr-management-filters>.tmr-reset-filter,.tmr-management-actions>.btn
 ){
  box-sizing:border-box;height:34px!important;min-height:34px!important;max-height:34px!important;
  margin:0!important;padding:4px 8px!important;font-size:12px!important;line-height:1.15!important;
 }
+#screen-tmc-requests-management .tmr-management-filters>.tmr-staff-filter>.tmr-filter-caption{margin-bottom:6px;line-height:16px}
+#screen-tmc-requests-management .tmr-management-filters>.tmr-staff-filter .dropdown-search-trigger{min-height:0;line-height:20px}
 </style>
 
 <style id="themesPeriodStyle">
 html[data-app-layout] #screen-admin-themes .admin-themes-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:start;align-items:center;gap:12px;max-width:600px}
 html[data-app-layout] #screen-admin-themes .admin-themes-actions{display:contents}
 #screen-admin-themes .admin-themes-period{display:block;min-width:0;width:100%;margin:0}
-#screen-admin-themes .admin-themes-period>.admin-period,#screen-admin-themes .admin-themes-period .app-date-trigger{box-sizing:border-box;width:100%;min-width:0;height:44px!important;min-height:44px!important;margin:0;padding:8px 10px;font-size:12px;line-height:20px}
+#screen-admin-themes .admin-themes-period>.admin-period,#screen-admin-themes .admin-themes-period .app-date-trigger{box-sizing:border-box;width:100%;min-width:0;height:34px!important;min-height:34px!important;margin:0;padding:4px 8px;font-size:12px;line-height:20px}
 #screen-admin-themes .admin-themes-period .app-date-trigger{gap:4px;white-space:nowrap}
 #screen-admin-themes .admin-themes-period .app-date-label{min-width:0;white-space:nowrap}
 #screen-admin-themes .admin-themes-period .app-date-chevron{font-size:12px;flex:none}
 html[data-app-layout=mobile] #screen-admin-themes .admin-themes-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
-html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{padding:6px 4px!important;font-size:11px!important;line-height:16px!important;white-space:normal}
+html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{padding:2px 4px!important;font-size:11px!important;line-height:1.15!important;white-space:normal}
 html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{padding:6px 4px;font-size:11px;gap:2px}
 @media(max-width:360px){html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{font-size:10px!important}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-trigger{font-size:10px;padding:6px 4px}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-chevron{font-size:8px}html[data-app-layout=mobile] #screen-admin-themes .admin-themes-period .app-date-label{white-space:normal;line-height:14px;text-align:left}}
 </style>
@@ -7940,7 +8001,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                                 </div>
                             </div>
                         </div>
-                        <div class="common-nav-row">
+                        <div class="common-nav-row report-full-next-nav">
                             <button type="button" class="btn danger-btn" onclick="prevStep(2)">🔙 Назад</button>
                             <button type="button" class="btn main-btn" onclick="nextStep(2)">Далее ➡️</button>
                         </div>
@@ -8097,7 +8158,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                             </div>
 
                         </div>
-                        <div class="common-nav-row">
+                        <div class="common-nav-row report-full-next-nav">
                             <button type="button" class="btn danger-btn" onclick="prevStep(3)">🔙 Назад</button>
                             <button type="button" class="btn main-btn" onclick="nextStep(3)">Далее ➡️</button>
                         </div>
@@ -18265,7 +18326,7 @@ function gsPickerPlacement(rect,viewport,size){const margin=12,gap=4,minLeft=vie
 function gsPick(trigger,choices,selected,accept,employeeChoice=false,nameOnly=false){
  gsClosePicker();const statusChoice=choices===GS_CODES,root=ctNode('div',statusChoice?'gs-picker gs-status-picker':'gs-picker'+(employeeChoice?' staff-dropdown gs-employee-picker':'')),list=ctNode('div','gs-picker-list');root.setAttribute('role','listbox');root.setAttribute('aria-label',trigger.getAttribute('aria-label')||'Выбор');
  choices.forEach(([value,label,person])=>{const button=ctNode('button','',value===label?label:value+' — '+label);button.type='button';if(statusChoice)button.dataset.status=value;if(employeeChoice){if(nameOnly){button.classList.add('staff-option');button.replaceChildren(ctNode('b','staff-option-name',label));button.dataset.staffSearch=label.toLocaleLowerCase('ru');}else{const details=staffDropdownPerson(person||{name:label});staffDropdownOption(button,person||{name:label});button.dataset.staffSearch=(label+' '+details.warehouse+' '+details.role).toLocaleLowerCase('ru');}}button.setAttribute('role','option');button.setAttribute('aria-selected',String(value===selected));button.onclick=()=>{gsClosePicker();accept(value);if(trigger.isConnected)trigger.focus();};list.append(button);});
- let search=null;if(employeeChoice){const rect=trigger.getBoundingClientRect(),wrap=ctNode('div','custom-dropdown staff-dropdown ppr-staff-dropdown gs-inline-staff open');search=ctNode('input','dropdown-select-btn staff-search-trigger gs-choice');search.type='search';search.autocomplete='off';search.placeholder=selected||'🔍 Найдите сотрудника по фамилии';search.setAttribute('aria-label',trigger.getAttribute('aria-label')||'Поиск сотрудника');search.setAttribute('role','combobox');search.setAttribute('aria-expanded','true');search.setAttribute('aria-autocomplete','list');list.id='gsEmployeePickerList';search.setAttribute('aria-controls',list.id);wrap.style.setProperty('--staff-picker-width',rect.width+'px');wrap.style.setProperty('--staff-picker-height',rect.height+'px');wrap.append(search);trigger.before(wrap);trigger.classList.add('gs-inline-original');trigger.hidden=true;root.gsInlineWrapper=wrap;root.gsOriginalTrigger=trigger;
+ let search=null;if(employeeChoice){const rect=trigger.getBoundingClientRect(),wrap=ctNode('div','custom-dropdown staff-dropdown ppr-staff-dropdown gs-inline-staff open');search=ctNode('input','dropdown-select-btn staff-search-trigger gs-choice');search.type='search';search.autocomplete='off';search.placeholder=selected||'🔍 Найдите сотрудника по фамилии';search.setAttribute('aria-label',trigger.getAttribute('aria-label')||'Поиск сотрудника');search.setAttribute('role','combobox');search.setAttribute('aria-expanded','true');search.setAttribute('aria-autocomplete','list');list.id='gsEmployeePickerList';search.setAttribute('aria-controls',list.id);wrap.style.setProperty('--staff-picker-width',rect.width+'px');wrap.append(search);trigger.before(wrap);trigger.classList.add('gs-inline-original');trigger.hidden=true;root.gsInlineWrapper=wrap;root.gsOriginalTrigger=trigger;
  const empty=ctNode('div','board-staff-empty','Сотрудники не найдены');empty.hidden=true;list.append(empty);search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase('ru');let count=0;list.querySelectorAll('button').forEach(b=>{b.hidden=!b.dataset.staffSearch.includes(q);if(!b.hidden)count++;});empty.hidden=count>0;gsPositionPicker();};search.onclick=e=>e.stopPropagation();search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();list.querySelector('button:not([hidden])')?.click();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gsClosePicker();if(trigger.isConnected)trigger.focus();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();const options=[...list.querySelectorAll('button:not([hidden])')];options[e.key==='ArrowUp'?options.length-1:0]?.focus();}};}
  root.append(list);document.body.append(root);gsPicker=root;root.gsTrigger=search||trigger;root.gsStatusChoice=statusChoice;root.gsEmployeeChoice=employeeChoice;gsPositionPicker();if(search)search.focus({preventScroll:true});else root.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
 }
@@ -18534,7 +18595,7 @@ function tmrSetBusy(value){
  if(tmrUi.manager)iiTmrCreateToolbar_(root);
 }
 // Выполняет кабель выбор — модуль заявок ТМЦ.
-function tmrCablePicker(options,selected,disabled){const wrap=ctNode('div','custom-dropdown tmr-cable'),button=ctNode('button','dropdown-select-btn'),label=ctNode('span'),arrow=ctNode('span','dropdown-arrow','▼'),list=ctNode('div','dropdown-list');button.type='button';button.disabled=disabled;button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');list.setAttribute('role','listbox');list.setAttribute('aria-multiselectable','true');const values=new Set(selected||[]);function sync(){label.textContent=values.size?[...values].join(' · '):'Выберите наименования кабеля';list.querySelectorAll('[data-value]').forEach(b=>{const on=values.has(b.dataset.value);b.setAttribute('aria-selected',String(on));b.firstChild.textContent=on?'☑':'☐';});}for(const name of [...new Set([...options,...selected])]){const item=ctNode('div','dropdown-item');item.tabIndex=0;item.onkeydown=e=>{if(e.target===item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();}};item.dataset.value=name;item.setAttribute('role','option');item.append(ctNode('span'),ctNode('span','',name));const info=iiAssetInfo_(name);item.append(info);item.onclick=e=>{e.stopPropagation();values.has(name)?values.delete(name):values.add(name);sync();};list.append(item);}button.append(label,arrow);button.onclick=e=>{e.stopPropagation();const open=!wrap.classList.contains('open');document.querySelectorAll('.custom-dropdown.open').forEach(n=>setDropdownOpen(n,false));setDropdownOpen(wrap,open);button.setAttribute('aria-expanded',String(open));};wrap.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(wrap,false);button.focus();}};wrap.append(button,list);wrap.tmrValues=()=>[...values];sync();return wrap;}
+function tmrCablePicker(options,selected,disabled){const wrap=ctNode('div','custom-dropdown tmr-cable'),button=ctNode('button','dropdown-select-btn'),label=ctNode('span'),arrow=ctNode('span','dropdown-arrow','▼'),list=ctNode('div','dropdown-list');button.type='button';button.disabled=disabled;button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');list.setAttribute('role','listbox');list.setAttribute('aria-multiselectable','true');const values=new Set(selected||[]);function sync(){label.textContent=values.size?[...values].join(' · '):'Выберите наименования кабеля';list.querySelectorAll('[data-value]').forEach(b=>{const on=values.has(b.dataset.value);b.setAttribute('aria-selected',String(on));});}for(const name of [...new Set([...options,...selected])]){const item=ctNode('div','dropdown-item');item.tabIndex=0;item.onkeydown=e=>{if(e.target===item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();}};item.dataset.value=name;item.setAttribute('role','option');const check=ctNode('span','custom-checkbox');check.setAttribute('aria-hidden','true');item.append(check,ctNode('span','',name));const info=iiAssetInfo_(name);item.append(info);item.onclick=e=>{e.stopPropagation();values.has(name)?values.delete(name):values.add(name);sync();};list.append(item);}button.append(label,arrow);button.onclick=e=>{e.stopPropagation();const open=!wrap.classList.contains('open');document.querySelectorAll('.custom-dropdown.open').forEach(n=>setDropdownOpen(n,false));setDropdownOpen(wrap,open);button.setAttribute('aria-expanded',String(open));};wrap.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(wrap,false);button.focus();}};wrap.append(button,list);wrap.tmrValues=()=>[...values];sync();return wrap;}
 // Выполняет поле — модуль заявок ТМЦ.
 function tmrField(label,value,readonly=false){const wrap=ctNode('label','tmr-field'),input=ctNode('input');input.value=value||'';input.readOnly=readonly;wrap.append(ctNode('span','',label),input);if(iiAssetId_(label)){wrap.classList.add('ii-art-quantity');wrap.append(iiAssetInfo_(label));}return {wrap,input};}
 // Выполняет интерфейс форма — модуль заявок ТМЦ.
@@ -19714,7 +19775,7 @@ function rfRenderScan(){
  const defaults=rfElement('div','rf-scan-origin rf-full'),queue=rfElement('div','rf-scan-queue rf-full'),next=rfElement('div','rf-scan-next rf-full'),message=rfElement('div','rf-scan-message rf-hint rf-full');message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  const inputs=rfElement('div','rf-scan-inputs rf-full');for(const [field,stage] of [[sn,'serial'],[mac,'mac']]){const row=rfElement('div','sx-code rf-code-input-row'),camera=rfButton('📷',()=>rfOpenBatchCamera(host,sn.input,mac.input,stage),'btn-scan sx-scan rf-camera-btn');camera.setAttribute('aria-label',stage==='serial'?'Сканировать серийный номер':'Сканировать MAC-адрес');field.input.before(row);row.append(field.input,camera);}inputs.append(sn.wrap,mac.wrap,detectedModel.wrap);
  const required=rfElement('p','rf-model-required-note rf-full');required.setAttribute('role','status');const actions=rfElement('div','rf-batch-actions rf-full');
- actions.append(rfButton('Очистить форму',rfConfirmClearForm,'btn danger-btn rf-clear-form'),rfButton('💾 Завершить',rfSave,'btn main-btn rf-save-batch'));
+ actions.append(rfButton('❌ Очистить форму',rfConfirmClearForm,'btn danger-btn rf-clear-form'),rfButton('💾 Завершить',rfSave,'btn main-btn rf-save-batch'));
  defaults.append(origin.wrap);grid.append(defaults,queue,next,inputs,message,required,actions);host.append(grid);if(!d.canAdd){origin.wrap.hidden=inputs.hidden=true;defaults.hidden=!rfBatchDrafts().length;}rfRefreshScanQueue();
 }
 function rfExcludedReturns(){return new Set((rfUi.data?.excludedReturns||[]).map(r=>r.id));}
@@ -19776,13 +19837,16 @@ function rfRecordCard(base){
   check.setAttribute('aria-label','Выбрать устройство '+r.sn+(incoming?' для формы':''));pick.append(check,rfElement('span','rf-record-select-text','Выбрать устройство'));pick.onclick=e=>e.stopPropagation();pick.onkeydown=e=>e.stopPropagation();controls.append(pick);card.classList.toggle('rf-selected',check.checked);
  }
  head.append(rfElement('strong','rf-record-serial',r.sn||'Новое устройство'),rfElement('span','rf-record-model',r.model||'Укажите модель'));head.title=(r.sn||'Новое устройство')+' · '+(r.model||'Укажите модель');
+ let completedRemove;
  if(!incoming&&(!r.createdAt||rfUi.manager)){
-  const remove=rfButton('',e=>{e.preventDefault();e.stopPropagation();rfDeleteRow(rfUi.drafts.get(r.id)||r);},'rf-delete');
+  const completedRow=base.completed&&!!r.createdAt;
+  const remove=rfButton(completedRow?'❌ Удалить':'',e=>{e.preventDefault();e.stopPropagation();rfDeleteRow(rfUi.drafts.get(r.id)||r);},completedRow?'btn danger-btn':'rf-delete');
   remove.title=r.createdAt?'Удалить строку':'Убрать из списка';
   remove.setAttribute('aria-label','Удалить устройство '+r.sn);
   remove.disabled=conflict||(!r.createdAt&&!editable);
   remove.dataset.rfPermanentDisabled=String(remove.disabled);
-  controls.prepend(remove);
+  if(completedRow)completedRemove=remove;
+  else controls.prepend(remove);
  }
  controls.append(iiAssetInfo_(()=>rfUi.drafts.get(r.id)?.model||r.model),rfArrow());head.append(controls);card.append(head);if(r.legacy&&!r.owner&&!rfUi.manager)card.append(rfElement('p','rf-record-meta','Из таблицы · только просмотр'));if(rfUi.manager)card.append(rfElement('p','rf-record-meta',r.ownerName||(!r.createdAt?currentUser.fullName:'Без исполнителя')));
  const grid=rfElement('div','rf-grid rf-card-grid'),main=rfElement('div','rf-card-main'),extra=rfElement('div','rf-card-extra'),fields={};grid.append(main,extra);
@@ -19806,7 +19870,10 @@ function rfRecordCard(base){
  if(rfUi.manager&&rfUi.data.worker){const opts=[['','Выберите исполнителя'],[rfUi.data.worker.login,rfUi.data.worker.name]];if(r.owner&&r.owner!==rfUi.data.worker.login)opts.push([r.owner,r.ownerName||r.owner]);const owner=rfField('Исполнитель',r.owner||'','text',opts);owner.wrap.classList.add('rf-span2');owner.input.disabled=!editable;owner.input.onchange=()=>touch('owner',owner.input.value);grid.append(owner.wrap);}
  card.append(grid);
  if(dirty&&r.createdAt){const actions=rfElement('div','rf-inline');if(conflict)actions.append(rfElement('p','rf-warning rf-hint',fresh?'Строка изменена другим пользователем. Ваш ввод сохранён локально.':'Строка удалена или больше недоступна. Ваш ввод сохранён локально.'));actions.append(rfButton('Отменить мою правку',()=>{rfUi.drafts.delete(r.id);rfRemember();rfRenderRows();}));if(conflict&&fresh)actions.append(rfButton('Применить мой ввод к актуальной строке',()=>{rfUi.drafts.set(r.id,{...r,version:fresh.version,createdAt:fresh.createdAt,sourceKey:fresh.sourceKey,owner:rfUi.manager?r.owner:fresh.owner});rfRemember();rfRenderRows();rfNote('Правка подготовлена на основе актуальной версии. Проверьте данные и сохраните список.');}));card.append(actions);}
- if(!r.completed||!r.createdAt){
+ if(completedRemove){
+  const actions=rfElement('div','rf-card-actions');
+  actions.append(completedRemove);card.append(actions);
+ }else if(!r.completed||!r.createdAt){
   const actions=rfElement('div','rf-card-actions');
   if(incoming&&r.sourceKey){
    const reject=rfButton('❌ Брак',()=>rfConfirmRejectReturn(r.id),'btn danger-btn');
