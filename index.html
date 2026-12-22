@@ -3235,6 +3235,10 @@ html[data-app-layout=mobile] .view-app-catalog { grid-template-columns:repeat(2,
 .city-debt-note { color:var(--text-muted); font-size:12px; line-height:1.7; margin:0; }
 .city-debt-warning { color:var(--ui-fg-ffb56b,#ffb56b); font-size:12px; line-height:1.5; margin:0; padding:0 16px 12px; overflow-wrap:anywhere; }
 .city-debt-clear { color:var(--ui-fg-83d9a3,#83d9a3); margin:0; padding:4px; }
+html[data-app-layout] #screen-management-debts #cityDebtPreviewSend {
+ box-sizing:border-box;height:34px!important;min-height:34px!important;
+ padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;
+}
 html[data-app-layout=desktop] .city-debt-people { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 html[data-app-layout=desktop] #screen-management-debts { max-width:var(--view-width); }
 @media(max-width:600px){
@@ -14863,11 +14867,17 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         const iso = date.match(/^(\d{4})-(\d{2})-(\d{2})(?:T|\s|$)/);
         return iso ? `${iso[3]}.${iso[2]}.${iso[1]}` : date;
     }
-    function formatActDebtType(type) {
-        const label = String(type || '').trim() || 'Акт';
+    function formatActDebtType(type, item) {
+        const label = String(item?.serviceType || type || '').trim() || 'Акт';
         const kind = label.split(' ', 1)[0];
-        if (kind === 'Роутеры') return '🛜 Сервис' + label.slice(kind.length);
-        if (kind === 'Приставки') return '📺 Сервис' + label.slice(kind.length);
+        const equipmentIcons = {'Роутеры': '🛜', 'Приставки': '📺'};
+        if (kind === 'Сервис' || equipmentIcons[kind]) {
+            const sheets = new Set(item?.equipmentSheets || []);
+            sheets.add(type);
+            sheets.add(kind);
+            const icons = Object.keys(equipmentIcons).filter(sheet => sheets.has(sheet)).map(sheet => equipmentIcons[sheet]).join('');
+            return [icons, 'Сервис' + label.slice(kind.length)].filter(Boolean).join(' ');
+        }
         const icon = {'Включение': '🔌', 'Переезд': '📦', 'Демонтаж': '❌'}[kind];
         return icon ? icon + ' ' + label : label;
     }
@@ -14893,7 +14903,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
                 const showType = type === 'Предоставления FTTB/GPON' || type === 'Сервис FTTB/GPON' ||
                     (entries.length > 1 && type.endsWith('FTTB/GPON'));
                 summary.appendChild(actDebtsNode('span', 'act-debts-address',
-                    '📍 ' + (entry.address || 'Адрес не указан') + (showType ? ' · ' + formatActDebtType(entry.type) : '')));
+                    '📍 ' + (entry.address || 'Адрес не указан') + (showType ? ' · ' + formatActDebtType(entry.type, entry) : '')));
                 const meta = actDebtsNode('span', 'act-debts-meta');
                 meta.appendChild(actDebtsNode('time', 'act-debts-date', '📅 ' + (formatActDebtDate(entry.date) || 'Дата не указана')));
                 meta.appendChild(actDebtsNode('span', 'act-debts-status', '● Акт не сдан'));
@@ -14902,6 +14912,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
                 card.appendChild(summary);
                 const details = actDebtsNode('dl', 'act-debts-details');
                 for (const field of entry.details || []) {
+                    if (String(field.label || '').trim().toLowerCase() === 'тип') continue;
                     const row = actDebtsNode('div', 'act-debts-field');
                     row.appendChild(actDebtsNode('dt', '', field.label));
                     row.appendChild(actDebtsNode('dd', '', field.value));
@@ -16932,7 +16943,7 @@ function renderCityDebtItems(items,list){
  if(!items.length){list.append(ctNode('p','city-debt-clear','✅ Все акты сданы'));return;}
  for(const item of items){
   const card=ctNode('details','act-debts-entry'),summary=ctNode('summary');
-  summary.append(ctNode('span','city-debt-type',formatActDebtType(item.type)));
+  summary.append(ctNode('span','city-debt-type',formatActDebtType(item.type,item)));
   if(item.address)summary.append(ctNode('span','act-debts-address','📍 '+item.address));
   const meta=ctNode('span','act-debts-meta'),arrow=ctNode('span','act-debts-arrow','▼');
   arrow.setAttribute('aria-hidden','true');
@@ -16940,7 +16951,7 @@ function renderCityDebtItems(items,list){
    ctNode('span','act-debts-status','● Акт не сдан'),arrow);
   summary.append(meta);card.append(summary);
   const fields=ctNode('dl','act-debts-details');
-  for(const [label,value] of [['Тип',item.type],['Адрес',item.address],['Логин',item.login],['Дата',formatActDebtDate(item.date)],['Серийный номер',item.serial]]){
+  for(const [label,value] of [['Адрес',item.address],['Логин',item.login],['Дата',formatActDebtDate(item.date)],['Серийный номер',item.serial]]){
    if(!value)continue;
    const row=ctNode('div','act-debts-field');row.append(ctNode('dt','',label),ctNode('dd','',value));fields.append(row);
   }
