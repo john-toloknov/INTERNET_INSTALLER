@@ -4582,31 +4582,31 @@ html[data-app-layout=mobile] #screen-admin-board .staff-board-tabs button{min-he
 #managementEventForm .management-event-top>div{min-width:0}
 #managementEventForm .management-event-top label{display:block;margin:0 0 6px;font-size:12px}
 #managementEventForm .management-event-top .custom-dropdown{margin:0}
-#managementEventForm .management-event-top .dropdown-trigger,#managementEventForm .management-event-top .app-date-trigger{min-height:44px;box-sizing:border-box;padding:10px;font-size:13px;margin:0;width:100%}
+#managementEventForm .management-event-top :is(.dropdown-trigger,.app-date-trigger,.app-time-trigger){width:100%;margin:0}
+html[data-app-layout] #managementEventForm :is(.dropdown-trigger,.app-date-trigger,.app-time-trigger,#managementEventSend){
+ box-sizing:border-box;height:34px!important;min-height:34px!important;
+ padding:4px 8px!important;font-size:12px!important;line-height:1.2!important
+}
 #managementEventForm .management-event-content{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 #managementEventForm .management-topic-column,#managementEventForm .management-preview-column{display:flex;flex-direction:column;min-width:0}
 #managementEventForm .management-event-content label{margin:0 0 8px}
-#managementEventForm #managementEventTopic{flex:1;width:100%;height:auto;min-height:280px;margin:0;resize:vertical}
+#managementEventForm #managementEventTopic{width:100%;height:auto;min-height:64px;margin:0;padding:6px 8px;resize:vertical}
 #managementEventForm .management-preview{margin:0;flex:1}
 #managementEventForm .management-preview img{max-height:150px}
-@media(max-width:600px){#managementEventForm .management-event-content{grid-template-columns:1fr}#managementEventForm #managementEventTopic{min-height:140px}#managementEventForm .management-event-top{gap:6px}#managementEventForm .management-event-top .dropdown-trigger,#managementEventForm .management-event-top .app-date-trigger{font-size:11px;padding:8px 5px}}
+@media(max-width:600px){#managementEventForm .management-event-content{grid-template-columns:1fr}#managementEventForm .management-event-top{gap:6px}}
 </style>
 <style>
 html[data-app-layout=desktop] #managementEventForm .management-event-top{display:grid!important;grid-template-columns:1.2fr 1fr .8fr!important}
 html[data-app-layout=desktop] #managementEventForm .management-event-content{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch}
 html[data-app-layout=desktop] #managementEventForm .management-preview{display:grid;grid-template-columns:140px minmax(0,1fr)!important;align-items:center}
 html[data-app-layout=desktop] #managementEventForm .management-preview img{width:140px!important;max-height:160px!important}
-html[data-app-layout=desktop] #managementEventForm #managementEventTopic{min-height:220px}
 html[data-app-layout=mobile] #managementEventForm .management-event-top{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px}
 html[data-app-layout=mobile] #managementEventForm .management-event-top>div:first-child{grid-column:1/-1}
 html[data-app-layout=mobile] #managementEventForm .management-event-content{display:block!important}
-html[data-app-layout=mobile] #managementEventForm #managementEventTopic{min-height:90px;margin-bottom:14px}
-html[data-app-layout=mobile] #managementEventForm .management-event-top .dropdown-trigger,html[data-app-layout=mobile] #managementEventForm .management-event-top .app-date-trigger{font-size:14px;padding:12px}
-#managementEventForm .management-event-top .app-date-trigger{display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap!important}
-#managementEventForm .management-event-top .app-date-label{flex:1;min-width:0;white-space:nowrap!important;font:inherit!important;text-align:left}
+html[data-app-layout=mobile] #managementEventForm #managementEventTopic{margin-bottom:14px}
+#managementEventForm .management-event-top :is(.app-date-trigger,.app-time-trigger){display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap!important}
+#managementEventForm .management-event-top :is(.app-date-label,.app-time-trigger>span:first-child){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit!important;text-align:left}
 #managementEventForm .management-event-top .app-date-chevron{display:inline-block!important;flex:0 0 12px;font-size:12px;margin-left:auto;text-align:center}
-html[data-app-layout=mobile] #managementEventForm .management-event-top .app-date-trigger{font-size:clamp(10px,3vw,13px)!important;padding:10px 6px!important;min-height:46px;line-height:20px}
-@media(max-width:600px){html:not([data-app-layout=desktop]) #managementEventForm .management-event-top .app-date-trigger{font-size:clamp(10px,3vw,13px)!important;padding:10px 6px!important;white-space:nowrap!important}}
 </style>
 <style id="tmcRequestsStyle">
 .tmr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tmr-field{display:flex;flex-direction:column;gap:7px;min-width:0}.tmr-field>span{padding-left:8px;color:var(--text-muted);font-size:12px}.tmr-field input{margin:0;width:100%;box-sizing:border-box}.tmr-wide{grid-column:span 2}.tmr-cable{grid-column:1/-1}.tmr-cable .dropdown-select-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:10px 14px}.tmr-cable .dropdown-select-btn span:first-child{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.tmr-cable .dropdown-arrow{flex:none;margin-left:auto}.tmr-cable .dropdown-item{width:100%;display:flex;gap:10px;text-align:left;white-space:normal;background:var(--ui-bg-151515,#151515);color:var(--text-main);border:0;border-bottom:1px solid var(--ui-border-303030,#303030);padding:12px;cursor:pointer}.tmr-cable .dropdown-item[aria-selected=true]{color:var(--accent-ink);background:var(--ui-bg-212919,#212919)}.tmr-cable .dropdown-list{max-height:min(280px,var(--dropdown-space,280px))!important}.tmr-info{padding:14px;border:1px solid var(--card-border);border-radius:14px;background:var(--ui-bg-171717,#171717);margin-bottom:18px;color:var(--text-muted);line-height:1.6}.tmr-info strong{color:var(--accent-ink)}.tmr-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}.tmr-toolbar .tmr-field{max-width:220px}.tmr-toolbar .btn,.tmr-actions .btn{width:auto;margin:0}.tmr-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.tmr-record{padding:18px;border:1px solid var(--card-border);border-radius:18px;margin-top:18px;background:var(--ui-bg-151515,#151515)}.tmr-record h3{color:var(--accent-ink);margin:0 0 12px}.tmr-record summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.tmr-record summary::-webkit-details-marker{display:none}.tmr-record summary .dropdown-arrow{color:var(--accent-ink)}.tmr-record[open] summary .dropdown-arrow{transform:rotate(180deg)}.tmr-summary{color:var(--text-muted);line-height:1.6;white-space:pre-wrap}.tmr-state{margin:16px 0;line-height:1.5}.tmr-record .tmr-grid{margin-top:18px}.tmr-history{margin-top:20px}.tmr-chip{display:inline-block;border-radius:8px;padding:6px 10px;border:1px solid var(--card-border);margin:4px 6px 4px 0;color:var(--accent-ink)}.tmr-chip.done{background:var(--accent);color:#111}.tmr-empty{color:var(--text-muted)}
@@ -7088,8 +7088,9 @@ setInterval(()=>{const screen=document.getElementById('screen-my-reports');if(sc
 
 <style id="staffBoardCompactSpacing">
 /* Shared controls and spacing for all three staff board tabs. */
-html[data-app-layout] #screen-admin-board{--board-control-height:38px}
-html[data-app-layout=mobile] #screen-admin-board{--board-control-height:48px}
+html[data-app-layout] #screen-admin-board{--board-control-height:34px}
+html[data-app-layout] #screen-admin-board .staff-board-tabs{--board-control-height:38px}
+html[data-app-layout=mobile] #screen-admin-board .staff-board-tabs{--board-control-height:48px}
 html[data-app-layout] #screen-admin-board>.card{display:flex!important;flex-direction:column;gap:12px!important}
 html[data-app-layout] #screen-admin-board>.card>*{margin:0!important}
 #screen-admin-board #staffBoardState:empty{display:none}
@@ -7102,6 +7103,9 @@ html[data-app-layout] #screen-admin-board #staffBoardRefresh{order:3;align-self:
 /* Keep refresh at the right edge before the staff filter is created. */
 html[data-app-layout] #screen-admin-board .staff-board-toolbar:not(:has(.board-staff-filter))>#staffBoardRefresh{margin-left:auto!important}
 html[data-app-layout] #screen-admin-board :is(.board-staff-dropdown>.dropdown-select-btn,.board-staff-reset,#staffBoardRefresh,.staff-board-tabs button){height:var(--board-control-height)!important;min-height:var(--board-control-height)!important;max-height:var(--board-control-height)!important;box-sizing:border-box!important;margin-block:0!important;padding:7px 12px!important;line-height:18px!important;font-size:13px!important}
+html[data-app-layout] #screen-admin-board #boardStaffFilterTrigger{padding-inline-end:34px!important}
+#screen-admin-board .board-staff-dropdown::after{top:17px;transform:translateY(-50%)}
+#screen-admin-board .board-staff-dropdown.open::after{transform:translateY(-50%) rotate(180deg)}
 html[data-app-layout] #screen-admin-board #staffBoardResult{display:flex!important;flex-direction:column;gap:12px!important}
 html[data-app-layout] #screen-admin-board .staff-board-tabs{margin:0!important}
 html[data-app-layout] #screen-admin-board #staffBoardResult>section{box-sizing:border-box;width:100%;max-width:100%;margin:0!important;min-width:0}
@@ -7691,7 +7695,7 @@ html[data-app-layout] #screen-admin-themes .admin-themes-actions{display:content
 #screen-admin-themes .admin-themes-period{display:block;min-width:0;width:100%;margin:0}
 #screen-admin-themes .admin-themes-period>.admin-period,#screen-admin-themes .admin-themes-period .app-date-trigger{box-sizing:border-box;width:100%;min-width:0;height:34px!important;min-height:34px!important;margin:0;padding:4px 8px;font-size:12px;line-height:20px}
 #screen-admin-themes .admin-themes-period .app-date-trigger{gap:4px;white-space:nowrap}
-#screen-admin-themes .admin-themes-period .app-date-label{min-width:0;white-space:nowrap}
+#screen-admin-themes .admin-themes-period .app-date-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #screen-admin-themes .admin-themes-period .app-date-chevron{font-size:12px;flex:none}
 html[data-app-layout=mobile] #screen-admin-themes .admin-themes-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
 html[data-app-layout=mobile] #screen-admin-themes .admin-themes-actions>.btn{padding:2px 4px!important;font-size:11px!important;line-height:1.15!important;white-space:normal}
@@ -9181,7 +9185,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
             <div><label for="managementEventDate">Дата</label><input type="date" id="managementEventDate" required oninput="updateManagementPreview()"></div>
             <div><label for="managementEventTime">Время</label><input type="time" id="managementEventTime" required oninput="updateManagementPreview()"></div>
           </div><p class="management-hint">📍 Место проведения: офис</p><div class="management-event-content"><div class="management-topic-column">          <label for="managementEventTopic">Тема мероприятия</label>
-          <textarea id="managementEventTopic" maxlength="350" rows="3" required placeholder="Что будем обсуждать или изучать?" oninput="updateManagementPreview()"></textarea>
+          <textarea id="managementEventTopic" maxlength="350" rows="2" required placeholder="Что будем обсуждать или изучать?" oninput="updateManagementPreview()"></textarea>
 </div><div class="management-preview-column"><label>Предпросмотр сообщения</label>          <div class="management-preview">
             <img id="managementEventPreviewImage" alt="Иллюстрация мероприятия" loading="lazy">
             <div id="managementEventPreviewText"></div>
@@ -9223,7 +9227,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
  </div></div>
 <div id="screen-admin-themes" class="app-screen uniform-screen admin-tools-screen">
  <h2>📈 Построить график</h2><div class="card">
- <div class="admin-themes-toolbar"><div class="admin-themes-period"><input id="adminThemesMonth" type="month" class="admin-period" aria-label="Месяц графика тематик сервиса"></div>
+ <div class="admin-themes-toolbar"><div class="admin-themes-period"><input id="adminThemesMonth" type="month" class="admin-period" aria-label="Месяц графика тематик сервиса" data-app-date-empty-label="Месяц"></div>
  <div class="admin-themes-actions">
  <button type="button" class="btn main-btn" onclick="adminToolsStart('themesBuild')">📈 Построить график</button>
  <button type="button" class="btn danger-btn" onclick="adminToolsConfirmClear('themes')">🗑️ Очистить</button>
@@ -14859,6 +14863,14 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         const iso = date.match(/^(\d{4})-(\d{2})-(\d{2})(?:T|\s|$)/);
         return iso ? `${iso[3]}.${iso[2]}.${iso[1]}` : date;
     }
+    function formatActDebtType(type) {
+        const label = String(type || '').trim() || 'Акт';
+        const kind = label.split(' ', 1)[0];
+        if (kind === 'Роутеры') return '🛜 Сервис' + label.slice(kind.length);
+        if (kind === 'Приставки') return '📺 Сервис' + label.slice(kind.length);
+        const icon = {'Включение': '🔌', 'Переезд': '📦', 'Демонтаж': '❌'}[kind];
+        return icon ? icon + ' ' + label : label;
+    }
     // Показывает акт долги по актам.
     function renderActDebts(items) {
         const list = document.getElementById('actDebtsList');
@@ -14872,13 +14884,16 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         }
         for (const [type, entries] of groups) {
             const group = actDebtsNode('section', 'act-debts-group');
-            const title = actDebtsNode('div', 'act-debts-group-title', type);
+            const title = actDebtsNode('div', 'act-debts-group-title', formatActDebtType(type));
             title.appendChild(actDebtsNode('span', '', entries.length));
             group.appendChild(title);
             for (const entry of entries) {
                 const card = actDebtsNode('details', 'act-debts-entry');
                 const summary = actDebtsNode('summary');
-                summary.appendChild(actDebtsNode('span', 'act-debts-address', '📍 ' + (entry.address || 'Адрес не указан') + (entries.length > 1 && type.endsWith('FTTB/GPON') ? ' · ' + entry.type : (type === 'Сервис FTTB/GPON' ? ' · ' + entry.type : ''))));
+                const showType = type === 'Предоставления FTTB/GPON' || type === 'Сервис FTTB/GPON' ||
+                    (entries.length > 1 && type.endsWith('FTTB/GPON'));
+                summary.appendChild(actDebtsNode('span', 'act-debts-address',
+                    '📍 ' + (entry.address || 'Адрес не указан') + (showType ? ' · ' + formatActDebtType(entry.type) : '')));
                 const meta = actDebtsNode('span', 'act-debts-meta');
                 meta.appendChild(actDebtsNode('time', 'act-debts-date', '📅 ' + (formatActDebtDate(entry.date) || 'Дата не указана')));
                 meta.appendChild(actDebtsNode('span', 'act-debts-status', '● Акт не сдан'));
@@ -16917,8 +16932,7 @@ function renderCityDebtItems(items,list){
  if(!items.length){list.append(ctNode('p','city-debt-clear','✅ Все акты сданы'));return;}
  for(const item of items){
   const card=ctNode('details','act-debts-entry'),summary=ctNode('summary');
-  const equipment=item.type==='Роутеры'?'🛜 ':item.type==='Приставки'?'📺 ':'';
-  summary.append(ctNode('span','city-debt-type',equipment+(item.type||'Акт')));
+  summary.append(ctNode('span','city-debt-type',formatActDebtType(item.type)));
   if(item.address)summary.append(ctNode('span','act-debts-address','📍 '+item.address));
   const meta=ctNode('span','act-debts-meta'),arrow=ctNode('span','act-debts-arrow','▼');
   arrow.setAttribute('aria-hidden','true');
