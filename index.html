@@ -16937,14 +16937,60 @@ let managementDebtRequest='',managementEventRequest='',managementEventFingerprin
 let cityDebtPreviewVersion=0;
 let cityDebtPreviewSnapshot=null;
 let cityDebtPreviewPending=null;
+
+// Старые развёртывания возвращают серийные номера, но не исходные листы.
+function cityDebtEquipmentKey(serial,address,login,date){
+ const [number,location,subscriber,day]=[serial,address,login,date].map(value=>String(value??'').trim());
+ return JSON.stringify([number,location,subscriber,formatActDebtDate(day)]);
+}
+
+async function cityDebtEquipmentSources(people){
+ const pending=new Map(), candidates=new Map();
+ for(const person of people){
+  for(const item of person.items){
+   if(!/^Сервис (FTTB|GPON)$/.test(item.type)||item.equipmentSheets?.length||!item.serial||!item.address||!item.login||!item.date)continue;
+   const keys=String(item.serial).split(',').map(serial=>serial.trim()).filter(Boolean)
+    .map(serial=>cityDebtEquipmentKey(serial,item.address,item.login,item.date));
+   pending.set(item,keys);
+   for(const key of keys)candidates.set(key,new Set());
+  }
+ }
+ if(!candidates.size)return new Map();
+ try{
+  const result=await ctRequest('list',{group:'equipment'});
+  for(const sheet of result.sheets){
+   if(!['Роутеры','Приставки'].includes(sheet.name))continue;
+   for(const {act,values} of sheet.rows){
+    if(!/^не сдано?$/i.test(String(act??'').trim())||/^001\s*[-–—−]\s*ВКЛЮЧЕНИЕ$/i.test(String(values.H??'').trim()))continue;
+    const key=cityDebtEquipmentKey(values.C,values.D,values.E,values.G);
+    candidates.get(key)?.add(sheet.name);
+   }
+  }
+ }catch{
+  return new Map();
+ }
+ const sources=new Map();
+ for(const [item,keys] of pending){
+  const sheets=new Set();
+  for(const key of keys){
+   const matches=candidates.get(key);
+   if(matches.size===1)sheets.add(matches.values().next().value);
+  }
+  if(sheets.size)sources.set(item,[...sheets]);
+ }
+ return sources;
+}
+
 // Создаёт карточки актов сотрудника при первом раскрытии списка.
-function renderCityDebtItems(items,list){
+function renderCityDebtItems(items,list,equipmentSources){
  list.replaceChildren();
  if(!items.length){list.append(ctNode('p','city-debt-clear','✅ Все акты сданы'));return;}
+ const titles=new Map();
  for(const item of items){
   const card=ctNode('details','act-debts-entry'),summary=ctNode('summary');
-  summary.append(ctNode('span','act-debts-type',formatActDebtType(item.type,item)),
-   ctNode('span','act-debts-address','📍 '+(item.address||'Адрес не указан')));
+  const title=ctNode('span','act-debts-type',formatActDebtType(item.type,item));
+  titles.set(item,title);
+  summary.append(title,ctNode('span','act-debts-address','📍 '+(item.address||'Адрес не указан')));
   const meta=ctNode('span','act-debts-meta'),arrow=ctNode('span','act-debts-arrow','▼');
   arrow.setAttribute('aria-hidden','true');
   meta.append(ctNode('time','act-debts-date','📅 '+(formatActDebtDate(item.date)||'Дата не указана')),
@@ -16957,6 +17003,12 @@ function renderCityDebtItems(items,list){
   }
   card.append(fields);list.append(card);
  }
+ void equipmentSources.then(sources=>{
+  for(const [item,title] of titles){
+   const equipmentSheets=sources.get(item);
+   if(equipmentSheets&&title.isConnected)title.textContent=formatActDebtType(item.type,{...item,equipmentSheets});
+  }
+ });
 }
 // Показывает долги города в компактных карточках общего стиля.
 async function openCityDebtPreview(force = false){
@@ -16990,6 +17042,8 @@ async function openCityDebtPreview(force = false){
  try{
   const result=await managementRequest('debtsPreview');puDebtData=result;
   if(version!==cityDebtPreviewVersion||owner!==managementOwnerKey()||epoch!==authRequestEpoch)return;
+  const equipmentSources=cityDebtEquipmentSources(result.people).then(sources=>
+   version===cityDebtPreviewVersion&&owner===managementOwnerKey()&&epoch===authRequestEpoch?sources:new Map());
   body.replaceChildren();
   body.append(boardMetrics([{label:'👥 Сотрудников',value:result.people.length},{label:'📋 Не сдано актов',value:result.total}]));
   const people=ctNode('div','city-debt-people');body.append(people);
@@ -17001,7 +17055,7 @@ async function openCityDebtPreview(force = false){
    identity.append(badge);
    const arrow=ctNode('span','act-debts-arrow','▼');arrow.setAttribute('aria-hidden','true');summary.append(identity,arrow);card.append(summary);
    const content=ctNode('div','city-debt-person-body');let rendered=false;
-   card.addEventListener('toggle',()=>{if(card.open&&!rendered){renderCityDebtItems(person.items,content);rendered=true;}});
+   card.addEventListener('toggle',()=>{if(card.open&&!rendered){renderCityDebtItems(person.items,content,equipmentSources);rendered=true;}});
    card.append(content);
    if(!person.telegram)card.append(ctNode('p','city-debt-warning','⚠️ '+(person.telegramError||'Не заполнен Telegram ID')));
    people.append(card);
