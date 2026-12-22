@@ -2460,6 +2460,7 @@ button, input, textarea, select { font:inherit; }
 .act-debts-entry summary { display:block; padding:15px 15px 0; cursor:pointer; list-style:none; }
 .act-debts-entry summary::-webkit-details-marker { display:none; }
 .act-debts-entry summary:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.act-debts-type { display:block; color:var(--ui-fg-bbbbbb,#bbb); font-size:12px; line-height:1.5; margin-bottom:5px; }
 .act-debts-address { display:block; color:var(--accent-ink); font-weight:800; font-size:15px;
     overflow-wrap:anywhere; line-height:1.4; }
 .act-debts-meta { display:block; color:var(--ui-fg-c8c8c8,#c8c8c8); margin:12px 0 13px; font-size:13px; }
@@ -3231,7 +3232,6 @@ html[data-app-layout=mobile] .view-app-catalog { grid-template-columns:repeat(2,
 .city-debt-person[open] > summary .act-debts-arrow { transform:rotate(180deg); }
 .city-debt-person-body { display:flex; flex-direction:column; gap:12px; padding:0 12px 12px; }
 .city-debt-person-body .act-debts-entry { margin:0; }
-.city-debt-type { display:block; color:var(--ui-fg-bbbbbb,#bbb); font-size:12px; line-height:1.5; margin-bottom:7px; }
 .city-debt-note { color:var(--text-muted); font-size:12px; line-height:1.7; margin:0; }
 .city-debt-warning { color:var(--ui-fg-ffb56b,#ffb56b); font-size:12px; line-height:1.5; margin:0; padding:0 16px 12px; overflow-wrap:anywhere; }
 .city-debt-clear { color:var(--ui-fg-83d9a3,#83d9a3); margin:0; padding:4px; }
@@ -14900,10 +14900,10 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
             for (const entry of entries) {
                 const card = actDebtsNode('details', 'act-debts-entry');
                 const summary = actDebtsNode('summary');
-                const showType = type === 'Предоставления FTTB/GPON' || type === 'Сервис FTTB/GPON' ||
-                    (entries.length > 1 && type.endsWith('FTTB/GPON'));
-                summary.appendChild(actDebtsNode('span', 'act-debts-address',
-                    '📍 ' + (entry.address || 'Адрес не указан') + (showType ? ' · ' + formatActDebtType(entry.type, entry) : '')));
+                summary.append(
+                    actDebtsNode('span', 'act-debts-type', formatActDebtType(entry.type, entry)),
+                    actDebtsNode('span', 'act-debts-address', '📍 ' + (entry.address || 'Адрес не указан'))
+                );
                 const meta = actDebtsNode('span', 'act-debts-meta');
                 meta.appendChild(actDebtsNode('time', 'act-debts-date', '📅 ' + (formatActDebtDate(entry.date) || 'Дата не указана')));
                 meta.appendChild(actDebtsNode('span', 'act-debts-status', '● Акт не сдан'));
@@ -16943,8 +16943,8 @@ function renderCityDebtItems(items,list){
  if(!items.length){list.append(ctNode('p','city-debt-clear','✅ Все акты сданы'));return;}
  for(const item of items){
   const card=ctNode('details','act-debts-entry'),summary=ctNode('summary');
-  summary.append(ctNode('span','city-debt-type',formatActDebtType(item.type,item)));
-  if(item.address)summary.append(ctNode('span','act-debts-address','📍 '+item.address));
+  summary.append(ctNode('span','act-debts-type',formatActDebtType(item.type,item)),
+   ctNode('span','act-debts-address','📍 '+(item.address||'Адрес не указан')));
   const meta=ctNode('span','act-debts-meta'),arrow=ctNode('span','act-debts-arrow','▼');
   arrow.setAttribute('aria-hidden','true');
   meta.append(ctNode('time','act-debts-date','📅 '+(formatActDebtDate(item.date)||'Дата не указана')),
