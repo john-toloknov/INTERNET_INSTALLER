@@ -3994,6 +3994,7 @@ html[data-app-layout] :is(
   #screen-return-equipment :is(.return-hub-tabs,.return-hub-tools)>.btn,
   #screen-return-equipment .return-hub-card-actions>.return-hub-submit,
   #screen-admin-table .ct-act-selection>.btn,
+  #pprReportsPanel .pr-selection-actions>.btn,
   #cityTableEditor[data-ct-part=stock] .ct-act-selection>.btn,
   #screen-shift-swaps :is(.common-nav-row,.shift-swap-action-row)>.btn,
   #screen-schedule .schedule-refresh-row>.btn,
@@ -5178,7 +5179,7 @@ html[data-app-layout=mobile] .rf-scan-queued-row>.rf-queued-box .dropdown-list{l
 html[data-app-theme=light] :is(h2,h3){color:var(--accent-ink)}
 html[data-app-theme=light] :is(input,textarea,select){color-scheme:light}
 html[data-app-theme=light] #cityTableEditor{--ct-filter-border:var(--card-border);--ct-filter-text:var(--text-main);--ct-filter-bg:var(--surface-dark)}
-html[data-app-theme=light] #cityTableEditor .ct-filter-panel{border-color:var(--card-border);background:var(--card-bg)}
+html[data-app-theme=light] :is(#cityTableEditor,#pprReportsFilters) .ct-filter-panel{border-color:var(--card-border);background:var(--card-bg)}
 html[data-app-theme=light] :is(.dropdown-list,.beeline-modal-card,.edit-user-card,.ppr-plan-dialog){box-shadow:0 10px 32px rgba(15,23,42,.12)}
 html[data-app-theme=light] .btn:is(.main-btn,.action-btn){color:#142006}
 html[data-app-theme=light] .btn.danger-btn{color:var(--danger)!important;background:#fff1f2!important;border-color:#e4aeb2!important}
@@ -5603,7 +5604,10 @@ html[data-app-layout=desktop] #screen-tmc-requests-management :is(.ii-tmr-issue-
 .ii-issue-device .ii-art-field>.ii-art-info{position:absolute;top:50%;right:6px;transform:translateY(-50%)}
 .shift-swap-error{color:var(--danger)}
 .shift-swap-error:empty{display:none}
-.schedule-modal-actions>.main-btn:disabled{background:var(--card-border)!important;color:var(--text-secondary)!important;box-shadow:none!important}
+html[data-app-layout] :is(#beelineModal,#shiftSwapContent) button.shift-swap-submit:disabled{
+ background:#666!important;border-color:#777!important;color:#fff!important;
+ box-shadow:none!important;filter:none!important;opacity:1!important;transition:none!important;cursor:default
+}
 .ii-issue-batch .ii-tmr-model-choice .dropdown-select-btn>span:first-child{overflow-wrap:anywhere}
 .ii-tmr-item-remove{
  position:relative;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--card-border);
@@ -7434,6 +7438,8 @@ html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligatio
 html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-history-date,html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-history-actor{border:0 !important;padding:0 !important}
 html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-history-actor>span,html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-history-actor>small{color:var(--text-secondary) !important;font-size:11px !important}
 html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-history .ac-note{margin:0 !important}
+#screen-admin-employees .ac-telegram-status{display:flex;align-items:flex-start;gap:5px}
+#screen-admin-employees .ac-telegram-status>svg{flex:0 0 14px;width:14px;height:14px;margin-top:2px}
 html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-dismissal-layout{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px !important;min-width:0 !important;align-items:start !important}
 html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-dismissal-layout>.ac-section{display:flex !important;flex-direction:column !important;gap:12px !important}
 html[data-app-layout] body :is(#screen-admin-employees,#screen-account-obligations) .ac-dismissal-layout .ac-identity{font-size:16px !important;overflow-wrap:anywhere !important}
@@ -8059,7 +8065,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
             </div>
         </div>
     </div>
-    <div id="screen-admin-ppr-reports" class="app-screen uniform-screen"><h2>📋 Таблица · ♻️ ППР FTTB/GPON</h2><div class="card"><div class="ct-tabs pr-table-tabs" aria-label="Разделы таблицы"></div><section id="pprReportsPanel" aria-label="Отчёты ППР"></section><div class="common-nav-row"><button type="button" class="btn danger-btn" onclick="if(!prState.editing)openCityTable();else prAskLeave()">🔙 Назад</button><button type="button" class="btn danger-btn" onclick="if(!prState.editing)switchScreen('screen-main');else prAskLeave()">🔚 Главное меню</button></div></div></div>
+    <div id="screen-admin-ppr-reports" class="app-screen uniform-screen"><h2>📋 Таблица · ♻️ ППР FTTB/GPON</h2><div class="card"><div class="ct-tabs pr-table-tabs" aria-label="Разделы таблицы"></div><div id="pprReportsFilters"></div><section id="pprReportsPanel" aria-label="Отчёты ППР"></section><div class="common-nav-row"><button type="button" class="btn danger-btn" onclick="if(!prState.editing)openCityTable();else prAskLeave()">🔙 Назад</button><button type="button" class="btn danger-btn" onclick="if(!prState.editing)switchScreen('screen-main');else prAskLeave()">🔚 Главное меню</button></div></div></div>
     <div id="pprPlanOverlay" class="ppr-plan-overlay" onscroll="this.querySelectorAll('.custom-dropdown.open').forEach(positionDropdownPanel)" role="dialog" aria-modal="true" aria-labelledby="pprPlanTitle">
         <div class="ppr-plan-dialog">
             <h3 id="pprPlanTitle">План ППР</h3>
@@ -12042,7 +12048,13 @@ async function acDrawAccess(panel,user,epoch){
  }else panel.append(acNode('p','Изменение доступа этой учётной записи недоступно.','ac-note'),acButton('📦 Долги',()=>acOpenObligations(user)));
  for(const gap of state.employmentBreaks||[])panel.append(acNode('p',acBreakLabel(gap),'ac-note'));
  for(const task of state.backgroundActions||[]){const note=acNode('div','','ac-note ac-background-action');note.append(acNode('p',task.label+': '+task.state+(task.message?' · '+task.message:'')));if(task.canRetry&&acCanAccess(user))note.append(acButton('Повторить действие',()=>void acSaveAction(panel,user,state,'retryJob',{jobId:task.id},'Повтор поставлен в очередь.')));panel.append(note);}
- if(state.fire)for(const [kind,r]of Object.entries(state.fire.results||{}))panel.append(acNode('p',(kind==='work'?'✈️ Рабочая группа':'✈️ Группа ППР')+': '+(r.done?'выполнено':r.error||'ожидает обработки'),'ac-note'));
+ if(state.fire)for(const [kind,r]of Object.entries(state.fire.results||{})){
+  const note=acNode('p','','ac-note ac-telegram-status');
+  note.innerHTML=pwTelegramIcon();
+  const group=kind==='work'?'Рабочая группа':'Группа ППР';
+  note.append(acNode('span',group+': '+(r.done?'выполнено':r.error||'ожидает обработки')));
+  panel.append(note);
+ }
  if(currentUser.role==='Владелец'&&user.role==='Супервайзер'){const grants=acNode('section','','ac-section');acDrawGrants(grants,user,state,result.connections||[]);panel.append(grants);}
  }catch(e){if(epoch===acUi.epoch)panel.replaceChildren(acNode('p',e.message,'ac-status ac-error'),acButton('Повторить',()=>acDrawAccess(panel,user,acUi.epoch)));}}
 function acDrawGrants(panel,user,state,connections){panel.append(acNode('h3','Зоны ответственности супервайзера'),acNode('p','Снятая отметка закрывает доступ к участку. При отсутствии отметок рабочие разделы недоступны.','ac-note'));const groups=Map.groupBy?Map.groupBy(connections,c=>c.city):connections.reduce((m,c)=>(m.set(c.city,[...(m.get(c.city)||[]),c]),m),new Map()),boxes=[];for(const [city,items]of groups){const block=acNode('section','','ac-grant-city');if(items.length>1)block.append(acNode('strong',city));for(const itemof of items){const checkbox=acCheckbox(items.length===1?city:'Участок '+itemof.district,(state.grants||[]).some(g=>g.city===city&&String(g.district)===String(itemof.district)));boxes.push({input:checkbox.input,item:itemof});block.append(checkbox.row);}if(state.status!=='archived')panel.append(block);}panel.append(acButton('💾 Сохранить зоны ответственности',()=>acSaveAction(panel,user,state,'grants',{grants:boxes.filter(b=>b.input.checked).map(b=>({city:b.item.city,district:b.item.district}))},'Зоны ответственности обновлены.')));}
@@ -16806,7 +16818,9 @@ async function openShiftSwapRequest(date){
   const form=createLocalModalNode(content),error=ctNode('p','shift-swap-error');
   error.setAttribute('role','alert');
   form.append(error);
-  showBeelineModalNode('🔄 Поменяться сменами',form,'',scheduleModalActions('✅ Предложить',event=>sendShiftSwap(event.currentTarget,error)));
+  const actions=scheduleModalActions('✅ Предложить',event=>sendShiftSwap(event.currentTarget,error));
+  actions.querySelector('.main-btn').classList.add('shift-swap-submit');
+  showBeelineModalNode('🔄 Поменяться сменами',form,'',actions);
   filterShiftSwapPeople('');
   initUnifiedDropdownArrows();
  }catch(e){if(current())showBeelineModal('Обмен сменами',escapeScheduleHtml(e.message),'⚠️');}
@@ -16814,6 +16828,12 @@ async function openShiftSwapRequest(date){
 // Выполняет фильтр смена обмен сменами People.
 function filterShiftSwapPeople(query){const list=document.getElementById('shiftSwapPersonList');if(!list)return;list.replaceChildren();const q=String(query||'').toLocaleLowerCase('ru');let count=0;shiftSwapPeople.forEach(p=>{if(![p.name,p.role,staffDropdownPerson(p).warehouse].some(v=>String(v||'').toLocaleLowerCase('ru').includes(q)))return;count++;const b=document.createElement('div');b.className='dropdown-item';staffDropdownMark(list);staffDropdownOption(b,p);b.onclick=()=>{document.getElementById('shiftSwapPerson').value=p.login;document.getElementById('shiftSwapPersonSearch').value=p.name;setDropdownOpen(list.closest('.custom-dropdown'),false);};list.appendChild(b);});if(!count){const empty=document.createElement('div');empty.textContent='Нет подходящих коллег';empty.style.padding='12px';list.appendChild(empty);}}
 let shiftSwapBusy=false;
+function setShiftSwapSubmit(button,label,busy){
+ button.disabled=busy;
+ button.textContent=label;
+ if(busy)button.setAttribute('aria-busy','true');
+ else button.removeAttribute('aria-busy');
+}
 // Отправляет смена обмен сменами.
 async function sendShiftSwap(button,error){
  if(shiftSwapBusy)return;
@@ -16822,14 +16842,14 @@ async function sendShiftSwap(button,error){
  const comment=document.getElementById('shiftSwapComment')?.value||'';
  shiftSwapBusy=true;
  error.textContent='';
- button.disabled=true;
- button.textContent='Отправляем…';
+ setShiftSwapSubmit(button,'Отправляем…',true);
  try{
   const result=await shiftSwapRequest('create',{date:shiftSwapDate,partnerLogin,comment});
+  button.removeAttribute('aria-busy');
   button.textContent='✅ Запрос отправлен';
   if(button.isConnected){closeBeelineModal();await openShiftSwapDetail(result.request.id,result);}
  }catch(e){
-  if(button.isConnected){error.textContent=e.message;button.disabled=false;button.textContent='✅ Предложить';}
+  if(button.isConnected){error.textContent=e.message;setShiftSwapSubmit(button,'✅ Предложить',false);}
  }finally{shiftSwapBusy=false;}
 }
 let shiftSwapAutoTimer=null,shiftSwapAutoContext=null,shiftSwapAutoInFlight=false;
@@ -16887,7 +16907,7 @@ async function openShiftSwapDetail(id,response){
   const dates=Array.isArray(r.dates)?r:await shiftSwapRequest('returnDates',{id});if(!shiftSwapViewCurrent(version))return;
   shiftSwapDates=dates.dates||[];
   const partnerWorks=q.firstStatuses?.[0]==='Р';
-  el.innerHTML+=`<p>Выберите ответную дату: ${partnerWorks?'вы работаете, а инициатор отдыхает. В этот день он выйдет за вас.':'вы отдыхаете, а инициатор работает. В этот день вы выйдете за него.'}</p><div class="custom-dropdown ppr-staff-dropdown"><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapReturnSearch" placeholder="🔍 Выберите ответную дату" onclick="openSearchDropdown(event,'shiftSwapReturnList')" oninput="document.getElementById('shiftSwapReturnDate').value='';filterShiftSwapDates(this.value);openSearchDropdown(event,'shiftSwapReturnList')"><input type="hidden" id="shiftSwapReturnDate"><div class="dropdown-list" id="shiftSwapReturnList"></div></div><div class="common-nav-row"><button type="button" class="btn danger-btn" onclick="shiftSwapAction('decline')">❌ Отклонить</button><button type="button" class="btn main-btn" onclick="proposeShiftSwapDate()">📅 Предложить дату</button></div>`;
+  el.innerHTML+=`<p>Выберите ответную дату: ${partnerWorks?'вы работаете, а инициатор отдыхает. В этот день он выйдет за вас.':'вы отдыхаете, а инициатор работает. В этот день вы выйдете за него.'}</p><div class="custom-dropdown ppr-staff-dropdown"><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapReturnSearch" placeholder="🔍 Выберите ответную дату" onclick="openSearchDropdown(event,'shiftSwapReturnList')" oninput="document.getElementById('shiftSwapReturnDate').value='';filterShiftSwapDates(this.value);openSearchDropdown(event,'shiftSwapReturnList')"><input type="hidden" id="shiftSwapReturnDate"><div class="dropdown-list" id="shiftSwapReturnList"></div></div><div class="common-nav-row"><button type="button" class="btn danger-btn" onclick="shiftSwapAction('decline')">❌ Отклонить</button><button type="button" class="btn main-btn shift-swap-submit" onclick="proposeShiftSwapDate(this)">📅 Предложить дату</button></div>`;
   filterShiftSwapDates('');initUnifiedDropdownArrows();
  }
  if(q.state==='proposed'&&q.isInitiator)el.innerHTML+=`<p>Коллега предложил ответную дату. Проверьте обе даты и подтвердите обмен.</p><div class="common-nav-row"><button type="button" class="btn danger-btn" onclick="shiftSwapAction('decline')">❌ Отклонить</button><button type="button" class="btn main-btn" onclick="shiftSwapAction('approve')">✅ Подтвердить обмен</button></div>`;
@@ -16901,19 +16921,28 @@ async function openShiftSwapDetail(id,response){
 // Выполняет фильтр смена обмен сменами Dates.
 function filterShiftSwapDates(query){const list=document.getElementById('shiftSwapReturnList');if(!list)return;list.replaceChildren();shiftSwapDates.filter(d=>d.includes(String(query||'').trim())).forEach(date=>{const row=document.createElement('div');row.className='dropdown-item';row.textContent=date;row.onclick=()=>{document.getElementById('shiftSwapReturnDate').value=date;document.getElementById('shiftSwapReturnSearch').value=date;setDropdownOpen(list.closest('.custom-dropdown'),false);};list.appendChild(row);});if(!list.childElementCount){const row=document.createElement('div');row.textContent='Подходящих ответных дат нет';row.style.padding='12px';list.appendChild(row);}}
 // Выполняет propose смена обмен сменами дата.
-async function proposeShiftSwapDate(){
+async function proposeShiftSwapDate(button){
  const input=document.getElementById('shiftSwapReturnSearch'),selected=document.getElementById('shiftSwapReturnDate')?.value;
  const date=selected||String(input?.value||'').trim();
  if(!shiftSwapDates.includes(date)){showBeelineModal('Ответная дата','Выберите доступную дату в раскрывающемся списке. Это должен быть день с противоположными сменами.','⚠️');return;}
- await shiftSwapAction('propose',{date});
+ await shiftSwapAction('propose',{date},button);
 }
 // Выполняет смена обмен сменами Action.
-async function shiftSwapAction(operation,fields={}){
+async function shiftSwapAction(operation,fields={},submitButton){
  if(shiftSwapBusy)return;const previousRefresh=shiftSwapAutoContext;let failed=false;stopShiftSwapAutoRefresh();const id=shiftSwapId,version=shiftSwapViewVersion,el=document.getElementById('shiftSwapContent');
  shiftSwapBusy=true;document.getElementById('shiftSwapCancel').disabled=true;
- const content=Array.from(el.childNodes);el.replaceChildren(createLocalModalNode(liveLoading(operation==='propose'?'Отправляем ответную дату инициатору…':operation==='approve'?'Подтверждаем обе замены…':'Обновляем запрос…')));
+ const label=submitButton?.textContent,content=submitButton?null:Array.from(el.childNodes);
+ if(submitButton)setShiftSwapSubmit(submitButton,'Отправляем…',true);
+ else el.replaceChildren(createLocalModalNode(liveLoading(operation==='approve'?'Подтверждаем обе замены…':'Обновляем запрос…')));
  try{const r=await shiftSwapRequest(operation,{id,...fields});if(shiftSwapViewCurrent(version))await openShiftSwapDetail(id,r);}
- catch(e){failed=true;if(shiftSwapViewCurrent(version)){el.replaceChildren(...content);showBeelineModal('Обмен сменами',escapeScheduleHtml(e.message),'⚠️');}}
+ catch(e){
+  failed=true;
+  if(shiftSwapViewCurrent(version)){
+   if(submitButton)setShiftSwapSubmit(submitButton,label,false);
+   else el.replaceChildren(...content);
+   showBeelineModal('Обмен сменами',escapeScheduleHtml(e.message),'⚠️');
+  }
+ }
  finally{shiftSwapBusy=false;document.getElementById('shiftSwapCancel').disabled=false;if(failed&&previousRefresh&&shiftSwapViewCurrent(version)){shiftSwapAutoContext=previousRefresh;shiftSwapAutoTimer=setTimeout(refreshShiftSwapStatus,10000);}}
 }
 let shiftSwapDeepLinkOpening=false;
@@ -18033,7 +18062,7 @@ function iiCtWarmTabs(part='acts'){
 }
 function iiCtWarmAlbums(owner,token){void(async()=>{for(const [group]of CT_SECTIONS){const data=ctTabCache.get(group);if(!data)continue;const records=group==='ppr'?data.records||[]:(data.sheets||[]).flatMap(s=>s.rows||[]).filter(r=>r.act!==null);for(const record of records.filter(r=>ctActOpen(r)).slice(0,2)){if(owner!==managementOwnerKey()||token!==iiCtWarmToken||ctPart!=='acts')return;if(typeof isSubmitting!=='undefined'&&isSubmitting)return;try{await rpEnsureAlbum(record);}catch(_){}await new Promise(resolve=>setTimeout(resolve,150));}}})();}
 function iiCtRestoreCounts(){const counts=document.getElementById('cityTableCounts'),editor=document.getElementById('cityTableEditor');if(counts.parentNode!==editor){const panel=editor.querySelector('.ct-filter-panel');if(panel)panel.after(counts);else editor.append(counts);}}
-function iiCtPprCounts(screen,tabs){iiCtScopeCheck();const counts=document.getElementById('cityTableCounts');if(engineerAllowed()){counts.hidden=true;return;}ctPart='acts';tabs.after(counts);counts.hidden=false;void ctLoadCounts();iiCtWarmTabs();}
+function iiCtPprCounts(screen){iiCtScopeCheck();const counts=document.getElementById('cityTableCounts');if(engineerAllowed()){counts.hidden=true;return;}ctPart='acts';screen.querySelector('#pprReportsFilters').after(counts);counts.hidden=false;void ctLoadCounts();iiCtWarmTabs();}
 function iiCtReadOnlyPprCounts(){const counts=document.getElementById('cityTableCounts'),screen=document.getElementById('screen-admin-ppr-reports');if(screen?.contains(counts))counts.querySelectorAll('button').forEach(button=>button.disabled=true);}
 // Выполняет кэш текущий — модуль городской таблицы.
 function ctCacheCurrent(){if(ctState.loaded&&ctState.owner===managementOwnerKey())ctTabCache.set(ctState.group,{...ctTabCache.get(ctState.group),sheets:ctState.sheets,staff:ctState.staff,options:ctState.options,owner:ctState.owner});}
@@ -19489,31 +19518,30 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="pprReportsStyle">
 /* Отчёты ППР: общие карточки и фильтры. */
 #pprReportsPanel[hidden]{display:none!important}
-#pprReportsPanel .pr-filter-actions>.btn{width:auto!important;margin:0!important}
+#pprReportsFilters .pr-filter-actions>.btn{width:auto!important;margin:0!important}
 .pr-filter-grid>.pr-field>span{text-transform:uppercase;font-size:11px;line-height:16px}
-html[data-app-layout=mobile] #pprReportsPanel .pr-filter-actions>.btn{width:100%!important}
+html[data-app-layout=mobile] #pprReportsFilters .pr-filter-actions>.btn{width:100%!important}
 #pprReportsPanel{display:flex;flex-direction:column;gap:12px;min-width:0}
 #pprReportsPanel h3,#pprReportsPanel p{margin:0}
 .pr-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pr-toolbar>.pr-count{margin:0;color:var(--text-secondary)}
 .pr-status:empty{display:none}.pr-status{font-size:13px;line-height:1.5}
 .pr-muted{color:var(--text-secondary);font-size:12px;line-height:1.4}
-.pr-filters{padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-dark)}
 .pr-filters>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;cursor:pointer;color:var(--accent-ink);font-weight:700}
 .pr-filters>summary::-webkit-details-marker{display:none}
 .pr-filters[open]>summary{margin-bottom:12px}.pr-filters[open]>summary>.dropdown-arrow{transform:rotate(180deg)}
 .pr-filter-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end}
 .pr-filter-grid>.pr-field{grid-column:span 3;padding:0!important;box-sizing:border-box;align-self:end}
 .pr-filter-grid>.pr-field>span{display:block;line-height:16px;min-height:16px;font-size:11px;margin:0!important;padding-left:6px}
-#pprReportsPanel .pr-filter-grid .pr-field :is(input:not([type=checkbox]),.app-date-trigger){height:32px;min-height:32px;margin:0!important;padding:6px 8px;font-size:11px;line-height:18px;border-radius:7px}
-#pprReportsPanel .pr-filter-grid .pr-multi>.pr-multi-arrow{top:16px}
+#pprReportsFilters .pr-filter-grid .pr-field :is(input:not([type=checkbox]),.app-date-trigger){height:32px;min-height:32px;margin:0!important;padding:6px 8px;font-size:11px;line-height:18px;border-radius:7px}
+#pprReportsFilters .pr-filter-grid .pr-multi>.pr-multi-arrow{top:16px}
 .pr-multi.ppr-staff-dropdown::after{content:none!important}
-html[data-app-layout=mobile] #pprReportsPanel .pr-filter-grid .pr-field :is(input:not([type=checkbox]),.app-date-trigger){height:40px;min-height:40px;padding:8px;font-size:16px;line-height:22px}
-html[data-app-layout=mobile] #pprReportsPanel .pr-filter-grid .pr-multi>.pr-multi-arrow{top:20px}
+html[data-app-layout=mobile] #pprReportsFilters .pr-filter-grid .pr-field :is(input:not([type=checkbox]),.app-date-trigger){height:40px;min-height:40px;padding:8px;font-size:16px;line-height:22px}
+html[data-app-layout=mobile] #pprReportsFilters .pr-filter-grid .pr-multi>.pr-multi-arrow{top:20px}
 .pr-filter-grid>.pr-filter-address{grid-column:span 4}
 .pr-filter-grid>.pr-filter-entrance{grid-column:span 2}
 .pr-date-filters{grid-column:span 3;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;min-width:0;align-items:end}.pr-filter-visibility .custom-dropdown{width:100%;margin:0}.pr-filter-visibility .dropdown-select-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;margin:0;box-sizing:border-box}.pr-filter-visibility .dropdown-select-btn>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.pr-filter-visibility .dropdown-arrow{margin:0;flex:none}
-#pprReportsPanel .pr-date-filters :is(.app-date-trigger,.dropdown-select-btn){height:32px;min-height:32px;padding:6px 8px;font:11px/18px Arial,sans-serif;border-radius:7px;white-space:nowrap}.pr-filter-date .app-date-label{white-space:nowrap}.pr-filter-date .app-date-trigger{gap:4px}.pr-filter-date .app-date-trigger:before{display:none}
+#pprReportsFilters .pr-date-filters :is(.app-date-trigger,.dropdown-select-btn){height:32px;min-height:32px;padding:6px 8px;font:11px/18px Arial,sans-serif;border-radius:7px;white-space:nowrap}.pr-filter-date .app-date-label{white-space:nowrap}.pr-filter-date .app-date-trigger{gap:4px}.pr-filter-date .app-date-trigger:before{display:none}
 .pr-field{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0!important;font-size:12px;color:var(--text-secondary)}
 .pr-field>span{font-weight:600;min-width:0}
 .pr-field input:not([type=checkbox]),.pr-field select,.pr-field textarea,.pr-field .app-date-trigger{width:100%;min-width:0;box-sizing:border-box;min-height:46px;margin:0;padding:10px 12px;background:var(--surface-dark);color:var(--text-main);border:1px solid var(--card-border);border-radius:10px;font:14px/20px Arial,sans-serif}
@@ -19531,7 +19559,10 @@ html[data-app-layout=mobile] #pprReportsPanel .pr-filter-grid .pr-multi>.pr-mult
 .pr-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;overflow-wrap:anywhere}.pr-info small{display:block;margin-bottom:5px}
 .pr-materials{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}.pr-materials>strong{width:100%;color:var(--accent-ink)}
 .pr-photo-blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}.pr-photo-group{min-width:0;display:flex;flex-direction:column;gap:8px}.pr-photo-group>strong{color:var(--accent-ink);font-size:13px}.pr-photo-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pr-photo-list>p{grid-column:1/-1}
-.pr-photo-item{display:flex;flex-direction:column;gap:8px;min-width:0}.pr-photo-frame{position:relative;min-width:0}.pr-photo-remove{position:absolute;top:4px;right:4px;display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;padding:0;margin:0;border:0;border-radius:50%;background:var(--surface-dark);color:#ff3333;appearance:none;-webkit-appearance:none;cursor:pointer;box-shadow:none;overflow:hidden}.pr-photo-remove::before,.pr-photo-remove::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;border-radius:1px;background:currentColor;pointer-events:none;transform:translate(-50%,-50%) rotate(45deg)}.pr-photo-remove::after{transform:translate(-50%,-50%) rotate(-45deg)}:is(#pprReportsPanel,#myReportsContent) .pr-photo-item>.pr-photo-replace{margin:0!important;min-height:36px!important;height:36px!important;padding:6px!important;width:100%!important;font-size:12px!important}.pr-photo-preview .live-loading{height:100%;min-height:0;padding:8px;box-sizing:border-box;gap:6px;font-size:11px}.pr-photo-preview .live-loading-emoji{font-size:28px}.pr-photo-preview{width:100%;padding:0;min-width:0;height:130px;background:var(--surface-dark);border:1px solid var(--card-border);border-radius:8px;overflow:hidden;cursor:pointer;color:var(--text-secondary)}.pr-photo-preview img{width:100%;height:100%;object-fit:cover}#beelineModal.rp-viewer-modal .beeline-modal-card{box-sizing:border-box;width:min(1000px,calc(100vw - 32px))!important;max-width:1000px!important;padding:16px!important}
+.pr-photo-item{display:flex;flex-direction:column;gap:8px;min-width:0}.pr-photo-frame{position:relative;min-width:0}.pr-photo-remove{position:absolute;top:4px;right:4px;display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;padding:0;margin:0;border:0;border-radius:50%;background:var(--surface-dark);color:#ff3333;appearance:none;-webkit-appearance:none;cursor:pointer;box-shadow:none;overflow:hidden}.pr-photo-remove::before,.pr-photo-remove::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;border-radius:1px;background:currentColor;pointer-events:none;transform:translate(-50%,-50%) rotate(45deg)}.pr-photo-remove::after{transform:translate(-50%,-50%) rotate(-45deg)}html[data-app-layout] :is(#cityTableEditor,#pprReportsPanel,#myReportsContent) .pr-photo-item>.pr-photo-replace{
+ box-sizing:border-box;width:100%!important;min-width:0!important;height:26px!important;min-height:26px!important;
+ margin:0!important;padding:3px 6px!important;font-size:11px!important;line-height:1.2!important
+}.pr-photo-preview .live-loading{height:100%;min-height:0;padding:8px;box-sizing:border-box;gap:6px;font-size:11px}.pr-photo-preview .live-loading-emoji{font-size:28px}.pr-photo-preview{width:100%;padding:0;min-width:0;height:130px;background:var(--surface-dark);border:1px solid var(--card-border);border-radius:8px;overflow:hidden;cursor:pointer;color:var(--text-secondary)}.pr-photo-preview img{width:100%;height:100%;object-fit:cover}#beelineModal.rp-viewer-modal .beeline-modal-card{box-sizing:border-box;width:min(1000px,calc(100vw - 32px))!important;max-width:1000px!important;padding:16px!important}
 #beelineModal.rp-viewer-modal #beelineModalIcon{display:none}
 #beelineModal.rp-viewer-modal #beelineModalTitle{margin:0 0 12px;font-size:17px}
 #beelineModal.rp-viewer-modal #beelineModalText{margin:0 0 14px}
@@ -19583,7 +19614,7 @@ html[data-app-layout=mobile] .rp-viewer-tool{min-width:42px;height:42px}
 .pr-editor{min-width:0}
 .pr-confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.pr-confirm-actions>.btn{margin:0!important;width:100%!important;min-width:0!important}
 html[data-app-layout=mobile] .pr-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-html[data-app-layout=mobile] .pr-date-filters{grid-column:1/-1}html[data-app-layout=mobile] #pprReportsPanel .pr-date-filters :is(.app-date-trigger,.dropdown-select-btn){height:40px;min-height:40px;font-size:12px;line-height:20px;padding:8px}
+html[data-app-layout=mobile] .pr-date-filters{grid-column:1/-1}html[data-app-layout=mobile] #pprReportsFilters .pr-date-filters :is(.app-date-trigger,.dropdown-select-btn){height:40px;min-height:40px;font-size:12px;line-height:20px;padding:8px}
 html[data-app-layout=mobile] .pr-filter-grid>.pr-field{grid-column:1/-1}
 html[data-app-layout=mobile] .pr-filter-grid>:is(.pr-filter-entrance,.pr-filter-login,.pr-filter-date){grid-column:auto;min-width:0}
 html[data-app-layout=mobile] .pr-filter-grid>:is(.pr-filter-entrance,.pr-filter-login,.pr-filter-date) :is(input,.app-date-trigger){font-size:12px;padding:10px 6px}
@@ -19610,14 +19641,13 @@ html[data-app-theme=light] .pr-card{border-color:var(--card-border)}
 #pprReportsPanel .pr-act-select{display:inline-flex;align-items:center;flex:0 0 20px;gap:0;width:20px;min-width:20px;max-width:20px;padding:0!important;margin:0!important;border:0!important;box-sizing:border-box;cursor:pointer}.pr-act-select input{appearance:auto!important;display:block!important;pointer-events:auto!important;width:20px!important;height:20px!important;min-height:20px!important;min-width:20px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
 #pprReportsPanel .pr-edit-actions[hidden],html[data-app-layout] body #pprReportsPanel>.pr-selection[hidden]{display:none!important}#pprReportsPanel>.pr-selection{align-items:center!important;justify-content:center!important;padding:10px 12px!important}
 #pprReportsPanel>.pr-selection>strong{flex:0 0 auto!important;width:auto!important;white-space:nowrap;font-size:12px;line-height:18px}
-#pprReportsPanel>.pr-selection>.btn{flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%;min-height:36px!important;margin:0!important;padding:7px 10px!important;font-size:12px!important;line-height:1.3!important;white-space:nowrap;box-sizing:border-box}
+#pprReportsPanel .pr-selection-actions>.btn{width:100%!important;min-width:0!important;margin:0!important;white-space:nowrap}
 html[data-app-layout=desktop] #pprReportsPanel>.pr-selection{display:flex!important;flex-wrap:nowrap;gap:8px}
 html[data-app-layout=desktop] #pprReportsPanel .pr-selection-actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
-html[data-app-layout=desktop] #pprReportsPanel .pr-selection-actions>.btn{width:100%!important;min-height:36px!important;padding:7px 10px!important;font-size:12px!important;white-space:nowrap}
 html[data-app-layout=mobile] #pprReportsPanel>.pr-selection{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px!important}
 html[data-app-layout=mobile] #pprReportsPanel>.pr-selection>strong{grid-column:1/-1;text-align:center}
 html[data-app-layout=mobile] #pprReportsPanel .pr-selection-actions{display:contents}
-html[data-app-layout=mobile] #pprReportsPanel .pr-selection-actions>.btn{width:100%!important;height:auto!important;min-height:36px!important;white-space:normal!important;font-size:11px!important}
+html[data-app-layout=mobile] #pprReportsPanel .pr-selection-actions>.btn{white-space:normal!important}
 
 #pprReportsPanel:has(.pr-selection:not([hidden])){padding-bottom:100px}
 #screen-admin-ppr-reports .ct-tabs.pr-engineer-tabs,.pr-engineer-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
@@ -19628,9 +19658,8 @@ html[data-app-layout=mobile] #pprReportsPanel .pr-toolbar-actions>.btn{
  white-space:normal!important;font-size:11px!important;line-height:1.15!important;padding:3px 5px!important;
  box-sizing:border-box;text-align:center;
 }
-html[data-app-layout=mobile] #screen-admin-ppr-reports .ct-tabs>.btn{height:auto!important;min-height:56px!important;padding:8px 4px!important;font-size:12px!important;line-height:1.35!important;overflow-wrap:anywhere}
-html[data-app-layout=mobile] #pprReportsPanel .pr-date-filters .pr-field :is(.app-date-trigger,.dropdown-select-btn){font-size:12px!important;padding:8px 6px!important}
-html[data-app-layout=mobile] #pprReportsPanel .pr-date-filters .pr-field :is(.app-date-label,.dropdown-select-btn>span:first-child){font-size:12px!important}
+html[data-app-layout=mobile] #pprReportsFilters .pr-date-filters .pr-field :is(.app-date-trigger,.dropdown-select-btn){font-size:12px!important;padding:8px 6px!important}
+html[data-app-layout=mobile] #pprReportsFilters .pr-date-filters .pr-field :is(.app-date-label,.dropdown-select-btn>span:first-child){font-size:12px!important}
 html[data-app-layout=mobile] #pprReportsPanel .pr-card-head{grid-template-columns:minmax(0,1fr) auto;gap:10px}
 html[data-app-layout=mobile] #pprReportsPanel .pr-card-controls{grid-column:1/-1;justify-content:flex-start;gap:18px;padding-inline:0}
 html[data-app-layout=mobile] #pprReportsPanel .pr-card-controls>.dropdown-arrow{margin-left:auto}
@@ -19695,11 +19724,12 @@ html[data-app-layout=mobile] .pr-edit-actions>[data-pr-photo-action=after]{order
 html[data-app-layout=mobile] .pr-edit-actions>.pr-edit-cancel{order:3}
 html[data-app-layout=mobile] .pr-edit-actions>button:last-child{order:4}
 html[data-app-layout=mobile] :is(#pprReportsPanel,#myReportsContent) .pr-edit-actions>.btn{width:100px!important;height:32px!important;min-height:32px!important;padding:6px 8px!important;font-size:11px!important}
-#pprReportsPanel>.pr-filters{margin:0!important}
+#pprReportsFilters:empty{display:none}
+#pprReportsFilters>.pr-filters{margin:0}
 :is(#cityTableEditor,#myReportsContent,#pprReportsPanel) .pr-photo-replace.pc-uploading{background:#777!important;border-color:#777!important;color:#fff!important;box-shadow:none!important;opacity:1!important}.pc-table-cancel[hidden]{display:none!important}.ct-photo-accordion{margin-top:12px;margin-bottom:12px}.ct-photo-accordion>summary{font-size:14px;min-height:44px;box-sizing:border-box}.my-report-save{gap:8px;display:flex;justify-content:flex-end}.my-report-save>.btn{flex:1}html[data-app-layout=mobile] .ct-photo-accordion>summary{font-size:16px}html[data-app-layout=mobile] .ct-photo-accordion{margin-top:12px;margin-bottom:12px}
 .ct-photo-accordion{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;border:1px solid var(--card-border);border-radius:8px;background:var(--surface-dark)}
 .ct-photo-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;list-style:none;cursor:pointer;color:var(--accent-ink);font-weight:700;font-size:14px}.ct-photo-accordion>summary::-webkit-details-marker{display:none}.ct-photo-accordion[open]>summary>.dropdown-arrow{transform:rotate(180deg)}
-#cityTableEditor .ct-footer[hidden],#cityTableEditor [data-ct-save][hidden]{display:none!important}.ct-photo-body{padding:0 10px 10px;min-width:0}.ct-photo-body .rp-photo-blocks{display:block}.rp-photo-blocks .pr-photo-list{grid-template-columns:repeat(10,minmax(0,1fr))}.rp-photo-blocks .pr-photo-preview{height:90px}.rp-photo-blocks .pr-photo-heading{margin-bottom:0}:is(#cityTableEditor,#myReportsContent) .rp-photo-blocks .pr-photo-replace,:is(#cityTableEditor,#myReportsContent) .rp-photo-blocks .pr-photo-add{width:100%!important;min-width:0!important;margin:0!important;height:28px!important;min-height:28px!important;padding:4px!important;font-size:10px!important}:is(#cityTableEditor,#myReportsContent) .rp-photo-blocks .pr-photo-add{width:112px!important}:is(#cityTableEditor,#myReportsContent) .rp-photo-blocks .pr-photo-remove{box-shadow:none}.ct-photo-body .pr-muted{margin:8px 0 0}
+#cityTableEditor .ct-footer[hidden],#cityTableEditor [data-ct-save][hidden]{display:none!important}.ct-photo-body{padding:0 10px 10px;min-width:0}.ct-photo-body .rp-photo-blocks{display:block}.rp-photo-blocks .pr-photo-list{grid-template-columns:repeat(10,minmax(0,1fr))}.rp-photo-blocks .pr-photo-preview{height:90px}.rp-photo-blocks .pr-photo-heading{margin-bottom:0}:is(#cityTableEditor,#myReportsContent) .rp-photo-blocks .pr-photo-add{width:112px!important;min-width:0!important;margin:0!important;height:28px!important;min-height:28px!important;padding:4px!important;font-size:10px!important}:is(#cityTableEditor,#myReportsContent) .rp-photo-blocks .pr-photo-remove{box-shadow:none}.ct-photo-body .pr-muted{margin:8px 0 0}
 html[data-app-layout=mobile] .rp-photo-blocks .pr-photo-list{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-app-layout=mobile] .rp-photo-blocks .pr-photo-preview{height:130px}
 </style>
 <script id="pprReportsScript">
@@ -19721,7 +19751,7 @@ function prMountEngineerTabs_(screen,active,existing){if(!screen)return;let tabs
 function prNote(text,loading=false){const node=prPanel()?.querySelector('.pr-status');if(!node)return;if(loading)node.innerHTML=liveLoading(text);else node.textContent=text;}
 function prStaffName(value){return staffDropdownPerson({name:String(value||'')}).name.replace(/\s*\([^)]*\)\s*$/,'').trim();}
 function prStaffOption(node,value){const person=prState.staff.find(p=>p.value===value)||{name:value},details=staffDropdownPerson(person);staffDropdownOption(node,{...person,name:prStaffName(value)});const detail=node.querySelector('.staff-option-detail');if(detail){detail.textContent=details.role||'';detail.hidden=!details.role;}return node;}
-function openPprReports(){if(!prAllowed_())return;if(prState.editing)return prAskLeave();ctNavigate(async()=>{ctCloseDropdowns();ctCacheCurrent();const screen=document.getElementById('screen-admin-ppr-reports');switchScreen(screen.id);const tabs=screen.querySelector('.ct-tabs');tabs.replaceChildren();tabs.classList.toggle('pr-engineer-tabs',engineerAllowed());if(engineerAllowed())prMountEngineerTabs_(screen,'reports',tabs);for(const [key,label] of (engineerAllowed()?[]:CT_SECTIONS)){const b=ctNode('button','btn main-btn',label.replace(' FTTB/GPON','\nFTTB/GPON'));b.type='button';b.setAttribute('aria-pressed',String(key==='ppr'));b.onclick=()=>{if(prState.editing)return prAskLeave();if(key!=='ppr')ctOpenEditor('acts',key,'screen-admin-table');};tabs.append(b);}iiCtPprCounts(screen,tabs);await prLoad();});}
+function openPprReports(){if(!prAllowed_())return;if(prState.editing)return prAskLeave();ctNavigate(async()=>{ctCloseDropdowns();ctCacheCurrent();const screen=document.getElementById('screen-admin-ppr-reports');switchScreen(screen.id);const tabs=screen.querySelector('.ct-tabs');tabs.replaceChildren();tabs.classList.toggle('pr-engineer-tabs',engineerAllowed());if(engineerAllowed())prMountEngineerTabs_(screen,'reports',tabs);for(const [key,label] of (engineerAllowed()?[]:CT_SECTIONS)){const b=ctNode('button','btn main-btn',label.replace(' FTTB/GPON','\nFTTB/GPON'));b.type='button';b.setAttribute('aria-pressed',String(key==='ppr'));b.onclick=()=>{if(prState.editing)return prAskLeave();if(key!=='ppr')ctOpenEditor('acts',key,'screen-admin-table');};tabs.append(b);}iiCtPprCounts(screen);await prLoad();});}
 function prAutosizeComment(grid){const area=grid.querySelector('textarea');if(!area)return;const fit=()=>{if(!area.isConnected)return;area.style.height='auto';area.style.height=Math.max(parseFloat(getComputedStyle(area).minHeight)||44,area.scrollHeight+area.offsetHeight-area.clientHeight)+'px';};area.addEventListener('input',fit);requestAnimationFrame(fit);if(typeof ResizeObserver!=='undefined'){let width=-1;const observer=new ResizeObserver(()=>{if(!area.isConnected){observer.disconnect();return;}if(area.clientWidth!==width){width=area.clientWidth;fit();}});observer.observe(area);}}
 const PR_PERSON_LABELS={staff1:'ФИО монтажника 1',staff2:'ФИО монтажника 2',rate1:'Часовая ставка 1',rate2:'Часовая ставка 2',comment:'Комментарий'};
 function prFieldRole(label){
@@ -19792,16 +19822,16 @@ async function prLoad(force=false){if(!prAllowed_())return;if(prState.busy||prSt
   prState.records=cached.records;prState.staff=cached.staff;prState.loaded=true;
  }
  if(prState.loaded&&!force){if(changed||!prPanel()?.children.length)prBuild();prToolbarSync();return;}prState.busy=true;prBuild();prNote('Загружаем отчёты ППР…',true);try{const result=await iiCtFetchGroup('ppr',{force});if(owner!==managementOwnerKey()||epoch!==prState.epoch)return;if(result.status!=='success'||!Array.isArray(result.records))throw Error('Сервер не подтвердил загрузку отчётов. Проверьте опубликованную версию скрипта.');prState.records=result.records;prState.staff=result.staff||[];prState.loaded=true;prState.limit=50;prBuild();prNote(prState.records.length?'':'Отчётов ППР пока нет.');}catch(e){if(owner===managementOwnerKey())prNote('⚠️ '+e.message);}finally{if(owner===managementOwnerKey()){prState.busy=false;prToolbarSync();}}}
-function prBuild(){const host=prPanel();host.replaceChildren();const top=ctNode('div','pr-toolbar'),count=ctNode('p','pr-count pr-muted'),refresh=ctNode('button','btn action-btn app-refresh-button pr-refresh','🔄 Обновить');refresh.type='button';refresh.disabled=prState.busy;refresh.onclick=()=>prLoad(true);const tools=ctNode('div','pr-toolbar-actions'),download=ctNode('button','btn main-btn pr-toolbar-download','📥 Скачать PDF');download.type='button';download.onclick=()=>prDownload(download);tools.append(download,refresh);top.append(count,tools);const filters=ctNode('details','pr-filters ct-filter-panel'),summary=ctNode('summary'),grid=ctNode('div','pr-filter-grid');summary.append(ctNode('span','','🔎 Фильтры'),ctNode('span','dropdown-arrow','▼'));filters.append(summary,grid);const f=prState.filters;
+function prBuild(){const host=prPanel(),filtersHost=document.getElementById('pprReportsFilters'),filtersOpen=filtersHost.querySelector('details')?.open===true;host.replaceChildren();const top=ctNode('div','pr-toolbar'),count=ctNode('p','pr-count pr-muted'),refresh=ctNode('button','btn action-btn app-refresh-button pr-refresh','🔄 Обновить');refresh.type='button';refresh.disabled=prState.busy;refresh.onclick=()=>prLoad(true);const tools=ctNode('div','pr-toolbar-actions'),download=ctNode('button','btn main-btn pr-toolbar-download','📥 Скачать PDF');download.type='button';download.onclick=()=>prDownload(download);tools.append(download,refresh);top.append(count,tools);const filters=ctNode('details','pr-filters ct-filter-panel'),summary=ctNode('summary'),grid=ctNode('div','pr-filter-grid');summary.append(ctNode('span','','🔎 Фильтры'),ctNode('span','dropdown-arrow','▼'));filters.append(summary,grid);filters.open=filtersOpen;const f=prState.filters;
  for(const [key,label] of [['address','Адрес'],['entrance','Подъезд'],['login','Логин'],['date','Дата']]){const wrap=ctNode('label','pr-field pr-filter-'+key),input=ctNode('input');wrap.append(ctNode('span','',label));input.type=key==='date'?'date':'search';input.value=f[key];input.setAttribute('aria-label','Фильтр: '+label);input.id='pr-filter-'+key;input.placeholder=key==='address'?'Улица, дом':key==='entrance'?'№':label;input.oninput=input.onchange=()=>{f[key]=input.value;prState.limit=50;prDraw();};wrap.append(input);if(key==='date'){const dates=ctNode('div','pr-date-filters');dates.append(wrap,prVisibilityFilter_());grid.append(dates);}else grid.append(wrap);}
  for(const [key,label,col] of [['place','Место проведения работ','B'],['work','Вид работ','C'],['staff1','ФИО монтажника 1'],['staff2','ФИО монтажника 2']]){const options=()=>[...(key==='place'?prValues('place'):key==='work'?prValues('work'):prState.staff.filter(p=>p.installer).map(p=>p.value)),...prState.records.flatMap(r=>key.startsWith('staff')?[prStaffFieldValue(r,key)]:prSplit(r.values[col]))].filter(Boolean);const set=values=>{f[key]=values;prState.limit=50;prDraw();};if(key.startsWith('staff')){const people=[...new Set(options())].map(value=>({value,label:prStaffName(value),person:prState.staff.find(p=>p.value===value)||{name:prStaffName(value)}})),field=ctMultiFilter(label,'staffMulti',col,{options:people,values:()=>f[key],set,render:()=>{}});field.className='pr-field pr-filter-'+key;grid.append(field);}else grid.append(prMulti(label,options,()=>f[key],set));}
- const actions=ctNode('div','pr-filter-actions'),reset=ctNode('button','btn danger-btn','Сбросить фильтры');reset.type='button';reset.onclick=()=>{if(prState.editing)return prAskLeave();for(const key of Object.keys(f))f[key]=Array.isArray(f[key])?[]:'';prBuild();prPanel().querySelector('.pr-filters').open=true;};actions.append(reset);filters.append(actions);const status=ctNode('p','pr-status'),list=ctNode('div','pr-list');
+ const actions=ctNode('div','pr-filter-actions'),reset=ctNode('button','btn danger-btn','Сбросить фильтры');reset.type='button';reset.onclick=()=>{if(prState.editing)return prAskLeave();for(const key of Object.keys(f))f[key]=Array.isArray(f[key])?[]:'';prBuild();};actions.append(reset);filters.append(actions);const status=ctNode('p','pr-status'),list=ctNode('div','pr-list');
  status.setAttribute('role','status');
  const selectRow=ctNode('div','ct-act-select-row'),label=ctNode('label','ct-act-select-all'),choose=ctNode('input','pr-select-all');
  choose.type='checkbox';choose.onchange=()=>prSelectAll_(choose.checked);
  label.append(choose,ctNode('span','','Выбрать все показанные'));
  selectRow.append(label);
- host.append(filters,top,status,selectRow,list);mountAppCalendars();prDraw();}
+ filtersHost.replaceChildren(filters);host.append(top,status,selectRow,list);mountAppCalendars();prDraw();}
 function prMatches(r){const f=prState.filters,v=r.values,has=(value,query)=>String(value||'').toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru'));return (f.visibility==='hidden'?prIsHidden_(r):!prIsHidden_(r))&&has(v.A,f.address)&&has(v.D,f.entrance)&&has(v.E,f.login)&&(!f.date||ctNormalizeDate(v.F)===f.date)&&[['place','B'],['work','C'],['staff1'],['staff2']].every(([key,col])=>!f[key].length||f[key].some(name=>key.startsWith('staff')?prStaffFieldValue(r,key)===name:prSplit(v[col]).includes(name)));}
 
 function prHiddenScope_(){return 'ii:ppr:hidden:v1:'+JSON.stringify([String(currentUser?.dwLogin||currentUser?.login||'').trim().toLowerCase(),String(currentUser?.city||'').trim().toLowerCase(),String(currentUser?.district||'')]);}
@@ -21989,6 +22019,6 @@ function puNativeLoading(title,message){managementRequestModal(title,message,tru
 
 </script>
 
-<script defer src="./assets/notification-inbox-ui.js?v=4"></script>
+<script defer src="./assets/notification-inbox-ui.js?v=5"></script>
 </body>
 </html>

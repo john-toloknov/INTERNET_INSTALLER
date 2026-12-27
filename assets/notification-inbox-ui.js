@@ -245,11 +245,12 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
 #iiNotificationsDialog .ii-inbox-pickup-contacts{grid-column:1/-1;display:grid;gap:6px}
 #iiNotificationsDialog .ii-inbox-pickup-contacts[hidden]{display:none}
 #iiNotificationsDialog .ii-inbox-pickup-contacts>a{
-  display:flex;align-items:center;gap:8px;min-height:35px;padding:4px 8px;
+  box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:31px;padding:4px 8px;
   border-radius:8px;background:var(--accent);color:#152006;font-size:13px;
-  font-weight:700;line-height:1.3;text-decoration:none;overflow-wrap:anywhere
+  font-weight:700;line-height:1.25;text-decoration:none;overflow-wrap:anywhere
 }
-#iiNotificationsDialog .ii-inbox-pickup-contacts svg{flex:0 0 20px;width:20px;height:20px}
+#iiNotificationsDialog .ii-inbox-pickup-contacts>a>span{display:flex;flex:none}
+#iiNotificationsDialog .ii-inbox-pickup-contacts svg{display:block;width:16px;height:16px}
 #iiNotificationsDialog .ii-inbox-open-section:focus-visible { outline:2px solid var(--accent-ink,var(--accent)); outline-offset:2px }
 #iiNotificationsDialog p.ii-inbox-delete-error {
   padding:8px 12px 10px; color:var(--danger-text,#fb8a85); font-size:13px
@@ -509,25 +510,37 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       && hasNoticeHeading(notice, /^(?:[^\p{L}]*)(?:Сегодня выдача ТМЦ|Выдача ТМЦ сегодня)$/iu);
   }
 
-  let pickupContacts;
-  async function renderPickupContacts(row, owner) {
-    if (!pickupNotice(row.notice) || row.contacts.dataset.owner === owner) return;
-    row.contacts.dataset.owner = owner;
+  function loadPickupContacts(session) {
+    if (session.pickupContacts) return session.pickupContacts;
+    const city = currentUser?.city, url = CITIES_CONFIG[city]?.reportsScriptUrl;
+    if (!isConfiguredCityUrl(url)) return Promise.reject(new Error('Скрипт участка не настроен'));
+    session.pickupContacts = requestCityReadJsonp(url, {action: 'tmcPickupContacts', city},
+      '__beelineTmcPickupContactsCallback_', 15000)
+      .then(result => {
+        if (result?.status !== 'success' || !Array.isArray(result.contacts)) {
+          throw new Error(result?.message || 'Не удалось получить контакты');
+        }
+        return result.contacts;
+      })
+      .catch(error => {
+        session.pickupContacts = null;
+        throw error;
+      });
+    return session.pickupContacts;
+  }
+
+  async function renderPickupContacts(row, session) {
+    if (!session || !pickupNotice(row.notice) || row.contacts.dataset.owner === session.owner) return;
+    row.contacts.dataset.owner = session.owner;
     row.contacts.hidden = false;
     row.contacts.textContent = 'Загружаем контакты…';
-    if (pickupContacts?.owner !== owner) {
-      const city = currentUser?.city;
-      const url = CITIES_CONFIG[city]?.reportsScriptUrl;
-      pickupContacts = { owner, result: requestCityReadJsonp(url, {action: 'tmcPickupContacts', city},
-        '__beelineTmcPickupContactsCallback_', 15000) };
-    }
-    const pending = pickupContacts;
+    const current = () => inbox === session && row.contacts.isConnected
+      && row.contacts.dataset.owner === session.owner && pickupNotice(row.notice);
     try {
-      const result = await pending.result;
-      if (row.contacts.dataset.owner !== owner || inbox?.owner !== owner || !row.contacts.isConnected) return;
-      if (result?.status !== 'success') throw Error(result?.message || 'Не удалось получить контакты');
+      const contacts = await loadPickupContacts(session);
+      if (!current()) return;
       const links = [];
-      for (const contact of result.contacts || []) {
+      for (const contact of contacts) {
         const href = pwTelegramChatHref(contact)
           || (/^\d{5,20}$/.test(contact.telegramId || '') ? 'tg://user?id=' + contact.telegramId : '');
         if (!href) continue;
@@ -542,8 +555,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       row.contacts.replaceChildren(...links);
       if (!links.length) row.contacts.textContent = 'Контакты Telegram не указаны.';
     } catch (_) {
-      if (pickupContacts === pending) pickupContacts = null;
-      if (row.contacts.dataset.owner !== owner || inbox?.owner !== owner) return;
+      if (!current()) return;
       delete row.contacts.dataset.owner;
       row.contacts.textContent = 'Не удалось загрузить контакты Telegram.';
     }
@@ -1217,7 +1229,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           details.addEventListener('toggle', () => {
             if (details.open && dialog.open && card.isConnected && rows.get(id) === row) {
               void markInboxRead(id);
-              void renderPickupContacts(row, inbox.owner);
+              void renderPickupContacts(row, inbox);
             }
           });
           rows.set(id, row);
@@ -1237,7 +1249,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
             row.contacts.hidden = true;
             row.contacts.replaceChildren();
             delete row.contacts.dataset.owner;
-          } else if (row.details.open) void renderPickupContacts(row, inbox.owner);
+          } else if (row.details.open) void renderPickupContacts(row, inbox);
           const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
           const lines = String(notice.body || '').trim().split(/\r?\n/);
           if (brand.test(lines[0]?.trim())) lines.shift();
@@ -1299,7 +1311,8 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     };
     new MutationObserver(() => {
       if (dialog.open) {
-        selectInbox(account());
+        const session = selectInbox(account());
+        if (session) void loadPickupContacts(session).catch(() => {});
         renderInbox();
         void refreshInbox();
       }
