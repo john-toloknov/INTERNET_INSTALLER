@@ -1179,6 +1179,10 @@ html[data-app-layout=desktop] #pprPlansList{grid-template-columns:repeat(3,minma
             min-height:44px!important; height:auto!important; margin:0!important; padding:8px 10px!important;
             font-size:14px!important; line-height:1.35; text-align:center; white-space:normal; box-sizing:border-box;
         }
+        #beelineModal:not(.rp-viewer-modal) #beelineModalButtons>.recovery-code-action.btn {
+            height:38px!important; min-height:38px!important; padding:4px 10px!important;
+            font-size:12px!important; line-height:1.2!important;
+        }
         #beelineModal:not(.rp-viewer-modal) #beelineModalButtons:has(>.btn:nth-child(3)),
         #beelineModal:not(.rp-viewer-modal) #beelineModalButtons>div:has(>.btn:nth-child(3)) {flex-wrap:wrap!important;}
         #beelineModal:not(.rp-viewer-modal) #beelineModalButtons:has(>.btn:nth-child(3))>.btn,
@@ -4786,6 +4790,8 @@ html[data-app-layout] #screen-admin-themes .admin-themes-actions>.btn{display:in
 #tr-pprRate2Field[hidden]{display:none!important;}
 
 :is(#buttonSizePriority,.app-screen) .btn{min-height:44px!important;height:auto!important;padding:12px 16px!important;font-size:14px!important;font-weight:700!important;line-height:18px!important;border-radius:12px!important;box-sizing:border-box!important;}
+#screen-reset .reset-password-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#screen-reset .reset-password-actions>.btn{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;margin:0!important;padding:4px 5px!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap}
 /* Админ-панель телефона: две кнопки в ряд, настройки и навигация на всю ширину. */
 html[data-app-layout=mobile] #screen-admin>.management-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
 html[data-app-layout=mobile] #screen-admin>.management-menu>:not(button),html[data-app-layout=mobile] #screen-admin #ufFrontMenuButton{grid-column:1/-1}
@@ -7841,8 +7847,8 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
     <div id="screen-reset" class="app-screen">
         <h2>Новый пароль</h2>
         <div class="card">
-            <label>Одноразовый код из письма</label>
-            <input type="text" id="resetCode" placeholder="123456">
+            <label for="resetCode">Одноразовый код</label>
+            <input type="text" id="resetCode" placeholder="123456" inputmode="numeric" autocomplete="one-time-code">
 
             <label>Новый пароль</label>
             <div class="password-wrapper">
@@ -7860,8 +7866,10 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                 </span>
             </div>
 
-            <button type="button" class="btn main-btn" onclick="confirmPasswordReset()">✅ Изменить пароль</button>
-            <span class="btn danger-btn" onclick="switchScreen('screen-login')">🔚 Отмена</span>
+            <div class="reset-password-actions">
+                <button type="button" class="btn danger-btn" onclick="switchScreen('screen-login')">🔚 Отмена</button>
+                <button type="button" class="btn main-btn" onclick="confirmPasswordReset()">✅ Изменить пароль</button>
+            </div>
         </div>
     </div>
 
@@ -10841,13 +10849,30 @@ function engineerSchedulePresentation(){
             }
 
             recoveryEmailTarget = res.email;
+            document.getElementById('resetCode').value = '';
 
-            showBeelineModal(
-                "Код отправлен", 
-                res.deliveryChannel==='telegram'?'Одноразовый код отправлен в ваш Telegram. Срок действия — 10 минут.':'Одноразовый код отправлен на рабочую почту. Проверьте входящие и спам. Срок действия — 10 минут.', 
-                "📨"
-            );
+            const telegram = res.deliveryChannel === 'telegram';
+            const chatHref = telegram ? pwTelegramChatHref({telegramUsername:res.telegramBotUsername}) : '';
+            const message = document.createElement('p');
+            const destination = telegram ? 'Код отправлен в Telegram.' : 'Код отправлен на рабочую почту.';
+            const lifetime = res.codeTtlSeconds === 60 ? ' Код действует 1 минуту.' : '';
+            message.textContent = destination + lifetime + (chatHref ? ' В чате нажмите «Скопировать код».' : '');
+
+            const action = document.createElement(chatHref ? 'a' : 'button');
+            action.className = 'btn main-btn recovery-code-action';
+            action.textContent = chatHref ? '➡️ Перейти к коду' : 'Понятно';
+            if (chatHref) {
+                action.href = chatHref;
+                if (chatHref.startsWith('https:')) {
+                    action.target = '_blank';
+                    action.rel = 'noopener noreferrer';
+                }
+            } else {
+                action.type = 'button';
+            }
+            action.addEventListener('click', closeBeelineModal);
             switchScreen('screen-reset');
+            showBeelineModalNode('Код отправлен', message, '📨', action);
 
         } catch (err) {
             console.error("Ошибка при запросе восстановления:", err);
@@ -10890,6 +10915,12 @@ function engineerSchedulePresentation(){
             
             const res = await response.json();
             if (res.status !== 'ok') {
+                if (String(res.message || '').replace(/^Error:\s*/, '') === 'Запросите новый код восстановления') {
+                    recoveryEmailTarget = '';
+                    showBeelineModal('Код больше не действует', 'Запросите новый код восстановления.', '⏳',
+                        `<button type="button" class="btn main-btn recovery-code-action" onclick="closeBeelineModal(); switchScreen('screen-forgot');">Запросить новый код</button>`);
+                    return;
+                }
                 throw new Error(res.message || "Ошибка обновления на сервере");
             }
 
