@@ -242,6 +242,14 @@ html[data-app-theme="light"] #iiNotificationsDialog {
 html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
   justify-self:end; width:max-content; max-width:100%; padding-inline:12px;
 }
+#iiNotificationsDialog .ii-inbox-pickup-contacts{grid-column:1/-1;display:grid;gap:6px}
+#iiNotificationsDialog .ii-inbox-pickup-contacts[hidden]{display:none}
+#iiNotificationsDialog .ii-inbox-pickup-contacts>a{
+  display:flex;align-items:center;gap:8px;min-height:35px;padding:4px 8px;
+  border-radius:8px;background:var(--accent);color:#152006;font-size:13px;
+  font-weight:700;line-height:1.3;text-decoration:none;overflow-wrap:anywhere
+}
+#iiNotificationsDialog .ii-inbox-pickup-contacts svg{flex:0 0 20px;width:20px;height:20px}
 #iiNotificationsDialog .ii-inbox-open-section:focus-visible { outline:2px solid var(--accent-ink,var(--accent)); outline-offset:2px }
 #iiNotificationsDialog p.ii-inbox-delete-error {
   padding:8px 12px 10px; color:var(--danger-text,#fb8a85); font-size:13px
@@ -491,7 +499,67 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     return inbox;
   }
 
+  function hasNoticeHeading(notice, pattern) {
+    return [notice.title, ...String(notice.body || '').split(/\r?\n/, 4)]
+      .some(line => pattern.test(String(line || '').trim()));
+  }
+
+  function pickupNotice(notice) {
+    return notice && notice.section === 'tmcRequest'
+      && hasNoticeHeading(notice, /^(?:[^\p{L}]*)(?:Сегодня выдача ТМЦ|Выдача ТМЦ сегодня)$/iu);
+  }
+
+  let pickupContacts;
+  async function renderPickupContacts(row, owner) {
+    if (!pickupNotice(row.notice) || row.contacts.dataset.owner === owner) return;
+    row.contacts.dataset.owner = owner;
+    row.contacts.hidden = false;
+    row.contacts.textContent = 'Загружаем контакты…';
+    if (pickupContacts?.owner !== owner) {
+      const city = currentUser?.city;
+      const url = CITIES_CONFIG[city]?.reportsScriptUrl;
+      pickupContacts = { owner, result: requestCityReadJsonp(url, {action: 'tmcPickupContacts', city},
+        '__beelineTmcPickupContactsCallback_', 15000) };
+    }
+    const pending = pickupContacts;
+    try {
+      const result = await pending.result;
+      if (row.contacts.dataset.owner !== owner || inbox?.owner !== owner || !row.contacts.isConnected) return;
+      if (result?.status !== 'success') throw Error(result?.message || 'Не удалось получить контакты');
+      const links = [];
+      for (const contact of result.contacts || []) {
+        const href = pwTelegramChatHref(contact)
+          || (/^\d{5,20}$/.test(contact.telegramId || '') ? 'tg://user?id=' + contact.telegramId : '');
+        if (!href) continue;
+        const link = element('a', '', contact.name);
+        const icon = document.createElement('span');
+        icon.innerHTML = pwTelegramIcon();
+        link.prepend(icon);
+        link.href = href;
+        link.title = contact.role;
+        links.push(link);
+      }
+      row.contacts.replaceChildren(...links);
+      if (!links.length) row.contacts.textContent = 'Контакты Telegram не указаны.';
+    } catch (_) {
+      if (pickupContacts === pending) pickupContacts = null;
+      if (row.contacts.dataset.owner !== owner || inbox?.owner !== owner) return;
+      delete row.contacts.dataset.owner;
+      row.contacts.textContent = 'Не удалось загрузить контакты Telegram.';
+    }
+  }
+
   function noticeTarget(notice) {
+    if (pickupNotice(notice)) return null;
+    if (notice.section === 'tmcStock'
+      || notice.section === 'tmcRequest' && hasNoticeHeading(notice, /^[^\p{L}]*Вам выданы ТМЦ$/iu)) {
+      return typeof openMyEquipment === 'function'
+        && { label: '📦 Мой виртуальный склад', open: () => openMyEquipment() };
+    }
+    if (notice.section === 'hours' && hasNoticeHeading(notice, /^[^\p{L}]*Команда за день$/iu)) {
+      return typeof staffBoardAllowed === 'function' && staffBoardAllowed()
+        && { label: '🕐 Часы по дням', open: () => openStaffBoard(1) };
+    }
     const item = String(notice.item_id || '');
     const period = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(item) ? item : '';
     const revision = /^[a-z0-9_-]{1,100}$/i.test(item) ? item : '';
@@ -1135,17 +1203,22 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           pending.append(inboxBin(), countdown, undo, progress);
           swipeFace.append(title, arrow, check);
           summary.append(swipeTrack, swipeFace);
-          footer.append(time, targetButton);
+          const contacts = element('div', 'ii-inbox-pickup-contacts');
+          contacts.hidden = true;
+          footer.append(time, targetButton, contacts);
           details.append(summary, body, footer);
           const error = element('p', 'ii-inbox-delete-error');
           error.hidden = true;
           error.setAttribute('role', 'alert');
           card.append(details, pending, error);
-          row = { card, details, summary, swipeFace, title, arrow, check, body, targetButton, time, pending, undo, countdown, progress, live, error, notice: null };
+          row = { card, details, summary, swipeFace, title, arrow, check, body, targetButton, time, contacts, pending, undo, countdown, progress, live, error, notice: null };
           const disposeDelete = setupInboxDeletion(dialog, row, id);
           row.dispose = () => { cancelHold(); disposeDelete(); };
           details.addEventListener('toggle', () => {
-            if (details.open && dialog.open && card.isConnected && rows.get(id) === row) void markInboxRead(id);
+            if (details.open && dialog.open && card.isConnected && rows.get(id) === row) {
+              void markInboxRead(id);
+              void renderPickupContacts(row, inbox.owner);
+            }
           });
           rows.set(id, row);
         }
@@ -1160,6 +1233,11 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
         if (!row.notice || row.notice.title !== notice.title || row.notice.body !== notice.body
           || row.notice.created_at !== notice.created_at || row.notice.section !== notice.section || row.notice.item_id !== notice.item_id) {
           row.notice = notice;
+          if (!pickupNotice(notice)) {
+            row.contacts.hidden = true;
+            row.contacts.replaceChildren();
+            delete row.contacts.dataset.owner;
+          } else if (row.details.open) void renderPickupContacts(row, inbox.owner);
           const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
           const lines = String(notice.body || '').trim().split(/\r?\n/);
           if (brand.test(lines[0]?.trim())) lines.shift();

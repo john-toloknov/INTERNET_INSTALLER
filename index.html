@@ -3288,15 +3288,14 @@ html[data-app-layout] .return-reason-picker textarea { font-size:14px; }
 .my-stock-defect-form .return-reason-picker .custom-dropdown:not(.open)>.dropdown-list {
   display:none!important;
 }
-#myEquipmentList .act-debts-entry>summary:has(.my-equipment-controls) {
-  display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px;
+#myEquipmentList .act-debts-entry>summary:has(.my-equipment-controls){
+ display:grid;grid-template-columns:minmax(0,1fr) 28px;grid-template-rows:auto auto;column-gap:8px
 }
-#myEquipmentList .act-debts-entry>summary>.my-equipment-controls {
-  grid-column:2; grid-row:1 / span 3; align-self:center; display:grid;
-  justify-items:center; gap:3px;
-}
-#myEquipmentList .my-equipment-controls .ii-art-info {position:static;inset:auto;margin:0!important;}
-#myEquipmentList .my-equipment-controls .act-debts-arrow {margin:0;}
+#myEquipmentList summary:has(>.my-equipment-mac){grid-template-rows:auto auto auto}
+#myEquipmentList summary>:is(.act-debts-address,.act-debts-meta,.my-equipment-mac){grid-column:1}
+#myEquipmentList summary>.my-equipment-controls{display:contents}
+#myEquipmentList .my-equipment-controls>.ii-art-info{grid-column:2;grid-row:1;align-self:start;position:static;inset:auto;margin:0!important}
+#myEquipmentList .my-equipment-controls>.act-debts-arrow{grid-column:2;grid-row:-2;align-self:end;justify-self:center;margin:0}
 .my-stock-defect-state { margin:0; color:var(--text-secondary); }
 #screen-my-equipment .my-stock-return-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 #screen-my-equipment .my-stock-return-actions:has(>.btn:only-child){grid-template-columns:minmax(0,1fr)}
@@ -5344,6 +5343,7 @@ html[data-app-layout=mobile] #appMobileNavigation:has(>[hidden]){grid-template-c
   margin:0!important;padding:8px 6px!important;font-size:13px;line-height:1.3;
   white-space:nowrap!important;overflow-wrap:normal!important;
 }
+html[data-app-layout=mobile] #screen-main #mainLogoutBtn,
 html[data-app-layout=mobile] .app-screen [data-app-nav-source],
 html[data-app-layout=mobile] :is(.app-screen .common-nav-row,#screen-scanner .scanner-navigation-actions):has(>[data-app-nav-source]):not(:has(>:not([data-app-nav-source],[hidden]))) {
   display:none!important;
@@ -5564,6 +5564,13 @@ html[data-app-layout] #screen-tmc-requests-management :is(.ii-tmr-section-headin
 }
 .ii-tmr-issue-footer .tmr-summary{margin-right:auto;font-size:12px}
 .ii-tmr-issue-actions{display:contents}
+#screen-tmc-requests-management .ii-tmr-issue-footer>.ii-tmr-cancel-issued{align-self:flex-end;width:auto!important}
+html[data-app-layout=mobile] #screen-tmc-requests-management .ii-tmr-create-form .ii-tmr-issue-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px
+}
+html[data-app-layout=mobile] #screen-tmc-requests-management .ii-tmr-create-form .ii-tmr-issue-actions>.btn{
+ min-height:36px!important;padding:4px 6px!important
+}
 html[data-app-layout=desktop] #screen-tmc-requests-management .ii-tmr-issue-footer{flex-wrap:wrap}
 html[data-app-layout=desktop] #screen-tmc-requests-management .ii-tmr-issue-actions{
  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:inherit;width:max-content;max-width:100%
@@ -5579,6 +5586,10 @@ html[data-app-layout=desktop] #screen-tmc-requests-management :is(.ii-tmr-issue-
  border:1px solid color-mix(in srgb,var(--accent) 70%,var(--card-border));border-radius:9px;
  background:color-mix(in srgb,var(--accent) 18%,var(--card-bg));color:var(--accent-ink);font-size:13px;box-sizing:border-box
 }
+.ii-issue-group>summary{cursor:pointer;list-style:none}
+.ii-issue-group>summary::-webkit-details-marker{display:none}
+.ii-issue-count{display:flex;align-items:center;gap:8px}
+.ii-issue-group[open] .ii-issue-count>.dropdown-arrow{transform:rotate(180deg)}
 .ii-issue-group>.ii-issue-device{
  display:grid;gap:6px;padding:8px;margin:0;border:1px solid var(--card-border);border-radius:9px;background:var(--card-bg)
 }
@@ -5587,6 +5598,12 @@ html[data-app-layout=desktop] #screen-tmc-requests-management :is(.ii-tmr-issue-
 .ii-issue-device-fields{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:8px}
 .ii-issue-device[data-issue-mode=cable] .ii-issue-device-fields{grid-template-columns:minmax(0,1.4fr) minmax(50px,1fr)}
 .ii-issue-batch .ii-model-with-art{min-width:0}
+.ii-issue-device .ii-art-field{position:relative;min-width:0}
+.ii-issue-device .ii-art-field>input{padding-inline-end:40px!important}
+.ii-issue-device .ii-art-field>.ii-art-info{position:absolute;top:50%;right:6px;transform:translateY(-50%)}
+.shift-swap-error{color:var(--danger)}
+.shift-swap-error:empty{display:none}
+.schedule-modal-actions>.main-btn:disabled{background:var(--card-border)!important;color:var(--text-secondary)!important;box-shadow:none!important}
 .ii-issue-batch .ii-tmr-model-choice .dropdown-select-btn>span:first-child{overflow-wrap:anywhere}
 .ii-tmr-item-remove{
  position:relative;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--card-border);
@@ -6293,6 +6310,10 @@ async function iiFetchAndroidRelease(){
 .su-wide{grid-column:1/-1}
 .su-side{display:grid;gap:16px;min-width:0}
 .su-subtotal>strong{font-weight:800;color:var(--accent-ink)}
+.su-below-plan{color:var(--danger)}
+.su-card.su-fines{border-color:var(--danger);background:rgba(238,37,36,.15)}
+html[data-app-theme=light] .su-card.su-fines{background:#fff1f2;border-color:#e4aeb2}
+.su-card.su-fines>summary,.su-card.su-fines>summary::after,.su-card.su-fines .su-subtotal>strong{color:var(--danger)}
 .su-goals{margin-top:8px}
 .su-goal{padding:14px 0;border-bottom:1px solid var(--card-border)}
 .su-goal:last-child{padding-bottom:0;border-bottom:0}
@@ -6967,8 +6988,30 @@ function validateReportType(){
 function updateReportNetworkPickers(){const value=document.getElementById('tr-reportType')?.value||'';document.querySelectorAll('#reportNetworkPickers>.custom-dropdown').forEach((dropdown,index)=>{const chosen=value.endsWith(index===0?'FTTB':'GPON');dropdown.classList.toggle('report-network-selected',chosen);const button=dropdown.querySelector('button');button.setAttribute('aria-pressed',String(chosen));const text=button.querySelector('span:not(.dropdown-arrow)');if(text)text.textContent=chosen?reportTypeLabel(value):(index===0?'FTTB':'GPON');dropdown.querySelectorAll('.dropdown-item').forEach(n=>n.setAttribute('aria-selected',String(n.textContent===reportTypeLabel(value))));});}
 window.addEventListener('DOMContentLoaded',reportNetworkPickers);
 
-function inventoryAskTransfer(items){return new Promise(resolve=>{let done=false,observer;const finish=value=>{if(done)return;done=true;observer?.disconnect();if(body.isConnected)closeBeelineModal();resolve(value);},body=ctNode('div');for(const item of items)body.append(ctNode('p','inventory-transfer-item',item.sheet+' · '+item.serial+'\nЧислится за: '+item.owner+'\nБудет записано на: '+item.target));body.append(ctNode('p','','Вы уверены, что правильно указали оборудование? У него нет абонентского логина. При подтверждении изменится сотрудник.'));const actions=ctNode('div','common-nav-row'),no=ctNode('button','btn danger-btn','🔙 Нет, проверить'),yes=ctNode('button','btn main-btn','✅ Да, всё верно');no.type=yes.type='button';no.onclick=()=>finish(false);yes.onclick=()=>finish(true);actions.append(no,yes);showBeelineModalNode('Оборудование другого сотрудника',body,'⚠️',actions);const modal=document.getElementById('beelineModal');observer=new MutationObserver(()=>{if(modal.style.display==='none'||!body.isConnected)finish(false);});observer.observe(modal,{attributes:true,childList:true,subtree:true,attributeFilter:['style']});});}
-async function inventoryConfirmRequest(fields,send){const owner=managementOwnerKey();let payload={...fields};for(let attempt=0;attempt<4;attempt++){const result=await send(payload);if(result.status!=='inventory_confirmation')return result;if(owner!==managementOwnerKey())throw Object.assign(new Error('Сеанс изменился'),{confirmed:true});const accepted=await inventoryAskTransfer(result.confirmations||[]);if(!accepted||owner!==managementOwnerKey())throw Object.assign(new Error('Перезапись отменена. Проверьте серийный номер.'),{confirmed:true,inventoryCancelled:true});payload={...payload,inventoryApprovals:(result.confirmations||[]).map(item=>item.token)};}throw Object.assign(new Error('Данные оборудования изменились. Обновите форму.'),{confirmed:true});}
+function inventoryAskTransfer(items){
+ return new Promise(resolve=>{
+  let done=false,observer;
+  const body=ctNode('div'),cable=items.length>0&&items.every(item=>item.sheet==='Кабель');
+  const finish=value=>{
+   if(done)return;
+   done=true;observer?.disconnect();if(body.isConnected)closeBeelineModal();resolve(value);
+  };
+  for(const item of items){
+   const text=item.sheet==='Кабель'
+    ?'Бухта № '+item.serial+'\nЧислится за: '+item.owner+'\nРасход: '+item.meters+' м'
+    :item.sheet+' · '+item.serial+'\nЧислится за: '+item.owner+'\nБудет записано на: '+item.target;
+   body.append(ctNode('p','inventory-transfer-item',text));
+  }
+  body.append(ctNode('p','',cable?'Метраж спишется с остатка владельца при сохранении отчёта.':'Проверьте серийные номера. При подтверждении изменится сотрудник, за которым числится оборудование.'));
+  const actions=ctNode('div','common-nav-row'),no=ctNode('button','btn danger-btn',cable?'Отмена':'🔙 Нет, проверить'),yes=ctNode('button','btn main-btn',cable?'✅ Подтвердить':'✅ Да, всё верно');
+  no.type=yes.type='button';no.onclick=()=>finish(false);yes.onclick=()=>finish(true);actions.append(no,yes);
+  showBeelineModalNode(cable?'Кабель другого сотрудника':'Оборудование другого сотрудника',body,'⚠️',actions);
+  const modal=document.getElementById('beelineModal');
+  observer=new MutationObserver(()=>{if(modal.style.display==='none'||!body.isConnected)finish(false);});
+  observer.observe(modal,{attributes:true,childList:true,subtree:true});
+ });
+}
+async function inventoryConfirmRequest(fields,send){const owner=managementOwnerKey();let payload={...fields};for(let attempt=0;attempt<4;attempt++){const result=await send(payload);if(result.status!=='inventory_confirmation')return result;if(owner!==managementOwnerKey())throw Object.assign(new Error('Сеанс изменился'),{confirmed:true});const accepted=await inventoryAskTransfer(result.confirmations||[]);if(!accepted||owner!==managementOwnerKey())throw Object.assign(new Error('Перезапись отменена. Проверьте серийный номер.'),{confirmed:true,inventoryCancelled:true});payload={...payload,inventoryApprovals:[...new Set([...(payload.inventoryApprovals||[]),...(result.confirmations||[]).map(item=>item.token)])]};}throw Object.assign(new Error('Данные оборудования изменились. Обновите форму.'),{confirmed:true});}
 async function myReportsApi(operation,fields={}){const owner=managementOwnerKey(),result=await(operation==='save'?inventoryConfirmRequest(fields,next=>myReportsApiRaw_(operation,next)):myReportsApiRaw_(operation,fields));if(owner===managementOwnerKey()&&['save','status'].includes(operation)&&result.status==='success')ctInvalidateGroups(['stockRouters','stockStbs','stockCable','equipment']);return result;}
 async function ctRequest(operation,fields={},timeout=45000){const owner=managementOwnerKey(),result=await(operation==='save'?inventoryConfirmRequest(fields,next=>ctRequestRaw_(operation,next,timeout)):ctRequestRaw_(operation,fields,timeout));if(owner===managementOwnerKey()&&['save','status'].includes(operation)&&result.status==='success')ctInvalidateGroups(['stockRouters','stockStbs','stockCable','equipment']);return result;}
 
@@ -8271,7 +8314,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                             </div>
                         </div>
                         <div class="common-nav-row report-full-next-nav">
-                            <button type="button" class="btn main-btn" onclick="nextStep(2)">Далее ➡️</button>
+                            <button type="button" class="btn main-btn" onclick="nextStep(2,this)">Далее ➡️</button>
                             <button type="button" class="btn danger-btn" onclick="prevStep(2)">🔙 Назад</button>
                             <button type="button" class="btn danger-btn common-full-btn" onclick="exitTechnicianReports()">🔚 Главное меню</button>
                         </div>
@@ -11003,7 +11046,6 @@ function engineerSchedulePresentation(){
         const number=value=>{if(value===null||value===undefined||value==='')return null;const n=Number(String(value).replace(/[\s\u00a0\u202f]/g,'').replace(',','.'));return Number.isFinite(n)?n:null;};
         const money=value=>{const n=number(value);return n===null?'—':new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n).replace(/,00$/,'')+'\u00a0₸';};
         const roundedMoney=value=>{const n=number(value);return money(n===null?null:Math.round(n));};
-        const wholePct=value=>{const n=number(value);return n===null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n*100)+'%';};
         const gsmPlan=number(d.gsmPlan)??50000;
         const qty=value=>{const n=number(value);return n===null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);};
         const pct=value=>{const n=number(value);return n===null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n*100)+'%';};
@@ -11011,23 +11053,32 @@ function engineerSchedulePresentation(){
         const row=(label,value,cls='')=>`<div class="su-row ${cls}"><span>${label}:</span><strong>${value}</strong></div>`;
         const senior=d.role==='Старший Техник';
         const hasCar=String(d.car||'').trim().toLowerCase()==='да';
+        const days=senior?d.days:d.mainDays;
+        const belowPlan=(value,plan,formatted)=>{
+            const actual=number(value),target=number(plan);
+            return actual!==null&&target!==null&&actual<target?`<span class="su-below-plan">${formatted}</span>`:formatted;
+        };
+        const kpi=belowPlan(d.kpiTotal,1,pct(d.kpiTotal));
         const defaults=senior?['Исполнение заявок без выезда по SL техническому сервису','SL24 закреплённого участка','Результативность услуг','Эффективность ресурсов']:['Заявок без выезда по SL техническому сервису','SL12','Конвертация','Претензии на опоздания','Коэффициент продуктивности'];
         let goals='';
         for(let i=1;i<=(senior?4:5);i++){
-            const plan=i===5&&number(d.goal5Plan)===null?1:d['goal'+i+'Plan'];
+            const goalName=d['goal'+i+'Name']||defaults[i-1];
+            const lateness=/претензии\s+на\s+опоздания/i.test(goalName);
+            const plan=lateness?0:i===5&&number(d.goal5Plan)===null?1:d['goal'+i+'Plan'];
             const fact=number(d['goal'+i]),target=number(plan);
             const contribution=number(d['goal'+i+'Contribution']),weight=number(d['goal'+i+'Weight']);
             const adjusted=i===5?number(d.adjustedProductivity):null;
             let achieved=null;
             if(fact!==null&&target!==null){
-                if(i<5&&contribution!==null&&weight!==null)achieved=contribution+1e-9>=weight;
+                if(lateness)achieved=fact<=0;
+                else if(i<5&&contribution!==null&&weight!==null)achieved=contribution+1e-9>=weight;
                 else if(i===4&&!senior)achieved=fact<=target+1e-9;
                 else achieved=(adjusted===null?fact:adjusted)+1e-9>=target;
             }
             const status=achieved===null?'':achieved?' su-goal-met':' su-goal-unmet';
             const explanation=achieved===null?'Нет данных':achieved?'Цель выполнена':'Цель выполнена не полностью';
             const calculationNote=i===5&&adjusted!==null&&fact!==null&&Math.abs(adjusted-fact)>1e-9?' · Для расчёта принято '+pct(adjusted):'';
-            goals+=`<div class="su-goal"><h4><span class="su-goal-description"><span class="su-goal-label${i===1?' su-goal-label-first':''}"><span class="su-goal-label-full">Цель ${i}. ${d['goal'+i+'Name']||defaults[i-1]}</span>${i===1?'<span class="su-goal-label-short">Цель 1. Без выезда по SL</span>':''}</span> <span class="su-goal-plan">План <strong>${pct(plan)}</strong></span></span><strong class="su-goal-fact${status}" aria-label="Факт: ${explanation}" title="${explanation}${calculationNote}">${pct(d['goal'+i])}</strong></h4>${i<5?`<div class="su-goal-weight">Вес цели: ${pct(d['goal'+i+'Weight'])}</div>`:''}</div>`;
+            goals+=`<div class="su-goal"><h4><span class="su-goal-description"><span class="su-goal-label${i===1?' su-goal-label-first':''}"><span class="su-goal-label-full">Цель ${i}. ${goalName}</span>${i===1?'<span class="su-goal-label-short">Цель 1. Без выезда по SL</span>':''}</span> <span class="su-goal-plan">План <strong>${pct(plan)}</strong></span></span><strong class="su-goal-fact${status}" aria-label="Факт: ${explanation}" title="${explanation}${calculationNote}">${pct(d['goal'+i])}</strong></h4>${i<5?`<div class="su-goal-weight">Вес цели: ${pct(d['goal'+i+'Weight'])}</div>`:''}</div>`;
         }
         const additions=(senior?[['День Х','dayXSum','dayXRequests'],['Брендирование автомобиля','carBranding'],['Приведи друга','friendBonus'],['Дополнительная выплата','manualSupplement']]:[
             ['День Х','dayXSum','dayXRequests'],['Приведи друга','friendBonus'],['Bee buddy','beeBuddy'],
@@ -11049,13 +11100,13 @@ function engineerSchedulePresentation(){
           ${noSalary?'<p class="su-warning">В таблице не заполнен месячный оклад.</p>':''}
           <div class="su-grid${side?'':' su-grid-single'}">
             <details class="su-card su-main"><summary>🎯 KPI и основная зарплата</summary><div class="su-section-body">
-              ${row('Норматив дней — план/факт',qty(d.normDays)+' / '+qty(senior?d.days:d.mainDays))}
+              ${row('Норматив дней — план/факт',qty(d.normDays)+' / '+belowPlan(days,d.normDays,qty(days)))}
               ${optionalDays}
-              ${row('Оклад — план/факт',money(d.baseSalaryFixed)+' / '+roundedMoney(d.baseSalary))}
-              ${!senior||hasCar?row('Компенсация ГСМ — план/факт',money(gsmPlan)+' / '+roundedMoney(d.gsm)):''}
+              ${row('Оклад — план/факт',money(d.baseSalaryFixed)+' / '+belowPlan(d.baseSalary,d.baseSalaryFixed,roundedMoney(d.baseSalary)))}
+              ${(!senior||hasCar)&&nonzero(d.gsm)?row('Компенсация ГСМ — план/факт',money(gsmPlan)+' / '+belowPlan(d.gsm,gsmPlan,roundedMoney(d.gsm))):''}
               ${senior&&hasCar?row('Включения · количество × ставка / начислено',qty(d.activationsCount)+' × '+money(d.activationRate)+' / '+money(d.activationsAmount)):''}
               ${senior&&nonzero(d.otherCompensation)?row('Компенсация (маски, санитайзеры)',money(d.otherCompensation)):''}
-              ${senior?row('Итоговый KPI',wholePct(d.kpiTotal),'su-subtotal')+row('Премия KPI — план/факт',money(d.goal1Bonus)+' / '+money(d.kpiActual)):row('Итоговый KPI — процент/сумма',wholePct(d.kpiTotal)+' / '+money(d.earningsWithKpi),'su-subtotal')}
+              ${senior?row('Итоговый KPI',kpi,'su-subtotal')+row('Премия KPI — план/факт',money(d.goal1Bonus)+' / '+belowPlan(d.kpiActual,d.goal1Bonus,money(d.kpiActual))):row('Итоговый KPI — процент/сумма',kpi+' / '+money(d.earningsWithKpi),'su-subtotal')}
               <div class="su-goals">${goals}</div>
             </div></details>
             ${side?`<div class="su-side">${side}</div>`:''}
@@ -11089,6 +11140,26 @@ function engineerSchedulePresentation(){
             return Number.isFinite(n)?new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n).replace(/,00$/,'')+'\u00a0₸':'—';
         };
 
+        const asNumber=value=>{
+            const text=String(value??'').trim();
+            if(!text)return null;
+            const n=Number(text.replace(/[₸%\s]/g,'').replace(',','.'));
+            return Number.isFinite(n)?n:null;
+        };
+        const asPercent=value=>{
+            const n=asNumber(value);
+            return n!==null&&!String(value).includes('%')&&n>0&&n<=2?n*100:n;
+        };
+        const warn=value=>`<span class="su-below-plan">${value}</span>`;
+        const below=(actual,plan,label=actual)=>{
+            const n=asNumber(actual),target=asNumber(plan);
+            return n!==null&&target!==null&&n<target?warn(label):label;
+        };
+        const kpiPercent=asPercent(d.kpiTotal),kpi=kpiPercent!==null&&kpiPercent<100?warn(formatPct(d.kpiTotal)):formatPct(d.kpiTotal);
+        const lateness=asPercent(d.goal4)>0?warn(formatPct(d.goal4)):formatPct(d.goal4);
+        const gsmPlan=asNumber(d.gsmPlan)??50000;
+        const gsm=asNumber(d.gsm)?row('Компенсация ГСМ — план/факт:',premiumMoney(gsmPlan)+' / '+below(d.gsm,gsmPlan,premiumMoney(d.gsm))):'';
+
         let html = `
             <div class="pa-legacy-profile" style="background: rgba(183,237,85, 0.1); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 14px; text-align: center;">
                 <div style="font-size: 15px; color: var(--accent-ink); font-weight: 800;">👤 ${d.fullName || escapeScheduleHtml(currentUser.fullName)}</div>
@@ -11104,14 +11175,14 @@ function engineerSchedulePresentation(){
                         🎯 Цели и KPI (Старший техник)
                     </summary>
                     <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
-                        ${row("Норматив по дням (план " + (d.normDays ?? '-') + " / факт):", d.days)}
-                        ${row("Оклад (фикс: " + (d.baseSalaryFixed || '-') + " / факт):", d.baseSalary)}
+                        ${row("Норматив по дням (план " + (d.normDays ?? '-') + " / факт):", below(d.days,d.normDays))}
+                        ${row("Оклад (фикс: " + (d.baseSalaryFixed || '-') + " / факт):", below(d.baseSalary,d.baseSalaryFixed))}
                         ${row("Цель 1. Заявки без выезда (план 7%):", formatPct(d.goal1))}
                         ${row("Цель 2. SL-24 (план 85%):", formatPct(d.goal2))}
                         ${row("Цель 3. Результативность услуг (план 92%):", formatPct(d.goal3))}
                         ${row("Цель 4. Эффективность ресурсов (план 90%):", formatPct(d.goal4))}
-                        ${row("Итоговый KPI:", formatPct(d.kpiTotal, "color: #4CAF50;"))}
-                        ${[d.goal1Bonus,d.kpiActual].some(value=>value!==null&&value!==undefined&&value!=='')?row("Премия KPI — план/факт:",premiumMoney(d.goal1Bonus)+' / '+premiumMoney(d.kpiActual)):''}
+                        ${row("Итоговый KPI:", kpi)}
+                        ${[d.goal1Bonus,d.kpiActual].some(value=>value!==null&&value!==undefined&&value!=='')?row("Премия KPI — план/факт:",premiumMoney(d.goal1Bonus)+' / '+below(d.kpiActual,d.goal1Bonus,premiumMoney(d.kpiActual))):''}
                     </div>
                 </details>
                 <details style="background: rgba(255,255,255,0.03); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--ui-border-333333,#333);">
@@ -11119,7 +11190,7 @@ function engineerSchedulePresentation(){
                         💰 Доплаты и компенсации
                     </summary>
                     <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
-                        ${row("Наличие авто / ГСМ:", d.gsm || '')}
+                        ${gsm}
                         ${row("День Х (" + (d.dayXRequests ? d.dayXRequests + " шт." : "") + "):", d.dayXSum)}
                         ${row("Брендирование авто:", d.carBranding)}
                         ${row("Приведи друга:", d.friendBonus)}
@@ -11127,7 +11198,7 @@ function engineerSchedulePresentation(){
                     </div>
                 </details>
                 ${d.penalty && d.penalty !== "0" ? `
-                <details style="background: rgba(255, 77, 77, 0.05); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid rgba(255, 77, 77, 0.3);">
+                <details class="su-card su-fines">
                     <summary style="cursor: pointer; font-size: 13px; font-weight: 700; color: var(--danger); outline: none;">
                         ⚠️ Штрафы
                     </summary>
@@ -11143,14 +11214,14 @@ function engineerSchedulePresentation(){
                         🎯 Цели и KPI (Бригадир)
                     </summary>
                     <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
-                        ${row("Норматив по дням (план " + (d.normDays ?? '-') + " / факт):", d.days)}
-                        ${row("Оклад (фикс: " + (d.baseSalaryFixed || '-') + " / факт):", d.baseSalary)}
+                        ${row("Норматив по дням (план " + (d.normDays ?? '-') + " / факт):", below(d.days,d.normDays))}
+                        ${row("Оклад (фикс: " + (d.baseSalaryFixed || '-') + " / факт):", below(d.baseSalary,d.baseSalaryFixed))}
                         ${row("Цель 1. Заявки без выезда (план 5%):", formatPct(d.goal1))}
                         ${row("Цель 2. SL-12 (план 85%):", formatPct(d.goal2))}
                         ${row("Цель 3. Конвертация (план 95%):", formatPct(d.goal3))}
-                        ${row("Цель 4. Претензии на опоздания (план 0%):", formatPct(d.goal4))}
+                        ${row("Цель 4. Претензии на опоздания (план 0%):", lateness)}
                         ${row("Цель 5. Продуктивность (план 100%):", formatPct(d.goal5))}
-                        ${row("Итоговый KPI:", formatPct(d.kpiTotal, "color: #4CAF50;"))}
+                        ${row("Итоговый KPI:", kpi)}
                     </div>
                 </details>
                 <details style="background: rgba(255,255,255,0.03); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--ui-border-333333,#333);">
@@ -11158,7 +11229,7 @@ function engineerSchedulePresentation(){
                         💰 Доплаты и компенсации
                     </summary>
                     <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
-                        ${row("Наличие авто / ГСМ:", d.gsm || '')}
+                        ${gsm}
                         ${row("Брендирование авто:", d.carBranding)}
                         ${row("Услуга менее 6ч (кол-во / сумма):", (d.serviceUnder6h ?? '-') + " / " + (d.serviceUnder6hSum ?? '-'))}
                         ${row("День Х (" + (d.dayXRequests ? d.dayXRequests + " шт." : "") + "):", d.dayXSum)}
@@ -11168,7 +11239,7 @@ function engineerSchedulePresentation(){
                     </div>
                 </details>
                 ${d.penalties && d.penalties !== "0" ? `
-                <details style="background: rgba(255, 77, 77, 0.05); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid rgba(255, 77, 77, 0.3);">
+                <details class="su-card su-fines">
                     <summary style="cursor: pointer; font-size: 13px; font-weight: 700; color: var(--danger); outline: none;">
                         ⚠️ Штрафы и удержания
                     </summary>
@@ -11187,14 +11258,14 @@ function engineerSchedulePresentation(){
                         🎯 Цели и KPI (Техник-универсал)
                     </summary>
                     <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
-                        ${row("Норматив по дням (план " + (d.normDays ?? '-') + " / факт):", d.days)}
-                        ${row("Оклад (фикс: " + (d.baseSalaryFixed || '-') + " / факт):", d.baseSalary)}    
+                        ${row("Норматив по дням (план " + (d.normDays ?? '-') + " / факт):", below(d.days,d.normDays))}
+                        ${row("Оклад (фикс: " + (d.baseSalaryFixed || '-') + " / факт):", below(d.baseSalary,d.baseSalaryFixed))}    
                         ${row("Цель 1. Заявки без выезда (план 5%):", formatPct(d.goal1))}
                         ${row("Цель 2. SL12 (план 85%):", formatPct(d.goal2))}
                         ${row("Цель 3. Конвертация (план 95%):", formatPct(d.goal3))}
-                        ${row("Цель 4. Претензии на опоздания (план 0%):", formatPct(d.goal4))}
+                        ${row("Цель 4. Претензии на опоздания (план 0%):", lateness)}
                         ${row("Цель 5. Продуктивность (план 100%):", formatPct(d.goal5))}
-                        ${row("Итоговый KPI:", formatPct(d.kpiTotal), "color: #4CAF50;")}
+                        ${row("Итоговый KPI:", kpi)}
                     </div>
                 </details>
                 <details style="background: rgba(255,255,255,0.03); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--ui-border-333333,#333);">
@@ -11202,7 +11273,7 @@ function engineerSchedulePresentation(){
                         💰 Доплаты и компенсации
                     </summary>
                     <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);">
-                        ${row("Наличие авто / ГСМ:", d.gsm || '')}
+                        ${gsm}
                         ${row("Брендирование авто:", d.carBranding)}
                         ${row("Услуга менее 6ч (Субсидия / Сумма):", (d.serviceUnder6h ? d.serviceUnder6h + " — " : "") + (d.serviceUnder6hSum || '-'))}
                         ${row("День Х (" + (d.dayXRequests ? d.dayXRequests + " шт." : "") + "):", d.dayXSum)}
@@ -11213,7 +11284,7 @@ function engineerSchedulePresentation(){
                     </div>
                 </details>
                 ${d.penalties && d.penalties !== "0" ? `
-                <details style="background: rgba(255, 77, 77, 0.05); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid rgba(255, 77, 77, 0.3);">
+                <details class="su-card su-fines">
                     <summary style="cursor: pointer; font-size: 13px; font-weight: 700; color: var(--danger); outline: none;">
                         ⚠️ Штрафы и удержания
                     </summary>
@@ -14087,69 +14158,47 @@ document.addEventListener('click',event=>{
         'tr-patchCableNum': { qty:'tr-patchCableQty', hint:'tr-patchCableNum-stock-hint' }
     };
 
-    // Отдельный кэш кабеля. Он НЕ зависит от поиска роутеров/приставок.
-    const reportCableKnown = new Map();
-    let reportCableOwner = '';
-    // Проверяет отчёт кабель владелец.
-    function ensureReportCableOwner() {
-        const key = JSON.stringify([currentUser?.city, currentUser?.fullName, currentUser?.dwLogin]);
-        if (reportCableOwner !== key) { reportCableOwner = key; reportCableKnown.clear(); reportCableSearchSeq++; }
+    const reportCableKnown=new Map(),reportCableRequests=new Map(),reportCableSearch=new Map();
+    let reportCableOwner='',reportCableSearchSeq=0,reportCableConfirmation=null;
+
+    function ensureReportCableOwner(){
+        const key=managementOwnerKey();
+        if(reportCableOwner!==key){
+            reportCableOwner=key;reportCableKnown.clear();reportCableRequests.clear();
+            reportCableSearch.clear();reportCableSearchSeq++;reportCableConfirmation=null;
+        }
         return key;
     }
-    let reportCableSearchSeq = 0;
 
-    // Выполняет отчёт кабель число.
-    function reportCableNumber(value) {
-        const n = Number(String(value ?? '').replace(/\s/g,'').replace(',', '.'));
-        return Number.isFinite(n) ? n : 0;
+    function reportCableNumber(value){
+        const n=Number(String(value??'').replace(/\s/g,'').replace(',','.'));
+        return Number.isFinite(n)?n:0;
     }
 
-    // Выполняет запрос отчёт кабель поиск.
-    async function requestReportCableLookup(query) {
-        const owner = ensureReportCableOwner();
-        const name=String(currentUser?.fullName||'').trim();
-        const city=String(currentUser?.city||'').trim();
-        const url=CITIES_CONFIG[city]?.reportsScriptUrl;
-        if(!name || !city || !isConfiguredCityUrl(url)) return [];
+    function reportCableKey(value){
+        return String(value||'').trim().toUpperCase().replace(/^S\/?N\s*[:：]?\s*/,'').replace(/\s+/g,'');
+    }
 
-        // Используем тот же проверенный endpoint, который уже работает для
-        // «Моё оборудование»: он возвращает кабель B/D/E текущего монтажника.
-        const response=await requestMyEquipment(url,name,city);
-        if (owner !== ensureReportCableOwner()) return [];
-        if(response?.status!=='success' || !Array.isArray(response.items)) {
-            throw new Error(response?.message||'Не удалось получить остатки кабеля');
+    function requestReportCableLookup(query){
+        const owner=ensureReportCableOwner(),city=currentUser?.city,url=CITIES_CONFIG[city]?.reportsScriptUrl;
+        if(!isConfiguredCityUrl(url))return Promise.reject(Error('Скрипт участка не настроен'));
+        const key=reportCableKey(query),existing=reportCableRequests.get(key);
+        if(existing)return existing;
+        const request=requestCityReadJsonp(url,{action:'cable_lookup',city,q:key},'__beelineCableLookupCallback_',16000)
+            .then(response=>{
+                if(owner!==ensureReportCableOwner())throw Error('Сеанс изменился');
+                if(response?.status!=='success'||!Array.isArray(response.items))throw Error(response?.message||'Не удалось получить остаток кабеля');
+                return response.items;
+            }).finally(()=>{if(reportCableRequests.get(key)===request)reportCableRequests.delete(key);});
+        reportCableRequests.set(key,request);
+        return request;
+    }
+
+    function rememberReportCable(items){
+        for(const item of items){
+            const key=reportCableKey(item.serial);
+            if(items.filter(other=>reportCableKey(other.serial)===key).length===1)reportCableKnown.set(key,item);
         }
-
-        const q=String(query||'').trim().toLowerCase();
-        const cables=response.items.filter(item =>
-            String(item.type||'')==='Кабель' &&
-            reportCableNumber(item.meters)>0
-        );
-
-        // Ищем не только по полному номеру: достаточно любой введённой части.
-        // Точные и совпадающие с концом номера показываем первыми.
-        return cables
-            .filter(item => !q || String(item.serial||'').trim().toLowerCase().includes(q))
-            .sort((a,b)=>{
-                const as=String(a.serial||'').trim().toLowerCase();
-                const bs=String(b.serial||'').trim().toLowerCase();
-                const ar=as===q?0:(as.endsWith(q)?1:2);
-                const br=bs===q?0:(bs.endsWith(q)?1:2);
-                return ar-br || as.localeCompare(bs);
-            })
-            .slice(0,20);
-    }
-
-    // Сохраняет отчёт кабель.
-    function rememberReportCable(items) {
-        ensureReportCableOwner();
-        (Array.isArray(items) ? items : []).forEach(item => {
-            const serial = String(item?.serial || '').trim();
-            const meters = reportCableNumber(item?.meters);
-            if (serial && meters > 0) {
-                reportCableKnown.set(serial.toLowerCase(), {serial, meters});
-            }
-        });
     }
 
     // Очищает отчёт кабель поиск.
@@ -14181,7 +14230,7 @@ document.addEventListener('click',event=>{
         items.forEach(item => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.textContent = `${item.serial} — остаток ${reportCableNumber(item.meters)} м`;
+            btn.textContent = `${item.serial} · ${item.name||'Кабель'} · ${item.meters} м${item.approval?' · '+item.owner:''}`;
             btn.addEventListener('mousedown', e => e.preventDefault());
             btn.addEventListener('click', () => {
                 input.value = String(item.serial || '');
@@ -14196,28 +14245,24 @@ document.addEventListener('click',event=>{
         input.closest('.field-container')?.appendChild(box);
     }
 
-    // Выполняет поиск отчёт кабель.
-    async function searchReportCable(input) {
-        const query = String(input.value || '').trim();
+    async function searchReportCable(input){
+        const key=reportCableKey(input.value),owner=ensureReportCableOwner(),epoch=iiReportFormEpoch;
+        const id=input.id,seq=++reportCableSearchSeq;
+        reportCableSearch.set(id,seq);
         closeReportCableSearch(input);
-        if (!query) {
-            setReportCableHint(input.id, '');
-            return;
-        }
-
-        ensureReportCableOwner();
-        const seq = ++reportCableSearchSeq;
-        try {
-            const items = await requestReportCableLookup(query);
-            if (seq !== reportCableSearchSeq) return;
+        input.closest('.field-container')?.querySelector('.report-cable-search')?.remove();
+        if(!key){setReportCableHint(id,'');return;}
+        const active=()=>owner===ensureReportCableOwner()&&epoch===iiReportFormEpoch
+            &&reportCableSearch.get(id)===seq&&reportCableKey(input.value)===key;
+        try{
+            const items=await requestReportCableLookup(key);
+            if(!active())return;
+            reportCableKnown.delete(key);
             rememberReportCable(items);
-            renderReportCableMatches(input, items);
+            renderReportCableMatches(input,items);
             validateReportCableStock(false);
-        } catch (err) {
-            if (seq !== reportCableSearchSeq) return;
-            // Сбой поиска НЕ запрещает ручной ввод и НЕ блокирует «Далее».
-            console.warn('Поиск кабеля недоступен:', err);
-            setReportCableHint(input.id, 'Поиск недоступен — можно продолжить ручной ввод', false);
+        }catch(error){
+            if(active()&&!reportCableKnown.has(key))setReportCableHint(id,error.message,true);
         }
     }
 
@@ -14264,8 +14309,6 @@ document.addEventListener('click',event=>{
     // Проверяет отчёт кабель остатки.
     function validateReportCableStock(reportError=false) {
         ensureReportCableOwner();
-        // ВАЖНО: эта функция полностью синхронная и не зависит от сети.
-        // Неизвестный/ручной серийный номер всегда разрешён.
         let ok = true;
         const usage = new Map();
 
@@ -14277,7 +14320,7 @@ document.addEventListener('click',event=>{
         for (const [id,cfg] of Object.entries(reportCableFields)) {
             const serial = String(document.getElementById(id)?.value || '').trim();
             const qty = reportCableNumber(document.getElementById(cfg.qty)?.value);
-            const item = serial ? reportCableKnown.get(serial.toLowerCase()) : null;
+            const item = serial ? reportCableKnown.get(reportCableKey(serial)) : null;
 
             if (!serial) {
                 setReportCableHint(id, '');
@@ -14285,23 +14328,21 @@ document.addEventListener('click',event=>{
             }
 
             if (!item) {
-                // Ручной ввод: бухты нет в локально найденных остатках.
-                // Никаких блокировок перехода.
-                setReportCableHint(id, 'Ручной ввод', false);
+                setReportCableHint(id, 'Введите полный номер бухты', false);
                 continue;
             }
 
-            const key = item.serial.toLowerCase();
+            const key=reportCableKey(item.serial);
             usage.set(key, (usage.get(key) || 0) + qty);
-            setReportCableHint(id, `В бухте осталось ${item.meters} м`, false);
+            setReportCableHint(id,`${item.name||'Кабель'} · остаток ${item.meters} м${item.approval?' · '+item.owner:''}`);
         }
 
         for (const [id,cfg] of Object.entries(reportCableFields)) {
-            const serial = String(document.getElementById(id)?.value || '').trim().toLowerCase();
-            const item = serial ? reportCableKnown.get(serial) : null;
+            const serial=reportCableKey(document.getElementById(id)?.value);
+            const item=reportCableKnown.get(serial);
             if (!item) continue;
 
-            const total = usage.get(item.serial.toLowerCase()) || 0;
+            const total=usage.get(reportCableKey(item.serial))||0;
             if (total > item.meters) {
                 ok = false;
                 setReportCableHint(id, `Доступно ${item.meters} м, указано суммарно ${total} м`, true);
@@ -14362,15 +14403,68 @@ document.addEventListener('click',event=>{
         },0);
     });
 
-    // Выполняет next шаг.
-    function nextStep(fromStep) {
-        if (fromStep === 1 && !validateClientStep()) return;
-        if (fromStep === 2 && !validateMaterialStep()) return;
-        if (fromStep === 2 && !validateReportCableRequiredFields(true)) return;
-        if (fromStep === 2 && !validateReportCableStock(true)) return;
-        if (fromStep === 3 && !validateEquipmentStep()) return;
-        const next = getNextStepNum(fromStep);
-        showStep(next);
+    function reportCableSelection(){
+        return Object.entries(reportCableFields).map(([id,field])=>({
+            id,key:reportCableKey(document.getElementById(id).value),
+            meters:reportCableNumber(document.getElementById(field.qty).value)
+        })).filter(item=>item.key);
+    }
+
+    async function confirmReportCableStep(button){
+        const owner=ensureReportCableOwner(),epoch=iiReportFormEpoch,selected=reportCableSelection();
+        if(!selected.length)return true;
+        const signature=JSON.stringify(selected);
+        const active=()=>owner===ensureReportCableOwner()&&epoch===iiReportFormEpoch
+            &&document.getElementById('tr-step-materials').classList.contains('active')
+            &&document.getElementById('screen-technician-reports').classList.contains('active')
+            &&signature===JSON.stringify(reportCableSelection());
+        if(button){
+            button.disabled=true;button.classList.add('ii-save-busy');button.textContent='Проверяем кабель…';
+        }
+        try{
+            const found=await Promise.all(selected.map(item=>requestReportCableLookup(item.key)));
+            if(!active())return false;
+            for(let i=0;i<selected.length;i++){
+                const {id,key}=selected[i],matches=found[i].filter(item=>reportCableKey(item.serial)===key);
+                reportCableKnown.delete(key);
+                if(matches.length!==1){
+                    const message=matches.length?'Найдено несколько бухт с этим номером':'Бухта с этим номером не найдена на участке';
+                    setReportCableHint(id,message,true);
+                    return reportFieldError(id,message);
+                }
+                rememberReportCable(matches);
+            }
+            if(!validateReportCableStock(true))return false;
+            const foreign=new Map();
+            for(const entry of selected){
+                const item=reportCableKnown.get(entry.key);
+                if(!item.approval)continue;
+                const previous=foreign.get(entry.key);
+                foreign.set(entry.key,{sheet:'Кабель',serial:item.serial,owner:item.owner,token:item.approval,meters:entry.meters+(previous?.meters||0)});
+            }
+            const items=[...foreign.values()],tokens=items.map(item=>item.token);
+            if(items.length&&(reportCableConfirmation?.epoch!==epoch||reportCableConfirmation.signature!==signature
+                ||reportCableConfirmation.tokens.join()!==tokens.join())){
+                if(!await inventoryAskTransfer(items)||!active())return false;
+            }
+            reportCableConfirmation={epoch,signature,tokens};
+            return true;
+        }catch(error){
+            if(active())setReportCableHint(selected[0].id,error.message,true);
+            return false;
+        }finally{
+            if(button){button.disabled=false;button.classList.remove('ii-save-busy');button.textContent='Далее ➡️';}
+        }
+    }
+
+    async function nextStep(fromStep,button){
+        if(fromStep===1&&!validateClientStep())return;
+        if(fromStep===2){
+            if(button?.disabled||!validateMaterialStep()||!validateReportCableRequiredFields(true))return;
+            if(!await confirmReportCableStep(button))return;
+        }
+        if(fromStep===3&&!validateEquipmentStep())return;
+        showStep(getNextStepNum(fromStep));
     }
 
     // Выполняет prev шаг.
@@ -15073,18 +15167,23 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         loadMyEquipment();
     }
     let myStockRead=null;
-    function readMyStockPart(url,city,part){
-        return requestCityReadJsonp(url,{action:'getMyEquipment',city,self:'1',stockView:'1',equipmentPart:part},'__beelineMyEquipmentCallback_',28000)
-            .then(result=>{
-                if(result?.status!=='success'||result.city!==city||!Array.isArray(result.items))throw Error(result?.message||'Не удалось прочитать остатки');
-                return result;
-            });
+    async function readMyStock(url,city){
+        const load=()=>requestCityReadJsonp(url,{action:'getMyEquipment',city,self:'1',stockView:'1'},'__beelineMyEquipmentCallback_',45000);
+        let result=await load();
+        if(result?.status==='busy'){
+            await new Promise(resolve=>setTimeout(resolve,Math.min(Number(result.retryAfterMs)||1500,3000)));
+            result=await load();
+        }
+        if(result?.status!=='success'||result.city!==city||!Array.isArray(result.items)||!Array.isArray(result.consumables)){
+            throw Error(result?.message||'Не удалось прочитать остатки склада');
+        }
+        return result;
     }
-    function paintMyStock(response,owner,subtitle){
+    function paintMyStock(response,owner){
         const available=response.items.filter(item=>!item.returnState);
         const count=available.length+renderMyEquipment(response.items,response.consumables||[]);
         document.getElementById('myEquipmentCount').textContent=count;
-        document.getElementById('myEquipmentSubtitle').textContent=subtitle||(count?'Позиций в наличии':'Остатков нет');
+        document.getElementById('myEquipmentSubtitle').textContent=count?'Позиций в наличии':'Остатков нет';
         document.getElementById('myEquipmentList').dataset.owner=owner;
         const counts={'Кабель':0,'Роутеры':0,'Приставки':0};
         let cableMeters=0;
@@ -15096,7 +15195,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         const breakdown=document.getElementById('myEquipmentBreakdown');
         breakdown.replaceChildren(...['Кабель: '+counts['Кабель'],'Метраж: '+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(cableMeters)+' м','Роутеры: '+counts['Роутеры'],'Приставки: '+counts['Приставки']].map(text=>actDebtsNode('span','',text)));
     }
-    // Оборудование показывается по первому ответу, расходники загружаются параллельно.
+    // Показываем оборудование, кабель и расходники после получения общего снимка.
     async function loadMyEquipment(){
         const request=++myEquipmentRequest,user=currentUser,owner=managementOwnerKey();
         const list=document.getElementById('myEquipmentList'),previous=list.dataset.owner===owner;
@@ -15105,7 +15204,7 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
         if(!previous){
             document.getElementById('myEquipmentCount').textContent='—';
             document.getElementById('myEquipmentBreakdown').replaceChildren();
-            list.innerHTML=liveLoading('Проверяем оборудование и кабель…');
+            list.innerHTML=liveLoading('Загружаем остатки склада…');
         }
         const subtitle=document.getElementById('myEquipmentSubtitle');
         subtitle.textContent=previous?'Обновляем остатки…':'Ищем ваши остатки';
@@ -15115,21 +15214,11 @@ function reportCompletionUsesEquipment_(){return !/^Включение (FTTB|GPO
             if(!user?.city||!isConfiguredCityUrl(url))throw Error('Скрипт участка не настроен');
             if(myStockRead?.owner===owner)job=myStockRead;
             else{
-                job={owner,stock:readMyStockPart(url,user.city,'stock'),materials:readMyStockPart(url,user.city,'materials').then(value=>({value}),error=>({error}))};
+                job={owner,result:readMyStock(url,user.city)};
                 myStockRead=job;
             }
-            const stock=await job.stock;
-            if(!current()||myStockRead!==job)return;
-            if(!stock.stockView){paintMyStock(stock,owner);return;}
-            paintMyStock(stock,owner,'Загружаем расходники…');
-            const materials=await job.materials;
-            if(!current()||myStockRead!==job)return;
-            const supplies=materials.value?.consumables||[];
-            if(!materials.error){
-                const count=document.getElementById('myEquipmentCount');
-                count.textContent=stock.items.filter(item=>!item.returnState).length+vsRenderConsumables(list,supplies);
-            }
-            subtitle.textContent=materials.error?'Оборудование загружено. Расходники можно обновить.':Number(document.getElementById('myEquipmentCount').textContent)?'Позиций в наличии':'Остатков нет';
+            const stock=await job.result;
+            if(current()&&myStockRead===job)paintMyStock(stock,owner);
         }catch(error){
             if(!current())return;
             subtitle.textContent=previous?'⚠️ Обновление не выполнено. Показаны ранее загруженные остатки.':'Не удалось загрузить';
@@ -15367,7 +15456,9 @@ function retForgetDrafts(ids){
                     action:"report", actorLogin:currentUser.dwLogin, actorPassword:currentUser.password, reportType:type, rowValues:built.row, maxCol:built.maxCol,
                     city:currentUser.city, district:currentUser.district, requestId:requestId,
                     
-                    authorizedUser:v.installer, photos:await filesToTelegramPhotos(photosList,10)
+                    authorizedUser:v.installer, photos:await filesToTelegramPhotos(photosList,10),
+                    inventoryApprovals:reportCableConfirmation?.epoch===iiReportFormEpoch
+                        &&reportCableConfirmation.signature===JSON.stringify(reportCableSelection())?reportCableConfirmation.tokens:[]
                 };
             }
 
@@ -16712,7 +16803,10 @@ async function openShiftSwapRequest(date){
   if(!current())return;
   shiftSwapPeople=r.people||[];
   const content=`<p>Первая дата: <b>${escapeScheduleHtml(date)}</b>. Ваш статус: <b>${escapeScheduleHtml(r.mine)}</b>.</p><p>Коллега предложит ответную дату. Вы подтвердите обе замены.</p><div class="custom-dropdown ppr-staff-dropdown" data-viewport-dropdown><input type="search" class="dropdown-select-btn staff-search-trigger" id="shiftSwapPersonSearch" placeholder="🔍 Выберите коллегу или найдите по фамилии" autocomplete="off" onclick="openSearchDropdown(event,'shiftSwapPersonList')" oninput="document.getElementById('shiftSwapPerson').value='';filterShiftSwapPeople(this.value);openSearchDropdown(event,'shiftSwapPersonList')"><input type="hidden" id="shiftSwapPerson"><div class="dropdown-list" id="shiftSwapPersonList"></div></div><textarea id="shiftSwapComment" rows="2" maxlength="500" placeholder="Причина — необязательно" style="width:100%;box-sizing:border-box;margin-top:12px"></textarea>`;
-  showBeelineModalNode('🔄 Поменяться сменами',createLocalModalNode(content),'',scheduleModalActions('✅ Предложить',sendShiftSwap));
+  const form=createLocalModalNode(content),error=ctNode('p','shift-swap-error');
+  error.setAttribute('role','alert');
+  form.append(error);
+  showBeelineModalNode('🔄 Поменяться сменами',form,'',scheduleModalActions('✅ Предложить',event=>sendShiftSwap(event.currentTarget,error)));
   filterShiftSwapPeople('');
   initUnifiedDropdownArrows();
  }catch(e){if(current())showBeelineModal('Обмен сменами',escapeScheduleHtml(e.message),'⚠️');}
@@ -16721,7 +16815,23 @@ async function openShiftSwapRequest(date){
 function filterShiftSwapPeople(query){const list=document.getElementById('shiftSwapPersonList');if(!list)return;list.replaceChildren();const q=String(query||'').toLocaleLowerCase('ru');let count=0;shiftSwapPeople.forEach(p=>{if(![p.name,p.role,staffDropdownPerson(p).warehouse].some(v=>String(v||'').toLocaleLowerCase('ru').includes(q)))return;count++;const b=document.createElement('div');b.className='dropdown-item';staffDropdownMark(list);staffDropdownOption(b,p);b.onclick=()=>{document.getElementById('shiftSwapPerson').value=p.login;document.getElementById('shiftSwapPersonSearch').value=p.name;setDropdownOpen(list.closest('.custom-dropdown'),false);};list.appendChild(b);});if(!count){const empty=document.createElement('div');empty.textContent='Нет подходящих коллег';empty.style.padding='12px';list.appendChild(empty);}}
 let shiftSwapBusy=false;
 // Отправляет смена обмен сменами.
-async function sendShiftSwap(){if(shiftSwapBusy)return;const partnerLogin=document.getElementById('shiftSwapPerson')?.value;if(!partnerLogin){showBeelineModal('Обмен сменами','Выберите коллегу из списка','⚠️');return;}const comment=document.getElementById('shiftSwapComment')?.value||'';shiftSwapBusy=true;try{const r=await shiftSwapRequest('create',{date:shiftSwapDate,partnerLogin,comment});closeBeelineModal();await openShiftSwapDetail(r.request.id,r);}catch(e){showBeelineModal('Обмен сменами',escapeScheduleHtml(e.message),'⚠️');}finally{shiftSwapBusy=false;}}
+async function sendShiftSwap(button,error){
+ if(shiftSwapBusy)return;
+ const partnerLogin=document.getElementById('shiftSwapPerson')?.value;
+ if(!partnerLogin){error.textContent='Выберите коллегу из списка';return;}
+ const comment=document.getElementById('shiftSwapComment')?.value||'';
+ shiftSwapBusy=true;
+ error.textContent='';
+ button.disabled=true;
+ button.textContent='Отправляем…';
+ try{
+  const result=await shiftSwapRequest('create',{date:shiftSwapDate,partnerLogin,comment});
+  button.textContent='✅ Запрос отправлен';
+  if(button.isConnected){closeBeelineModal();await openShiftSwapDetail(result.request.id,result);}
+ }catch(e){
+  if(button.isConnected){error.textContent=e.message;button.disabled=false;button.textContent='✅ Предложить';}
+ }finally{shiftSwapBusy=false;}
+}
 let shiftSwapAutoTimer=null,shiftSwapAutoContext=null,shiftSwapAutoInFlight=false;
 // Очищает смена обмен сменами автоматический обновление.
 function stopShiftSwapAutoRefresh(){clearTimeout(shiftSwapAutoTimer);shiftSwapAutoTimer=null;shiftSwapAutoContext=null;}
@@ -17558,8 +17668,8 @@ function boardStaffFilter(result,root){
 // Доска получает только отображаемые показатели, без паролей и идентификаторов.
 function staffBoardAllowed(){return managementAllowed()||normalizeEmployeeRole(currentUser?.role)==='Бригадир';}
 function staffBoardBack(){if(managementAllowed())openAdminPanel();else switchScreen('screen-main');}
-async function openStaffBoard(){if(!staffBoardAllowed())return;switchScreen('screen-admin-board');const version=++staffBoardVersion,root=document.getElementById('staffBoardResult'),state=document.getElementById('staffBoardState'),button=document.getElementById('staffBoardRefresh');root.replaceChildren();state.innerHTML=liveLoading('Загружаем показатели…','📊');button.disabled=true;
- try{const reply=await adminToolsRequest('view',{kind:'board'});if(version!==staffBoardVersion)return;renderStaffBoard(reply.result,0,Date.now());state.textContent='';}catch(error){if(version===staffBoardVersion)state.textContent=error.message;}finally{if(version===staffBoardVersion)button.disabled=false;}
+async function openStaffBoard(activeTab=0){if(!staffBoardAllowed())return;switchScreen('screen-admin-board');const version=++staffBoardVersion,root=document.getElementById('staffBoardResult'),state=document.getElementById('staffBoardState'),button=document.getElementById('staffBoardRefresh');root.replaceChildren();state.innerHTML=liveLoading('Загружаем показатели…','📊');button.disabled=true;
+ try{const reply=await adminToolsRequest('view',{kind:'board'});if(version!==staffBoardVersion)return;renderStaffBoard(reply.result,activeTab,Date.now());state.textContent='';}catch(error){if(version===staffBoardVersion)state.textContent=error.message;}finally{if(version===staffBoardVersion)button.disabled=false;}
 }
 // Выполняет доска показатели.
 function boardMetrics(items){const grid=document.createElement('div');grid.className='board-metrics';items.forEach(item=>{const cell=document.createElement('div');cell.className='board-metric'+(item.wide?' board-metric-wide':'');cell.append(adminToolsText('span',item.label),adminToolsText('strong',item.value==null||item.value===''?'—':String(item.value)));if(item.hint)cell.append(adminToolsText('small',item.hint,'board-metric-hint'));grid.append(cell);});return grid;}
@@ -19385,7 +19495,7 @@ html[data-app-layout=mobile] #pprReportsPanel .pr-filter-actions>.btn{width:100%
 #pprReportsPanel{display:flex;flex-direction:column;gap:12px;min-width:0}
 #pprReportsPanel h3,#pprReportsPanel p{margin:0}
 .pr-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pr-toolbar h3{color:var(--accent-ink)}
+.pr-toolbar>.pr-count{margin:0;color:var(--text-secondary)}
 .pr-status:empty{display:none}.pr-status{font-size:13px;line-height:1.5}
 .pr-muted{color:var(--text-secondary);font-size:12px;line-height:1.4}
 .pr-filters{padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-dark)}
@@ -19500,15 +19610,19 @@ html[data-app-theme=light] .pr-card{border-color:var(--card-border)}
 #pprReportsPanel .pr-act-select{display:inline-flex;align-items:center;flex:0 0 20px;gap:0;width:20px;min-width:20px;max-width:20px;padding:0!important;margin:0!important;border:0!important;box-sizing:border-box;cursor:pointer}.pr-act-select input{appearance:auto!important;display:block!important;pointer-events:auto!important;width:20px!important;height:20px!important;min-height:20px!important;min-width:20px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
 #pprReportsPanel .pr-edit-actions[hidden],html[data-app-layout] body #pprReportsPanel>.pr-selection[hidden]{display:none!important}#pprReportsPanel>.pr-selection{align-items:center!important;justify-content:center!important;padding:10px 12px!important}
 #pprReportsPanel>.pr-selection>strong{flex:0 0 auto!important;width:auto!important;white-space:nowrap;font-size:12px;line-height:18px}
-#pprReportsPanel>.pr-selection>.btn{flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:100%;min-height:36px!important;margin:0!important;padding:7px 10px!important;font-size:12px!important;line-height:1.3!important;white-space:nowrap;box-sizing:border-box}
+#pprReportsPanel>.pr-selection>.btn{flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%;min-height:36px!important;margin:0!important;padding:7px 10px!important;font-size:12px!important;line-height:1.3!important;white-space:nowrap;box-sizing:border-box}
+html[data-app-layout=desktop] #pprReportsPanel>.pr-selection{display:flex!important;flex-wrap:nowrap;gap:8px}
+html[data-app-layout=desktop] #pprReportsPanel .pr-selection-actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+html[data-app-layout=desktop] #pprReportsPanel .pr-selection-actions>.btn{width:100%!important;min-height:36px!important;padding:7px 10px!important;font-size:12px!important;white-space:nowrap}
 html[data-app-layout=mobile] #pprReportsPanel>.pr-selection{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px!important}
 html[data-app-layout=mobile] #pprReportsPanel>.pr-selection>strong{grid-column:1/-1;text-align:center}
-html[data-app-layout=mobile] #pprReportsPanel>.pr-selection>.btn{width:100%!important;height:auto!important;min-height:36px!important;white-space:normal!important;font-size:11px!important}
+html[data-app-layout=mobile] #pprReportsPanel .pr-selection-actions{display:contents}
+html[data-app-layout=mobile] #pprReportsPanel .pr-selection-actions>.btn{width:100%!important;height:auto!important;min-height:36px!important;white-space:normal!important;font-size:11px!important}
 
 #pprReportsPanel:has(.pr-selection:not([hidden])){padding-bottom:100px}
 #screen-admin-ppr-reports .ct-tabs.pr-engineer-tabs,.pr-engineer-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
 html[data-app-layout=mobile] #pprReportsPanel .pr-toolbar{flex-direction:column;align-items:stretch;gap:12px}
-html[data-app-layout=mobile] #pprReportsPanel .pr-toolbar-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
+html[data-app-layout=mobile] #pprReportsPanel .pr-toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
 html[data-app-layout=mobile] #pprReportsPanel .pr-toolbar-actions>.btn{
  width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;
  white-space:normal!important;font-size:11px!important;line-height:1.15!important;padding:3px 5px!important;
@@ -19649,13 +19763,24 @@ function prArrangeEditor(grid){
  hsPrHeatLayout_(grid);prAutosizeComment(grid);
 }
 function prAddPhotoActions(r,actions,body,controls=[]){const blocks=body.matches('.pr-photo-blocks')?body:body.querySelector('.pr-photo-blocks');if(!blocks)return;for(const [section,title] of [['before','до'],['after','после']]){const heading=blocks.querySelector('[data-pr-section='+section+'] .pr-photo-heading');if(!heading)continue;const button=ctNode('button','btn action-btn pr-photo-add',r.photoAlbum?'📷 Добавить фото':'📷 Добавить '+title);button.type='button';button.disabled=!r.canEditPhotos;button.dataset.prPhotoAction=section;button.onclick=()=>{if(r.canEditPhotos)prChoosePhoto(r,section,null,blocks);};heading.append(button);controls.push(button);}}
+function prSelectableCards(){
+ return [...(prPanel()?.querySelectorAll('.pr-list .pr-act-select input')||[])];
+}
+function prSyncSelectAll(){
+ const check=prPanel()?.querySelector('.pr-select-all');
+ if(!check)return;
+ const cards=prSelectableCards(),any=cards.some(card=>card.checked);
+ check.checked=cards.length>0&&cards.every(card=>card.checked);
+ check.indeterminate=any&&!check.checked;
+ check.disabled=prState.busy||!!prPdfExportJob||!cards.length;
+}
 function prToolbarSync(){
  const host=prPanel();if(!host)return;
  if(prPdfExportJob&&prPdfExportJob.owner!==managementOwnerKey()){prPdfExportJob.cancelled=true;prPdfExportJob.controller.abort();prPdfExportJob=null;}
  const r=prState.active,job=prPdfExportJob,blocked=prState.busy||!!job,rows=prFilteredRecords_(),download=host.querySelector('.pr-toolbar-download'),refresh=host.querySelector('.pr-refresh');
  host.querySelectorAll('.pr-card-control,.pr-card-hide,.pr-act-select input,.pr-select-all').forEach(button=>button.disabled=blocked);
  if(download){if(job){iiFileBusy_(download,true,'PDF: '+job.done+' / '+job.total);download.replaceChildren(pwHourglass(),document.createTextNode(job.phase==='saving'?'Собираем PDF…':'PDF: '+job.done+' / '+job.total));}else iiFileBusy_(download,false);download.disabled=blocked||!rows.length;download.title='По установленным фильтрам: '+rows.length+' отчётов';}
- if(refresh)refresh.disabled=blocked;host.querySelectorAll('.pr-card').forEach(card=>card.classList.toggle('pr-active',!!r&&card.dataset.prIdentity===ctIdentity(r)));if(job)prPdfProgress_();
+ if(refresh)refresh.disabled=blocked;prSyncSelectAll();host.querySelectorAll('.pr-card').forEach(card=>card.classList.toggle('pr-active',!!r&&card.dataset.prIdentity===ctIdentity(r)));if(job)prPdfProgress_();
 }
 function prActiveCard(){return [...prPanel().querySelectorAll('.pr-card')].find(card=>prState.active&&card.dataset.prIdentity===ctIdentity(prState.active));}
 function prStaffChoice(field,value,set){const wrap=ctNode('div','pr-field'),dropdown=ctNode('div','custom-dropdown ct-select staff-dropdown ppr-staff-dropdown'),input=ctNode('input','dropdown-select-btn staff-search-trigger'),list=ctNode('div','dropdown-list');input.type='search';input.autocomplete='off';input.value=prStaffName(value);input.placeholder='Выберите сотрудника или найдите по фамилии';input.setAttribute('aria-label',field.label);input.setAttribute('aria-expanded','false');let chosen=value;const fill=query=>{list.replaceChildren();for(const name of [...new Set(['',...prState.staff.filter(p=>p.installer).map(p=>p.value),chosen])].filter(v=>!query||prStaffName(v).toLocaleLowerCase('ru').includes(query.toLocaleLowerCase('ru')))){const option=ctNode('div','dropdown-item',name?'':'— Не выбран —');if(name)prStaffOption(option,name);option.setAttribute('role','option');option.setAttribute('aria-selected',String(name===chosen));option.tabIndex=0;option.onclick=()=>{chosen=name;set(name);input.value=prStaffName(name);setDropdownOpen(dropdown,false);};option.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();option.click();}};list.append(option);}if(!list.children.length)list.append(ctNode('p','pr-muted','Совпадений нет'));};const open=()=>{document.querySelectorAll('.custom-dropdown.open').forEach(d=>{if(d!==dropdown)setDropdownOpen(d,false)});setDropdownOpen(dropdown,true);};input.onfocus=()=>{input.select();fill('');open()};input.onclick=e=>{e.stopPropagation();fill('');open()};input.oninput=()=>{fill(input.value);open()};input.onblur=()=>setTimeout(()=>{if(!dropdown.contains(document.activeElement)){input.value=prStaffName(chosen);setDropdownOpen(dropdown,false);}},170);input.onkeydown=e=>{if(e.key==='Escape'){input.value=prStaffName(chosen);setDropdownOpen(dropdown,false);input.blur();}};dropdown.append(input,list);wrap.append(ctNode('span','',field.label),dropdown);return wrap;}
@@ -19667,10 +19792,16 @@ async function prLoad(force=false){if(!prAllowed_())return;if(prState.busy||prSt
   prState.records=cached.records;prState.staff=cached.staff;prState.loaded=true;
  }
  if(prState.loaded&&!force){if(changed||!prPanel()?.children.length)prBuild();prToolbarSync();return;}prState.busy=true;prBuild();prNote('Загружаем отчёты ППР…',true);try{const result=await iiCtFetchGroup('ppr',{force});if(owner!==managementOwnerKey()||epoch!==prState.epoch)return;if(result.status!=='success'||!Array.isArray(result.records))throw Error('Сервер не подтвердил загрузку отчётов. Проверьте опубликованную версию скрипта.');prState.records=result.records;prState.staff=result.staff||[];prState.loaded=true;prState.limit=50;prBuild();prNote(prState.records.length?'':'Отчётов ППР пока нет.');}catch(e){if(owner===managementOwnerKey())prNote('⚠️ '+e.message);}finally{if(owner===managementOwnerKey()){prState.busy=false;prToolbarSync();}}}
-function prBuild(){const host=prPanel();host.replaceChildren();const top=ctNode('div','pr-toolbar'),title=ctNode('h3','','Отчёты ППР'),refresh=ctNode('button','btn action-btn app-refresh-button pr-refresh','🔄 Обновить');refresh.type='button';refresh.disabled=prState.busy;refresh.onclick=()=>prLoad(true);const tools=ctNode('div','pr-toolbar-actions'),download=ctNode('button','btn main-btn pr-toolbar-download','📥 Скачать PDF');download.type='button';download.onclick=()=>prDownload(download);const choose=ctNode('button','btn action-btn pr-select-all','☑️ Выбрать все');choose.type='button';choose.onclick=prSelectAll_;tools.append(choose,download,refresh);top.append(title,tools);const filters=ctNode('details','pr-filters ct-filter-panel'),summary=ctNode('summary'),grid=ctNode('div','pr-filter-grid');summary.append(ctNode('span','','🔎 Фильтры'),ctNode('span','dropdown-arrow','▼'));filters.append(summary,grid);const f=prState.filters;
+function prBuild(){const host=prPanel();host.replaceChildren();const top=ctNode('div','pr-toolbar'),count=ctNode('p','pr-count pr-muted'),refresh=ctNode('button','btn action-btn app-refresh-button pr-refresh','🔄 Обновить');refresh.type='button';refresh.disabled=prState.busy;refresh.onclick=()=>prLoad(true);const tools=ctNode('div','pr-toolbar-actions'),download=ctNode('button','btn main-btn pr-toolbar-download','📥 Скачать PDF');download.type='button';download.onclick=()=>prDownload(download);tools.append(download,refresh);top.append(count,tools);const filters=ctNode('details','pr-filters ct-filter-panel'),summary=ctNode('summary'),grid=ctNode('div','pr-filter-grid');summary.append(ctNode('span','','🔎 Фильтры'),ctNode('span','dropdown-arrow','▼'));filters.append(summary,grid);const f=prState.filters;
  for(const [key,label] of [['address','Адрес'],['entrance','Подъезд'],['login','Логин'],['date','Дата']]){const wrap=ctNode('label','pr-field pr-filter-'+key),input=ctNode('input');wrap.append(ctNode('span','',label));input.type=key==='date'?'date':'search';input.value=f[key];input.setAttribute('aria-label','Фильтр: '+label);input.id='pr-filter-'+key;input.placeholder=key==='address'?'Улица, дом':key==='entrance'?'№':label;input.oninput=input.onchange=()=>{f[key]=input.value;prState.limit=50;prDraw();};wrap.append(input);if(key==='date'){const dates=ctNode('div','pr-date-filters');dates.append(wrap,prVisibilityFilter_());grid.append(dates);}else grid.append(wrap);}
  for(const [key,label,col] of [['place','Место проведения работ','B'],['work','Вид работ','C'],['staff1','ФИО монтажника 1'],['staff2','ФИО монтажника 2']]){const options=()=>[...(key==='place'?prValues('place'):key==='work'?prValues('work'):prState.staff.filter(p=>p.installer).map(p=>p.value)),...prState.records.flatMap(r=>key.startsWith('staff')?[prStaffFieldValue(r,key)]:prSplit(r.values[col]))].filter(Boolean);const set=values=>{f[key]=values;prState.limit=50;prDraw();};if(key.startsWith('staff')){const people=[...new Set(options())].map(value=>({value,label:prStaffName(value),person:prState.staff.find(p=>p.value===value)||{name:prStaffName(value)}})),field=ctMultiFilter(label,'staffMulti',col,{options:people,values:()=>f[key],set,render:()=>{}});field.className='pr-field pr-filter-'+key;grid.append(field);}else grid.append(prMulti(label,options,()=>f[key],set));}
- const actions=ctNode('div','pr-filter-actions'),reset=ctNode('button','btn danger-btn','Сбросить фильтры');reset.type='button';reset.onclick=()=>{if(prState.editing)return prAskLeave();for(const key of Object.keys(f))f[key]=Array.isArray(f[key])?[]:'';prBuild();prPanel().querySelector('.pr-filters').open=true;};actions.append(reset);filters.append(actions);const status=ctNode('p','pr-status'),count=ctNode('p','pr-count pr-muted'),list=ctNode('div','pr-list');status.setAttribute('role','status');host.append(top,filters,status,count,list);mountAppCalendars();prDraw();}
+ const actions=ctNode('div','pr-filter-actions'),reset=ctNode('button','btn danger-btn','Сбросить фильтры');reset.type='button';reset.onclick=()=>{if(prState.editing)return prAskLeave();for(const key of Object.keys(f))f[key]=Array.isArray(f[key])?[]:'';prBuild();prPanel().querySelector('.pr-filters').open=true;};actions.append(reset);filters.append(actions);const status=ctNode('p','pr-status'),list=ctNode('div','pr-list');
+ status.setAttribute('role','status');
+ const selectRow=ctNode('div','ct-act-select-row'),label=ctNode('label','ct-act-select-all'),choose=ctNode('input','pr-select-all');
+ choose.type='checkbox';choose.onchange=()=>prSelectAll_(choose.checked);
+ label.append(choose,ctNode('span','','Выбрать все показанные'));
+ selectRow.append(label);
+ host.append(filters,top,status,selectRow,list);mountAppCalendars();prDraw();}
 function prMatches(r){const f=prState.filters,v=r.values,has=(value,query)=>String(value||'').toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru'));return (f.visibility==='hidden'?prIsHidden_(r):!prIsHidden_(r))&&has(v.A,f.address)&&has(v.D,f.entrance)&&has(v.E,f.login)&&(!f.date||ctNormalizeDate(v.F)===f.date)&&[['place','B'],['work','C'],['staff1'],['staff2']].every(([key,col])=>!f[key].length||f[key].some(name=>key.startsWith('staff')?prStaffFieldValue(r,key)===name:prSplit(v[col]).includes(name)));}
 
 function prHiddenScope_(){return 'ii:ppr:hidden:v1:'+JSON.stringify([String(currentUser?.dwLogin||currentUser?.login||'').trim().toLowerCase(),String(currentUser?.city||'').trim().toLowerCase(),String(currentUser?.district||'')]);}
@@ -19694,12 +19825,15 @@ function prVisibilityFilter_(){
  button.append(caption,arrow);button.onclick=e=>{e.stopPropagation();const open=!dropdown.classList.contains('open');ctCloseDropdowns();setDropdownOpen(dropdown,open);};dropdown.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(dropdown,false);button.focus();}if(e.target===button&&e.key==='ArrowDown'){e.preventDefault();ctCloseDropdowns();setDropdownOpen(dropdown,true);list.querySelector('[role=option]')?.focus();}};dropdown.append(button,list);wrap.append(dropdown);return wrap;
 }
 function prFilteredRecords_(){return prState.records.filter(prMatches).sort((a,b)=>ctNormalizeDate(b.values.F).localeCompare(ctNormalizeDate(a.values.F))||b.row-a.row);}
-function prDraw(){const host=prPanel()?.querySelector('.pr-list');if(!host)return;const rows=prFilteredRecords_();host.replaceChildren();prPanel().querySelector('.pr-count').textContent='Найдено отчётов: '+rows.length;const visible=rows.slice(0,prState.limit);prState.active=visible.find(r=>prState.active&&ctIdentity(r)===ctIdentity(prState.active))||visible[0]||null;for(const r of visible)host.append(prCard(r));prToolbarSync();prSelectionBar_();if(rows.length>prState.limit){const more=ctNode('button','btn action-btn','Показать ещё');more.onclick=()=>{prState.limit+=50;prDraw()};host.append(more);}}
+function prDraw(){const host=prPanel()?.querySelector('.pr-list');if(!host)return;const rows=prFilteredRecords_();host.replaceChildren();const visible=rows.slice(0,prState.limit);prPanel().querySelector('.pr-count').textContent=`Всего: ${prState.records.length} · Не скрыто: ${prState.records.filter(r=>!prIsHidden_(r)).length} · Найдено: ${rows.length} · Показано: ${visible.length}`;prState.active=visible.find(r=>prState.active&&ctIdentity(r)===ctIdentity(prState.active))||visible[0]||null;for(const r of visible)host.append(prCard(r));prToolbarSync();prSelectionBar_();if(rows.length>prState.limit){const more=ctNode('button','btn action-btn','Показать ещё');more.onclick=()=>{prState.limit+=50;prDraw()};host.append(more);}}
 async function prDeleteReport(r){return prDeleteReports_([r]);}
 function prSelectionBar_(){
  scheduleSmartScrollUpdate();
- const host=prPanel();if(!host)return;prState.selection??=new Set();const records=prState.records.filter(r=>prState.selection.has(ctIdentity(r))),undo=prHiddenUndoRecords_();let bar=host.querySelector('.pr-selection');if(!bar){bar=ctNode('div','ct-act-selection pr-selection');bar.setAttribute('role','region');bar.setAttribute('aria-label','Действия с выбранными отчётами ППР');host.append(bar);}bar.replaceChildren();bar.hidden=!records.length&&!prState.batchPending&&!undo.length;if(bar.hidden)return;
- bar.append(ctNode('strong','',records.length?'Выбрано: '+records.length:undo.length?'Скрыто: '+undo.length:'Проверка операции'));const add=(label,kind,action,disabled=false)=>{const b=ctNode('button','btn '+kind,label);b.type='button';b.disabled=prState.busy||disabled;b.onclick=action;bar.append(b);};
+ const host=prPanel();if(!host)return;prSyncSelectAll();prState.selection??=new Set();const records=prState.records.filter(r=>prState.selection.has(ctIdentity(r))),undo=prHiddenUndoRecords_();let bar=host.querySelector('.pr-selection');if(!bar){bar=ctNode('div','ct-act-selection pr-selection');bar.setAttribute('role','region');bar.setAttribute('aria-label','Действия с выбранными отчётами ППР');host.append(bar);}bar.replaceChildren();bar.hidden=!records.length&&!prState.batchPending&&!undo.length;if(bar.hidden)return;
+ bar.append(ctNode('strong','',records.length?'Выбрано: '+records.length:undo.length?'Скрыто: '+undo.length:'Проверка операции'));
+ const actions=ctNode('div','pr-selection-actions');
+ bar.append(actions);
+ const add=(label,kind,action,disabled=false)=>{const b=ctNode('button','btn '+kind,label);b.type='button';b.disabled=prState.busy||disabled;b.onclick=action;actions.append(b);};
  if(prState.batchPending)add('🔄 Проверить операцию','main-btn',()=>prRecoverBatch_());
  else{
   if(records.length)add('✅ Скрыть','main-btn',()=>prSetHiddenMany_(records,true),!records.some(r=>!prIsHidden_(r)));
@@ -19709,7 +19843,16 @@ function prSelectionBar_(){
  add(records.length?'🚫 Снять выбор':'🚫 Закрыть','action-btn',()=>{prState.selection.clear();prState.hiddenUndo=null;for(const input of host.querySelectorAll('.pr-act-select input'))input.checked=false;prSelectionBar_();},!!prState.batchPending);
  if(!prState.batchPending&&records.length)add('❌ Удалить','danger-btn',()=>prDeleteReports_(records));
 }
-function prSelectAll_(){prState.selection??=new Set();for(const r of prState.records.filter(prMatches))if(r.canEdit)prState.selection.add(ctIdentity(r));for(const card of prPanel().querySelectorAll('.pr-card')){const input=card.querySelector('.pr-act-select input');if(input)input.checked=prState.selection.has(card.dataset.prIdentity);}prSelectionBar_();}
+function prSelectAll_(checked){
+ if(prState.busy||prPdfExportJob)return;
+ prState.selection??=new Set();
+ for(const input of prSelectableCards()){
+  const key=input.closest('.pr-card').dataset.prIdentity;
+  if(checked)prState.selection.add(key);else prState.selection.delete(key);
+  input.checked=checked;
+ }
+ prSelectionBar_();
+}
 function prAckSelection_(){if(prState.busy||prState.editing)return prAskLeave();const rows=prState.records.filter(r=>prState.selection.has(ctIdentity(r))&&r.act!==null&&!r.actReadonly&&ctTableActOpenFront_(r.act));if(!rows.length)return;ctConfirm('Сдать выбранные акты ППР?','Будут отмечены как сданные: '+rows.length+'. Только выбранные отчёты ППР.',()=>prRunBatch_('ackBatch',rows));}
 async function prDeleteReports_(records){
  if(prState.busy||prState.editing)return prAskLeave();if(records.length>50){showBeelineModal('Удаление ППР','Выберите не больше 50 отчётов за один раз.','⚠️');return;}const owner=managementOwnerKey(),items=records.map(r=>({sheet:r.sheet,row:r.row,version:r.version}));prState.busy=true;prToolbarSync();prSelectionBar_();prNote('Проверяем возможность удаления…',true);
@@ -20590,7 +20733,7 @@ function initPersistentAppNavigation(){
    const label=control.textContent.trim();
    const isHome=control.id==='mainLogoutBtn'||/^(?:🔚|🔙|↩️?|⬅️?)?\s*главное\s+меню$/i.test(label);
    const isBack=/^(?:🔙|↩️?|⬅️?)?\s*назад$/i.test(label)||control.matches('.ii-staff-hub-back>button');
-   if(!(isHome||isBack)||!rendered(control))continue;
+   if(!(isHome||isBack)||(control.id!=='mainLogoutBtn'&&!rendered(control)))continue;
    sources.push(control);
    if(isHome)homeSource??=control;
    else if(!/^\s*switchScreen\(['"]screen-main['"]\);?\s*$/.test(control.getAttribute('onclick')||'')&&
@@ -21091,7 +21234,12 @@ function iiTmrModelOptions(mode,current){
  return [...new Set([current,...source].map(value=>String(value||'').trim()).filter(value=>value&&!['Роутер абонента','Без приставки','Модель не определена','ROUTER MODEL ERROR','STB MODEL ERROR'].includes(value)))];
 }
 function iiTmrModelChoice(mode,current,readonly,onChange){
- const caption=mode==='cable'?'Наименование кабеля':'Модель';if(readonly){const f=tmrField(caption,current,true);f.wrap.classList.add('ii-art-quantity');f.wrap.append(iiAssetInfo_(current));return f;}
+ const caption=mode==='cable'?'Наименование кабеля':'Модель';if(readonly){
+  const f=tmrField(caption,current,true),field=ctNode('div','ii-art-field');
+  f.input.before(field);
+  field.append(f.input,iiAssetInfo_(current));
+  return f;
+ }
  const wrap=ctNode('div','tmr-field ii-tmr-model-field'),dropdown=ctNode('div','custom-dropdown ii-tmr-model-choice'),trigger=ctNode('button','dropdown-select-btn'),text=ctNode('span','',current||'Выберите…'),arrow=ctNode('span','dropdown-arrow','▼'),list=ctNode('div','dropdown-list'),search=ctNode('input','ii-tmr-model-search'),options=ctNode('div'),id='ii-tmr-model-'+(++iiTmrChoiceSequence);
  trigger.type='button';trigger.id=id;trigger.setAttribute('aria-label',mode==='router'?'Модель роутера':mode==='stb'?'Модель приставки':caption);trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',id+'-list');
  search.type='search';search.placeholder='🔍 Найти';search.autocomplete='off';search.setAttribute('aria-label','Поиск: '+trigger.getAttribute('aria-label'));list.id=id+'-list';options.setAttribute('role','listbox');options.setAttribute('aria-label',trigger.getAttribute('aria-label'));
@@ -21125,6 +21273,7 @@ function iiRenderIssueBatch(host, draft, readonly = false, onChange = () => {}) 
     host.append(grid);
 
     function draw() {
+        const expanded=new Map([...grid.children].map(group=>[group.dataset.issueMode,group.open]));
         grid.replaceChildren();
         for (const [mode, title, modelLabel] of [
             ['router', '🛜 Роутеры', 'Модель роутера'],
@@ -21134,9 +21283,15 @@ function iiRenderIssueBatch(host, draft, readonly = false, onChange = () => {}) 
             const devices = draft.batchData.filter(device => device.mode === mode);
             if (!devices.length) continue;
 
-            const group = ctNode('section', 'ii-issue-group');
-            const heading = ctNode('h5', 'ii-issue-group-title');
-            heading.append(ctNode('span', '', title), ctNode('strong', '', String(devices.length)));
+            const group = ctNode('details', 'ii-issue-group');
+            group.dataset.issueMode=mode;
+            group.open=expanded.get(mode)??true;
+            const heading = ctNode('summary', 'ii-issue-group-title');
+            const count = ctNode('span', 'ii-issue-count');
+            const arrow = ctNode('span', 'dropdown-arrow', '▼');
+            arrow.setAttribute('aria-hidden','true');
+            count.append(ctNode('strong', '', String(devices.length)),arrow);
+            heading.append(ctNode('span', '', title), count);
             group.append(heading);
 
             for (const device of devices) {
@@ -21459,7 +21614,8 @@ function iiTmrReviewIssue(issue, draft, trigger, fact) {
 }
 
 function iiTmrIssueEditor(fact, actions, draft, resolveIssue, requested) {
-    const confirm = ctNode('button', 'btn main-btn', '✅ Подтвердить выдачу ТМЦ');
+    const direct=actions.classList.contains('ii-tmr-issue-actions');
+    const confirm = ctNode('button', 'btn main-btn', direct?'✅ Выдать':'✅ Подтвердить выдачу ТМЦ');
     confirm.type = 'button';
     const sync = () => {
         confirm.disabled = !draft.batchData.length && !II_TMR_MATERIAL_KEYS.some(key => Number(draft.quantities[key]) > 0);
@@ -21545,7 +21701,7 @@ function iiTmrIssueRecord(item) {
             }
             if (quantities.childElementCount) fact.append(quantities);
         }
-        const cancel = ctNode('button', 'btn danger-btn', 'Отменить выдачу');
+        const cancel = ctNode('button', 'btn danger-btn ii-tmr-cancel-issued', '❌ Отменить');
         cancel.type = 'button';
         cancel.onclick = () => ctConfirm('Отменить выдачу ТМЦ?',
             'Будет отменена вся выдача. Если хотя бы одна позиция использована или зарезервирована, операция будет запрещена.',
@@ -21833,6 +21989,6 @@ function puNativeLoading(title,message){managementRequestModal(title,message,tru
 
 </script>
 
-<script defer src="./assets/notification-inbox-ui.js?v=3"></script>
+<script defer src="./assets/notification-inbox-ui.js?v=4"></script>
 </body>
 </html>
