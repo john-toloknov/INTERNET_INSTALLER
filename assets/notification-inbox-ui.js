@@ -245,8 +245,8 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
 #iiNotificationsDialog .ii-inbox-pickup-contacts{grid-column:1/-1;display:grid;gap:6px}
 #iiNotificationsDialog .ii-inbox-pickup-contacts[hidden]{display:none}
 #iiNotificationsDialog .ii-inbox-pickup-contacts>a{
-  box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:31px;padding:4px 8px;
-  border-radius:8px;background:var(--accent);color:#152006;font-size:13px;
+  box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 8px;
+  border-radius:8px;background:var(--accent);color:#152006;font-size:12px;
   font-weight:700;line-height:1.25;text-decoration:none;overflow-wrap:anywhere
 }
 #iiNotificationsDialog .ii-inbox-pickup-contacts>a>span{display:flex;flex:none}
