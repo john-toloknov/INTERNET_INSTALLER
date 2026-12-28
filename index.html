@@ -2594,17 +2594,17 @@ button, input, textarea, select { font:inherit; }
 .hours-hero small {display:block;color:var(--text-secondary);font-size:12px}
 .hours-eyebrow {font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--accent-ink)}
 .hours-hero-icon {font-size:35px}
-.hours-section {background:rgba(255,255,255,.03);border:1px solid var(--card-border);border-radius:12px;
-    padding:12px 14px;margin:10px 0}
-.hours-section h3 {color:var(--accent-ink);font-size:14px;margin:0 0 8px}
-.hours-line {display:flex;justify-content:space-between;gap:10px;align-items:baseline;
-    padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
-.hours-line:last-child {border-bottom:0}
+.hours-section {display:grid;align-content:start;gap:12px;background:rgba(255,255,255,.03);
+    border:1px solid var(--card-border);border-radius:12px;padding:12px 14px;margin:12px 0}
+.hours-section h3 {color:var(--accent-ink);font-size:14px;margin:0}
+.hours-line {position:relative;display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13px}
+.hours-line:has(+ .hours-line)::after {content:"";position:absolute;inset:auto 0 -6px;border-bottom:1px solid rgba(255,255,255,.07)}
+.hours-norm-row {display:grid;gap:4px}
 .hours-line span {color:var(--text-secondary)}
 .hours-line b {text-align:right;color:var(--text-main);font-variant-numeric:tabular-nums}
 .hours-alert {color:var(--danger)!important}
 .hours-norm {font-size:11px!important;color:var(--text-muted)!important}
-.hours-meter {height:6px;border-radius:8px;background:var(--ui-bg-303030,#303030);overflow:hidden;margin:1px 0 9px}
+.hours-meter {height:6px;border-radius:8px;background:var(--ui-bg-303030,#303030);overflow:hidden}
 .hours-meter span {display:block;height:100%;border-radius:8px;background:var(--accent)}
 .hours-meter.is-met span {background:var(--success)}
 .hours-short {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px;color:var(--text-main)}
@@ -3059,10 +3059,10 @@ html[data-app-layout=desktop] :is(#actDebtsList,#myEquipmentList) > :not(.act-de
 html[data-app-layout=desktop] .act-debts-group { margin:0; }
 html[data-app-layout=desktop] .user-row { margin:0; padding:18px; }
 html[data-app-layout=desktop] .ppr-plan-item { min-height:64px; }
-html[data-app-layout=desktop] #myHoursContent { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+html[data-app-layout=desktop] #myHoursContent { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 html[data-app-layout=desktop] .hours-section { margin:0; padding:18px; }
 html[data-app-layout=desktop] .hours-section:last-child { grid-column:1 / -1; }
-html[data-app-layout=desktop] .hours-line { font-size:14px; padding:10px 0; }
+html[data-app-layout=desktop] .hours-line { font-size:14px; }
 html[data-app-layout=desktop] .hours-hero { padding:24px; margin:0; }
 html[data-app-layout=desktop] #scheduleContentContainer { grid-template-columns:repeat(2,minmax(0,1fr)); }
 html[data-app-layout=desktop] #scheduleContentContainer > :not(.schedule-month) { grid-column:1 / -1; }
@@ -3264,6 +3264,8 @@ html[data-app-layout=desktop] #screen-management-debts { max-width:var(--view-wi
 /* Комплектация и статус возврата — одна строка в обоих режимах. */
 .return-selection-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
 .return-selection-field { min-width:0; }
+.return-selection-field > label { margin-top:0; }
+#retReasonField .sx-field > label { margin-bottom:5px; }
 .return-selection-row .custom-dropdown { margin-bottom:0 !important; }
 .return-selection-row .dropdown-trigger { min-height:44px; }
 .return-selection-row .dropdown-trigger > span:not(.dropdown-arrow) { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -4009,6 +4011,7 @@ html[data-app-layout] :is(
   #screen-refarb .rf-toolbar>.btn,
   #screen-admin-refarb .rf-toolbar>.btn,
   #screen-refarb .rf-save,#screen-admin-refarb .rf-save,
+  :is(#screen-refarb,#screen-admin-refarb) .rf-show-more,
   #screen-refarb :is(.rf-batch-actions,.rf-card-actions)>.btn,
   #screen-admin-refarb :is(.rf-batch-actions,.rf-card-actions)>.btn
 ){
@@ -5085,11 +5088,8 @@ html[data-app-layout=mobile] .rf-record[open]{padding:9px}
 html[data-app-layout=mobile] .rf-record>.rf-record-head{height:auto;min-height:48px;padding:6px 0}
 .rf-record-head>.rf-record-serial{max-width:42%}
 .rf-record[open]>.rf-record-head{padding-bottom:12px;border-bottom:1px solid var(--border-color,var(--ui-border-414141,#414141))}
-.rf-bulk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid var(--border-color,var(--ui-border-414141,#414141));border-radius:10px;background:rgba(183,237,85,.035)}
-.rf-bulk>.btn{margin:0!important;min-height:38px;width:auto!important;padding:8px 12px!important;font-size:13px!important}
-.rf-select-all,.rf-record-select{display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0!important;flex:none;min-height:32px}
-.rf-root input[type=checkbox][data-rf-select],.rf-root input[type=checkbox][data-rf-select-all],.rf-root input[type=checkbox][data-rf-incoming-select],.rf-root input[type=checkbox][data-rf-batch-select],.rf-root input[type=checkbox][data-rf-transfer-all]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:var(--accent);width:19px!important;height:19px!important;min-height:19px!important;margin:0!important;padding:0!important;flex:none;cursor:pointer}
-.rf-selection-count{color:var(--text-secondary);font-size:13px;margin-right:auto}
+.rf-record-select{display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0!important;flex:none;min-height:32px}
+.rf-root input[type=checkbox][data-rf-select],.rf-root input[type=checkbox][data-rf-incoming-select],.rf-root input[type=checkbox][data-rf-batch-select],.rf-root input[type=checkbox][data-rf-transfer-all]{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:var(--accent);width:19px!important;height:19px!important;min-height:19px!important;margin:0!important;padding:0!important;flex:none;cursor:pointer}
 .rf-record.rf-selected{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .rf-record-select-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rf-projection-warning{white-space:normal;color:var(--accent-ink);font-size:12px}
@@ -5100,12 +5100,6 @@ html[data-app-layout=mobile] .rf-record>.rf-record-head{height:auto;min-height:4
  html:not([data-app-layout=desktop]) .rf-record-head>.rf-record-model{grid-column:1;grid-row:2;font-size:11px}
  html:not([data-app-layout=desktop]) .rf-record-head>.dropdown-arrow{grid-column:3;grid-row:1/3;font-size:14px;justify-self:center}
  html:not([data-app-layout=desktop]) .rf-record-head .rf-delete{grid-column:4;grid-row:1/3;padding:4px 7px!important;min-width:28px!important}
- html:not([data-app-layout=desktop]) .rf-bulk{gap:10px;padding:10px}
- html:not([data-app-layout=desktop]) .rf-bulk>.rf-selection-count{flex-basis:100%;margin:0}
- html:not([data-app-layout=desktop]) .rf-bulk>:is(.rf-delete-selected,.rf-selection-clear){
-   flex:1 1 0;min-width:0;min-height:34px;padding:4px 6px!important;font-size:11px!important;
-   white-space:normal;line-height:1.2
- }
  html:not([data-app-layout=desktop]) .rf-model-summary>summary{padding:10px;font-size:13px;gap:7px}
  html:not([data-app-layout=desktop]) .rf-model-item{padding:8px 10px;font-size:12px}
 }
@@ -5145,7 +5139,7 @@ html[data-app-layout=mobile] .rf-toolbar>[data-rf-archive]{grid-column:2}
 .rf-root .rf-record-controls .rf-delete{border:0!important;background:transparent!important;box-shadow:none!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;color:var(--danger,#ff4d4d)}
 .rf-batch-pick{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;align-self:center;margin:0!important}
 .rf-root .rf-batch-select-all{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0;min-height:46px;width:auto!important;margin:0 0 0 auto!important}
-.rf-incoming-select-all{margin:0 0 8px!important}
+.rf-lists>.ct-act-select-all{margin:0 0 8px!important}
 .rf-transfer-selection{grid-template-columns:auto repeat(2,minmax(0,1fr))!important}
 html[data-app-layout=mobile] .rf-record-head>.rf-record-controls{grid-column:2;grid-row:1/3;gap:18px}
 html[data-app-layout=mobile] .rf-scan-queued-row>.rf-batch-pick{grid-column:1;grid-row:1;align-self:center;justify-self:start}
@@ -6563,7 +6557,7 @@ function paNode(tag,text,className=''){const node=document.createElement(tag);if
 function paRow(host,label,value){const row=paNode('div',undefined,'su-row');row.append(paNode('span',label),paNode('strong',value));host.append(row);}
 function paAccordion(host,title,build){const details=paNode('details',undefined,'pa-block'),summary=paNode('summary',title),body=paNode('div');details.append(summary,body);build(body);if(body.childNodes.length)host.append(details);}
 function paDate(value){if(typeof value==='number'){const date=new Date(Math.round((value-25569)*86400000));return Number.isNaN(date.getTime())?'—':date.toLocaleDateString('ru-RU',{timeZone:'UTC'});}return String(value||'—');}
-function paRender(entry,host,section){host.replaceChildren();
+function paRender(entry,host,section,hideEmptyDetails=false){host.replaceChildren();
  if(section==='swap'){
   const rows=entry.swap||[];if(!rows.length){host.append(paNode('p','Начислений SWAP за этот период нет.'));return;}
   const wrap=paNode('div',undefined,'pa-orders'),table=paNode('table'),head=paNode('thead'),hr=paNode('tr');
@@ -6573,23 +6567,31 @@ function paRender(entry,host,section){host.replaceChildren();
   const other=rows.filter(r=>!['платный','бесплатный'].includes(r.type));if(other.length)paRow(host,'Другие замены',other.length+' · '+paMoney(other.reduce((s,r)=>s+r.amount,0)));
   paRow(host,'Итого SWAP',paMoney(rows.reduce((s,r)=>s+r.amount,0)));return;
  }
- const a=entry.agent;if(!a){host.append(paNode('p','В итоговом агентском расчёте строки сотрудника нет. Доступна детализация SWAP.'));paSwapDetails(entry,host);return;}
+ const a=entry.agent;if(!a){host.append(paNode('p','В итоговом агентском расчёте строки сотрудника нет. Доступна детализация SWAP.'));paSwapDetails(entry,host,hideEmptyDetails);return;}
  paAccordion(host,'Показатели',body=>{
   if(a['Выполнение заказов'])paRow(body,'Выполнение заказов',new Intl.NumberFormat('ru-RU',{style:'percent',maximumFractionDigits:2}).format(a['Выполнение заказов']));
   if(a['Норминг обходов']||a['Кол-во обходов'])paRow(body,'Обходы · норматив / факт',a['Норминг обходов']+' / '+a['Кол-во обходов']);
  });
- paSalesDetails(entry,host,'minus');paSalesDetails(entry,host,'plus');paSwapDetails(entry,host);
+ paSalesDetails(entry,host,'minus',hideEmptyDetails);
+ paSalesDetails(entry,host,'plus',hideEmptyDetails);
+ paSwapDetails(entry,host,hideEmptyDetails);
  paAccordion(host,'Налоги и итоги',body=>{for(const label of ['ОПВ','ВОСМС','ИПН','СО','Сумма налогов','Итоговая сумма'])if(a[label])paRow(body,label,paMoney(a[label]));if(String(a['Льгота']).toLowerCase()==='да')paRow(body,'Льгота','Да');});
  const total=paNode('div',undefined,'su-take-home su-wide');
  total.append(paNode('span','На руки'),paNode('strong',paMoney(a['Сумма на руки'])));
  host.append(total);
 }
-function paSwapDetails(entry,host){paAccordion(host,'SWAP · Детализация заявок',body=>paRender(entry,body,'swap'));}
-function paSalesDetails(entry,host,sign){
+function paSwapDetails(entry,host,hideEmptyDetails){
+ if(hideEmptyDetails&&!entry.swap?.length)return;
+ paAccordion(host,'SWAP · Детализация заявок',body=>paRender(entry,body,'swap'));
+}
+function paSalesDetails(entry,host,sign,hideEmptyDetails){
  const minus=sign==='minus',title=minus?'F− · Детализация заявок':'F+ · Детализация заявок';
+ const rows=(minus?entry.fminus:entry.fplus)||[],adjustments=minus?[]:(entry.fplusAdjustments||[]);
+ const expected=Number(entry.agent[minus?'Сумма F-':'Сумма F+'])||0;
+ const hasDetails=rows.length>0||adjustments.length>0;
+ if(hideEmptyDetails&&!hasDetails&&expected===0)return;
  paAccordion(host,title,body=>{
-  if(!(minus?entry.hasFminusDetail:entry.hasFplusDetail)){body.append(paNode('p','Детализация пока не загружена. Она появится после обновления файла ответственным.'));return;}
-  const rows=(minus?entry.fminus:entry.fplus)||[],adjustments=minus?[]:(entry.fplusAdjustments||[]);
+  if(!hasDetails&&!(minus?entry.hasFminusDetail:entry.hasFplusDetail)){body.append(paNode('p','Детализация пока не загружена. Она появится после обновления файла ответственным.'));return;}
   if(!rows.length&&!adjustments.length){body.append(paNode('p','В исходном листе нет детализации для вашего логина DW.'));return;}
   if(rows.length){
    const labels=minus?['№ заявки','Адрес','Дата подключения','Тарифный план','СИМ · ₸','ТВ · ₸','Тариф · ₸','Выплата']:['№ заявки','Адрес','Дата решения','Тариф до · ₸','Тариф после · ₸','ТВ · шт.','СИМ · шт.','Тариф · шт.','Выплата'];
@@ -6598,7 +6600,7 @@ function paSalesDetails(entry,host,sign){
   }
   if(adjustments.length){body.append(paNode('p','Начисления из F+ без номера заявки:','pa-warning'));for(const adjustment of adjustments)paRow(body,'Без номера заявки · '+adjustment.count+' действий',paMoney(adjustment.amount));}
   if(minus)paRow(body,'Заявок в детализации',String(rows.length));else paRow(body,'Засчитано действий',String(rows.concat(adjustments).reduce((s,r)=>s+(r.count||0),0)));
-  const total=rows.concat(adjustments).reduce((s,r)=>s+r.amount,0),expected=entry.agent[minus?'Сумма F-':'Сумма F+'];paRow(body,'Итого по детализации',paMoney(total));
+  const total=rows.concat(adjustments).reduce((s,r)=>s+r.amount,0);paRow(body,'Итого по детализации',paMoney(total));
   if(Math.abs(total-expected)>0.01){paRow(body,'Начислено в итоговом листе',paMoney(expected));body.append(paNode('p','Детализация и итоговый лист различаются. Итоговое вознаграждение показано по итоговому листу без пересчёта.','pa-warning'));}
  });
 }
@@ -6625,7 +6627,7 @@ function paShowNoPayouts(host){host.replaceChildren(paNode('p','В опубли�
 async function openMyPayout(section='agency',period='',force=false){
  if(!currentUser||['Стажер','Инженер'].includes(currentUser.role)||!['swap','agency'].includes(section))return;
  paEnsureCacheScope();section='agency';paOwnSection=section;const cacheEpoch=paCacheEpoch,cacheOwner=paCacheOwner(),request=++paOwnRequest,scope=[currentUser.dwLogin,currentUser.city,currentUser.district].join('|');paOwnTabs();switchScreen('screen-salary');const host=document.getElementById('salaryContentContainer');if(!force&&paRestoreOwn('payouts',period,host)){paOwnLoading(false);return;}paOwnLoading(true);host.innerHTML=liveLoading('Загружаем расчёт…');
- try{const response=await districtFetch(GLOBAL_AUTH_SALARY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'getSalary',kind:'payouts',salaryPeriod:period,fullName:currentUser.fullName,city:currentUser.city,actorLogin:currentUser.dwLogin,actorPassword:currentUser.password})});const result=await response.json();if(cacheEpoch!==paCacheEpoch||cacheOwner!==paCacheOwner()||request!==paOwnRequest||scope!==[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|'))return;if(result.status!=='ok'||!result.data)throw new Error(result.message||'Расчёт не найден');if(result.data.noPayouts){paShowNoPayouts(host);paRememberOwn('payouts',period,result.data,host);return;}if(result.data.unpublished){host.replaceChildren(paNode('p','Расчёт ещё не опубликован. После публикации ответственным он появится здесь, и вам придёт уведомление.','pa-empty'));paRememberOwn('payouts',period,result.data,host);return;}paRender(result.data,host,section);const contact=paNode('div');contact.innerHTML=pwPublicationHtml(result.data.publication);host.prepend(contact);paRememberOwn('payouts',period,result.data,host);}
+ try{const response=await districtFetch(GLOBAL_AUTH_SALARY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'getSalary',kind:'payouts',salaryPeriod:period,fullName:currentUser.fullName,city:currentUser.city,actorLogin:currentUser.dwLogin,actorPassword:currentUser.password})});const result=await response.json();if(cacheEpoch!==paCacheEpoch||cacheOwner!==paCacheOwner()||request!==paOwnRequest||scope!==[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|'))return;if(result.status!=='ok'||!result.data)throw new Error(result.message||'Расчёт не найден');if(result.data.noPayouts){paShowNoPayouts(host);paRememberOwn('payouts',period,result.data,host);return;}if(result.data.unpublished){host.replaceChildren(paNode('p','Расчёт ещё не опубликован. После публикации ответственным он появится здесь, и вам придёт уведомление.','pa-empty'));paRememberOwn('payouts',period,result.data,host);return;}paRender(result.data,host,section,true);const contact=paNode('div');contact.innerHTML=pwPublicationHtml(result.data.publication);host.prepend(contact);paRememberOwn('payouts',period,result.data,host);}
  catch(error){if(cacheEpoch===paCacheEpoch&&cacheOwner===paCacheOwner()&&request===paOwnRequest&&scope===[currentUser?.dwLogin,currentUser?.city,currentUser?.district].join('|')){if(String(error.message||'').includes('Нет опубликованных выплат для вашего логина DW')){paShowNoPayouts(host);paRememberOwn('payouts',period,{noPayouts:true},host);}else host.replaceChildren(paNode('p',error.message||'Ошибка соединения','pa-error'));}}
  finally{if(request===paOwnRequest)paOwnLoading(false);}
 }
@@ -9095,7 +9097,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
             <div class="return-selection-row">
                 <div class="return-selection-field">
             <label>Комплектация</label>
-            <div class="custom-dropdown" id="retKitDropdown" style="margin-bottom: 12px;">
+            <div class="custom-dropdown" id="retKitDropdown">
                 <div class="dropdown-trigger" onclick="toggleReturnDropdown('retKitDropdown')">
                     <span id="retKitLabel">Выберите комплектацию...</span>
                     <span class="dropdown-arrow">▼</span>
@@ -9142,7 +9144,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                 </div>
                 <div class="return-selection-field">
             <label>Статус</label>
-            <div class="custom-dropdown" id="retStatusDropdown" style="margin-bottom: 16px;">
+            <div class="custom-dropdown" id="retStatusDropdown">
                 <div class="dropdown-trigger" onclick="toggleReturnDropdown('retStatusDropdown')">
                     <span id="retStatusLabel">Выберите статус...</span>
                     <span class="dropdown-arrow">▼</span>
@@ -16688,12 +16690,14 @@ function showSoftwarePlatform(platform, button) {
     function hoursNorm(parent, label, actualText, goal, unit, actualNumber, isPercent) {
         const comparable = isPercent && actualNumber > 0 && actualNumber <= 1 ? actualNumber * 100 : actualNumber;
         const shown = String(actualText || '0');
-        hoursLine(parent,label, shown + (unit === '%' && shown.includes('%') ? '' : unit) + ' / ' + goal + unit,comparable < goal);
+        const metric = actDebtsNode('div','hours-norm-row');
+        hoursLine(metric,label, shown + (unit === '%' && shown.includes('%') ? '' : unit) + ' / ' + goal + unit,comparable < goal);
         const meter = actDebtsNode('div','hours-meter' + (comparable >= goal ? ' is-met' : ''));
         const bar = actDebtsNode('span');
         bar.style.width = Math.min(100,Math.max(0,comparable / goal * 100)) + '%';
         meter.appendChild(bar);
-        parent.appendChild(meter);
+        metric.appendChild(meter);
+        parent.appendChild(metric);
     }
     // Показывает свои часы.
     function renderMyHours(data) {
@@ -16716,17 +16720,17 @@ function showSoftwarePlatform(platform, button) {
             hoursLine(plan,'Отработано дней',data.workedDays || '0');
             hoursLine(plan,'Закрыто удалённо',data.remotePercent || '0%');
         }
-        const requests = hoursSection(root, '🛠️ Заявки и часы');
+        const requests = hoursSection(root, '📄 Заявки и часы');
         for (const [name, count, hours] of [
-            ['Включения',r.inclusion,h.inclusion], ['Переезды',r.move,h.move],
-            ['Сервисы',r.service,h.service], ['Демонтажи',r.dismantle,h.dismantle]
+            ['🔌 Включения',r.inclusion,h.inclusion], ['📦 Переезд',r.move,h.move],
+            ['🛠 Сервис',r.service,h.service], ['❌ Демонтаж',r.dismantle,h.dismantle]
         ]) hoursLine(requests,name,(count || '0') + ' заявок · ' + (hours || '0') + ' ч');
-        hoursLine(requests,'ППР', (h.ppr || '0') + ' ч');
+        hoursLine(requests,'♻️ ППР', (h.ppr || '0') + ' ч');
         const results = hoursSection(root, '📊 Результаты месяца');
-        hoursLine(results,'Количество отработанных дней',data.workedDays || '0');
-        hoursLine(results,'Продуктивность',data.productivity || '0%');
-        hoursLine(results,'Сервисов закрыто удалённо',r.remote || '0');
-        hoursLine(results,'Не включено',r.notConnected || '0',hoursNumber(r.notConnected)>0);
+        hoursLine(results,'📅 Количество отработанных дней',data.workedDays || '0');
+        hoursLine(results,'📈 Продуктивность',data.productivity || '0%');
+        hoursLine(results,'💻 Сервисов закрыто удалённо',r.remote || '0');
+        hoursLine(results,'⛔️ Не включено',r.notConnected || '0',hoursNumber(r.notConnected)>0);
         const repeatCount=Math.max(0,hoursNumber(r.repeats));
         const fine = hoursSection(root,'⚠️ Повторные сервисы');
         fine.classList.add('hours-fine');
@@ -20360,8 +20364,8 @@ function rfBuild(){
  if(rfUi.manager){toolbar.append(rfButton('📥 Скачать Excel',event=>rfDownloadUi(false,event.currentTarget),'btn action-btn rf-download'));const archive=rfButton('📥 Excel закрытия',event=>rfDownloadUi(true,event.currentTarget),'btn action-btn rf-download');archive.dataset.rfArchive='true';toolbar.append(archive);}
  const state=rfElement('div','rf-message');state.setAttribute('role','status');state.setAttribute('aria-live','polite');const counters=rfElement('div','rf-counters'),info=rfElement('div','rf-hint'),scan=rfElement('div','rf-scan'),payment=rfElement('div','rf-payment');
  const filters=rfBuildFilters();
- const bulk=rfElement('div','rf-bulk'),lists=rfElement('div','rf-lists'),save=rfButton('💾 Завершить',rfSave,'btn main-btn rf-save'),nav=rfElement('div','common-nav-row');nav.append(rfButton('🔙 Назад',()=>rfUi.manager?openAdminPanel():switchScreen('screen-main'),'btn danger-btn'),rfButton('🔚 Главное меню',()=>switchScreen('screen-main'),'btn danger-btn'));
- if(rfUi.manager)root.append(toolbar,state,counters,info,scan,payment,filters,bulk,lists,save,nav);else root.append(toolbar,state,counters,info,scan,filters,lists,save,payment,nav);rfRefreshFilterModels();rfRender();
+ const lists=rfElement('div','rf-lists'),save=rfButton('💾 Завершить',rfSave,'btn main-btn rf-save'),nav=rfElement('div','common-nav-row');nav.append(rfButton('🔙 Назад',()=>rfUi.manager?openAdminPanel():switchScreen('screen-main'),'btn danger-btn'),rfButton('🔚 Главное меню',()=>switchScreen('screen-main'),'btn danger-btn'));
+ if(rfUi.manager)root.append(toolbar,state,counters,info,scan,payment,filters,lists,save,nav);else root.append(toolbar,state,counters,info,scan,filters,lists,save,payment,nav);rfRefreshFilterModels();rfRender();
 }
 const rfDirtyReturnScopes = new Set();
 function rfReturnCorrectionSaved_(){
@@ -20456,15 +20460,46 @@ function rfConfirmRejectReturns(selection,bulk=false){
  const actions=rfElement('div','common-nav-row rf-clear-actions');actions.append(rfButton('Отмена',closeBeelineModal,'btn danger-btn'),rfButton('Подтвердить',()=>{if(owner!==managementOwnerKey()||rfUi.data!==data||rfUi.busy||rfUi.pending)return;closeBeelineModal();if(bulk)rfMutate('rejectMany',{rows});else rfMutate('reject',rows[0]);},'btn main-btn'));showBeelineModalNode(rows.length===1?'Оформить устройство в брак?':'Оформить в брак · '+rows.length+'?',body,'⚠️',actions);
 }
 function rfRenderTransferChecks(){
- const root=rfRoot();rfTransferSelections();const source=[...root.querySelectorAll('[data-rf-incoming-select]')],batch=[...root.querySelectorAll('[data-rf-batch-select]')],sourceIds=new Set(source.map(c=>c.dataset.rfIncomingSelect)),batchIds=new Set(batch.map(c=>c.dataset.rfBatchSelect));
- for(const [id,version] of rfUi.incomingSelected)if(!sourceIds.has(id)||!rfUi.data.pending.some(r=>r.id===id&&r.version===version&&!r.sourceExcluded))rfUi.incomingSelected.delete(id);
+ const root=rfRoot();
+ rfTransferSelections();
+ const incoming=[...root.querySelectorAll('[data-rf-incoming-select]')],batch=[...root.querySelectorAll('[data-rf-batch-select]')];
+ const completed=[...root.querySelectorAll('[data-rf-select]')].filter(input=>input.dataset.rfPermanentDisabled!=='true');
+ const incomingIds=new Set(incoming.map(input=>input.dataset.rfIncomingSelect)),batchIds=new Set(batch.map(input=>input.dataset.rfBatchSelect));
+ for(const [id,version] of rfUi.incomingSelected)if(!incomingIds.has(id)||!rfUi.data.pending.some(r=>r.id===id&&r.version===version&&!r.sourceExcluded))rfUi.incomingSelected.delete(id);
  for(const id of rfUi.batchSelected)if(!batchIds.has(id))rfUi.batchSelected.delete(id);
- for(const input of source){input.checked=rfUi.incomingSelected.has(input.dataset.rfIncomingSelect);input.closest('.rf-record')?.classList.toggle('rf-selected',input.checked);}
+ for(const input of incoming){
+  input.checked=rfUi.incomingSelected.has(input.dataset.rfIncomingSelect);
+  input.closest('.rf-record')?.classList.toggle('rf-selected',input.checked);
+ }
  for(const input of batch)input.checked=rfUi.batchSelected.has(input.dataset.rfBatchSelect);
- root.querySelector('.rf-incoming-select-all')?.remove();root.querySelector('.rf-batch-select-all')?.remove();
- const all=(items,kind,cls)=>{if(!items.length)return;const label=rfElement('label','ct-act-select-all '+cls),check=rfElement('input'),selected=kind==='incoming'?rfUi.incomingSelected:rfUi.batchSelected;check.type='checkbox';check.dataset.rfTransferAll=kind;check.checked=items.every(c=>selected.has(kind==='incoming'?c.dataset.rfIncomingSelect:c.dataset.rfBatchSelect));check.indeterminate=selected.size>0&&!check.checked;check.disabled=rfUi.busy||!!rfUi.pending;check.dataset.rfPermanentDisabled='false';check.onchange=()=>{rfUi.selected?.clear();rfUi.incomingSelected.clear();rfUi.batchSelected.clear();if(check.checked)for(const c of items){if(kind==='incoming')rfUi.incomingSelected.set(c.dataset.rfIncomingSelect,Number(c.dataset.rfVersion));else rfUi.batchSelected.add(c.dataset.rfBatchSelect);}rfRenderBulk();rfBusyControls();};const text=rfElement('span','','Выбрать все показанные · '+items.length);if(kind==='batch')label.append(text,check);else label.append(check,text);return label;};
- const incoming=all(source,'incoming','rf-incoming-select-all');if(incoming)root.querySelector('.rf-lists>.rf-section-title')?.after(incoming);
- const queued=all(batch,'batch','rf-batch-select-all'),sourceBar=root.querySelector('.rf-scan-origin');if(sourceBar){sourceBar.hidden=!rfUi.data.canAdd&&!batch.length;if(queued)sourceBar.append(queued);}
+ root.querySelectorAll('label:has(>[data-rf-transfer-all])').forEach(label=>label.remove());
+ const groups=[
+  ['incoming',incoming,'rfIncomingSelect',rfUi.incomingSelected,root.querySelector('[data-rf-list="incoming"]')],
+  ['completed',completed,'rfSelect',rfUi.selected,root.querySelector('[data-rf-list="completed"]')],
+  ['batch',batch,'rfBatchSelect',rfUi.batchSelected,root.querySelector('.rf-scan-origin')]
+ ];
+ for(const [kind,items,key,selected,location] of groups){
+  if(kind==='batch'&&location)location.hidden=!rfUi.data.canAdd&&!batch.length;
+  if(!location||!items.length)continue;
+  const label=rfElement('label',kind==='batch'?'ct-act-select-all rf-batch-select-all':'ct-act-select-all'),check=rfElement('input');
+  const count=items.filter(input=>selected.has(input.dataset[key])).length;
+  check.type='checkbox';check.dataset.rfTransferAll=kind;
+  check.checked=count===items.length;check.indeterminate=count>0&&count<items.length;
+  check.disabled=rfUi.busy||!!rfUi.pending;check.dataset.rfPermanentDisabled='false';
+  check.onchange=()=>{
+   rfUi.incomingSelected.clear();rfUi.batchSelected.clear();rfUi.selected.clear();
+   if(check.checked)for(const input of items){
+    const id=input.dataset[key];
+    if(kind==='batch')selected.add(id);else selected.set(id,Number(input.dataset.rfVersion));
+   }
+   const restoreFocus=document.activeElement===check;
+   rfRenderBulk();rfBusyControls();
+   if(restoreFocus)root.querySelector('[data-rf-transfer-all="'+kind+'"]')?.focus({preventScroll:true});
+  };
+  const text=rfElement('span','','Выбрать все показанные · '+items.length);
+  if(kind==='batch'){label.append(text,check);location.append(label);}
+  else{label.append(check,text);location.after(label);}
+ }
 }
 function rfRemoveBatchDraft(id){
  if(rfUi.busy||rfUi.pending||!rfBatchDrafts().some(r=>r.id===id))return;
@@ -20588,8 +20623,14 @@ function rfRenderRows(){
  const root=rfRoot(),d=rfUi.data;if(!d)return;const host=root.querySelector('.rf-lists');rfUi.expanded||=new Map();host.querySelectorAll('details.rf-record').forEach(card=>rfUi.expanded.set(card.dataset.rfId,card.open));host.replaceChildren();let all=new Map([...d.pending,...d.rows].map(r=>[r.id,r]));
  const excluded=rfExcludedReturns();for(const [id,r] of rfUi.drafts){if(!excluded.has(id)&&(all.has(id)||r.month===d.month))all.set(id,r);}
  const queued=rfCanPrepareBatch()?new Set(rfBatchDrafts().map(r=>r.id)):new Set(),rows=[...all.values()].filter(r=>!queued.has(r.id)&&rfMatchesFilters(r)),pending=rows.filter(r=>!r.completed||rfUi.drafts.has(r.id)&&!d.rows.some(v=>v.id===r.id)),done=rows.filter(r=>!pending.includes(r));pending.sort((a,b)=>Number(b.id===rfUi.lastAddedId)-Number(a.id===rfUi.lastAddedId));
- let shown=0;for(const [title,items] of [['Поступившие возвраты',pending],['Выполненные устройства',done]]){host.append(rfElement('h3','rf-section-title',title+' · '+items.length));if(!items.length)host.append(rfElement('p','rf-empty','Нет устройств'));for(const item of items){if(shown++>=rfUi.limit)continue;host.append(rfRecordCard(item));}}
- if(rows.length>rfUi.limit)host.append(rfButton('Показать ещё',()=>{rfUi.limit+=100;rfRenderRows();}));
+ let shown=0;
+ for(const [kind,title,items] of [['incoming','Поступившие возвраты',pending],['completed','Выполненные устройства',done]]){
+  const heading=rfElement('h3','rf-section-title',title+' · '+items.length);
+  heading.dataset.rfList=kind;host.append(heading);
+  if(!items.length)host.append(rfElement('p','rf-empty','Нет устройств'));
+  for(const item of items.slice(0,Math.max(0,rfUi.limit-shown))){host.append(rfRecordCard(item));shown++;}
+ }
+ if(rows.length>shown)host.append(rfButton('❗️Показать еще',()=>{rfUi.limit+=100;rfRenderRows();},'btn action-btn rf-show-more'));
  rfUpdateSaveButtons();rfRefreshScanQueue();
  rfSyncDropdowns(host);rfRenderBulk();rfBusyControls();
 }
@@ -20681,7 +20722,7 @@ function rfPruneSelection(){
  rfUi.selected||=new Map();const current=new Map([...rfUi.data.rows,...rfUi.data.pending].map(r=>[r.id,r]));
  for(const [id,version] of rfUi.selected){if(!current.has(id)||current.get(id).version!==version)rfUi.selected.delete(id);}
 }
-// Панель закреплена в видимой области; появляется со второго выбранного устройства.
+// Панель закреплена в видимой области и появляется при выделении устройств.
 function rfRenderSelectionActions(){
  scheduleSmartScrollUpdate();
  const root=rfRoot();if(!root)return;root.querySelector('.rf-selection-actions')?.remove();root.querySelector('.rf-transfer-selection')?.remove();rfTransferSelections();
@@ -20693,12 +20734,14 @@ function rfRenderSelectionActions(){
  panel.append(rfElement('strong','','Выбрано: '+count),rfButton('🚫 Снять выделение',clear,'btn action-btn'));if(kind==='incoming')panel.append(rfButton('❌ Оформить в брак',rfConfirmRejectSelected,'btn danger-btn'));panel.append(primary);panel.querySelectorAll('button').forEach(b=>{b.disabled=rfUi.busy||!!rfUi.pending;b.dataset.rfPermanentDisabled='false';});root.append(panel);
 }
 function rfRenderBulk(){
- rfRenderTransferChecks();const currentRoot=rfRoot();currentRoot.querySelectorAll('[data-rf-select]').forEach(c=>{c.checked=rfUi.selected.has(c.dataset.rfSelect);c.closest('.rf-record')?.classList.toggle('rf-selected',c.checked);});rfRenderSelectionActions();
- const root=rfRoot(),host=root?.querySelector('.rf-bulk');if(!host)return;host.replaceChildren();host.hidden=!rfUi.manager||!root.querySelector('[data-rf-select]');if(!rfUi.manager||host.hidden)return;
- rfUi.selected||=new Map();const candidates=[...root.querySelectorAll('[data-rf-select]')].filter(c=>c.dataset.rfPermanentDisabled!=='true'),label=rfElement('label','rf-select-all'),checkbox=rfElement('input');checkbox.type='checkbox';checkbox.dataset.rfSelectAll='true';checkbox.setAttribute('aria-label','Выбрать все показанные устройства');checkbox.disabled=!candidates.length;checkbox.dataset.rfPermanentDisabled=String(!candidates.length);const checked=candidates.filter(c=>c.checked).length;checkbox.checked=!!candidates.length&&checked===candidates.length;checkbox.indeterminate=checked>0&&checked<candidates.length;
- checkbox.onchange=()=>{rfTransferSelections();rfUi.incomingSelected.clear();rfUi.batchSelected.clear();for(const c of candidates){if(checkbox.checked)rfUi.selected.set(c.dataset.rfSelect,Number(c.dataset.rfVersion));else rfUi.selected.delete(c.dataset.rfSelect);}rfRenderRows();rfBusyControls();};label.append(checkbox,rfElement('span','','Выбрать выполненные · '+candidates.length));host.append(label,rfElement('span','rf-selection-count','Выбрано: '+rfUi.selected.size));
- const remove=rfButton('🗑 Удалить выполненные',rfDeleteSelected,'btn danger-btn rf-delete-selected');remove.disabled=!rfUi.selected.size;remove.dataset.rfPermanentDisabled=String(!rfUi.selected.size);host.append(remove);
- const reset=rfButton('Снять выделение',()=>{rfUi.selected.clear();rfRenderRows();rfBusyControls();},'btn action-btn rf-selection-clear');reset.disabled=!rfUi.selected.size;reset.dataset.rfPermanentDisabled=String(!rfUi.selected.size);host.append(reset);
+ const root=rfRoot();
+ rfUi.selected||=new Map();
+ rfRenderTransferChecks();
+ root.querySelectorAll('[data-rf-select]').forEach(input=>{
+  input.checked=rfUi.selected.has(input.dataset.rfSelect);
+  input.closest('.rf-record')?.classList.toggle('rf-selected',input.checked);
+ });
+ rfRenderSelectionActions();
 }
 function rfDeleteSelected(){
  if(!rfUi.manager||rfUi.busy||rfUi.pending||!rfUi.selected?.size)return;
