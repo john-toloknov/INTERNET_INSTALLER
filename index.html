@@ -18403,23 +18403,71 @@ async function ctRefreshKeepingDrafts(){
 }
 // Выполняет mutate — модуль городской таблицы.
 function ctrConfirmCorrection_(record,signature){
- const owner=managementOwnerKey(),body=ctNode('div','return-repeat-review'),schema=ctState.sheets.find(s=>s.name===record.sheet)?.schema;body.append(ctNode('p','','Исправление обновит карточку и связанный чек-лист. Прежние значения сохранятся в истории.'));for(const [col,value] of Object.entries(ctDraft(record).changes)){const label=schema?.fields.find(f=>f.col===col)?.label||col;body.append(ctNode('p','',label+': '+String(record.values[col]||'—')+' → '+String(value||'—')));}const label=ctNode('label','tmr-field'),reason=ctNode('textarea');reason.maxLength=500;reason.placeholder='Причина исправления';label.append(ctNode('span','','Причина исправления'),reason);body.append(label);const error=ctNode('p',''),actions=ctNode('div','ct-confirm-actions'),cancel=ctNode('button','btn danger-btn','❌ Отменить'),yes=ctNode('button','btn main-btn','✅ Продолжить');cancel.type=yes.type='button';cancel.onclick=closeBeelineModal;yes.onclick=()=>{if(owner!==managementOwnerKey())return;const value=reason.value.trim();if(value.length<3){error.textContent='Укажите причину исправления';return;}if(signature!==JSON.stringify(ctDraft(record).changes)){closeBeelineModal();return;}ctDraft(record).returnCorrection={signature,reason:value};closeBeelineModal();ctMutate('save',[record]);};body.append(error);actions.append(cancel,yes);showBeelineModalNode('Исправить подтверждённый возврат?',body,'✏️',actions);
+ const owner=managementOwnerKey();
+ const isReturn=ctState.group==='returns';
+ const title=isReturn?'Исправить подтверждённый возврат?':'Исправить отчёт демонтажа?';
+ const body=ctNode('div','return-repeat-review');
+ const schema=ctState.sheets.find(sheet=>sheet.name===record.sheet)?.schema;
+ const message=isReturn
+  ?'Связанные данные обновятся в отчёте демонтажа, чек-листе и рефарбе. Прежние значения сохранятся в истории.'
+  :'Если возврат уже принят, общие поля также обновятся в возврате, чек-листе и рефарбе.';
+ body.append(ctNode('p','',message));
+ for(const [col,value] of Object.entries(ctDraft(record).changes)){
+  const label=schema?.fields.find(field=>field.col===col)?.label||col;
+  body.append(ctNode('p','',label+' · '+String(record.values[col]||'—')+' → '+String(value||'—')));
+ }
+ const label=ctNode('label','tmr-field'),reason=ctNode('textarea');
+ reason.maxLength=500;
+ reason.placeholder='Причина исправления';
+ label.append(ctNode('span','','Причина исправления'),reason);
+ const error=ctNode('p');
+ error.setAttribute('role','alert');
+ body.append(label,error);
+ const actions=ctNode('div','ct-confirm-actions');
+ const cancel=ctNode('button','btn danger-btn','❌ Отменить');
+ const confirm=ctNode('button','btn main-btn','✅ Продолжить');
+ cancel.type=confirm.type='button';
+ cancel.onclick=closeBeelineModal;
+ confirm.onclick=()=>{
+  if(owner!==managementOwnerKey())return;
+  const value=reason.value.trim();
+  if(value.length<3){error.textContent='Укажите причину исправления';reason.focus();return;}
+  if(signature!==JSON.stringify(ctDraft(record).changes)){closeBeelineModal();return;}
+  ctDraft(record).returnCorrection={signature,reason:value};
+  closeBeelineModal();
+  ctMutate('save',[record]);
+ };
+ actions.append(cancel,confirm);
+ showBeelineModalNode(title,body,'✏️',actions);
 }
 async function ctMutate(operation,records){
  if(operation==='save'){try{for(const record of records){const node=[...document.querySelectorAll('[data-ct-key]')].find(n=>n.dataset.ctKey===ctIdentity(record));const schema=ctState.sheets.find(s=>s.name===record.sheet)?.schema;if(!eqValidateRecord(node,schema,ctDraft(record).values))return;try{node?.sxExchange?.validate();}catch(e){eqHandleExchangeError(node,e);return;}}}catch(e){ctSetMessage(e.message);return;}}
- if(operation==='save'&&records.some(pcDirty)){for(const record of records.filter(pcDirty)){const root=[...document.querySelectorAll('[data-ct-key]')].find(n=>n.dataset.ctKey===ctIdentity(record));await pcSave(record,ctDraft(record).changes,'table',root);}return;}if(ctState.busy||ctState.owner!==managementOwnerKey())return;const owner=ctState.owner,group=ctState.group;let requestId;
- if(operation==='save'&&group==='returns'&&records.some(r=>Object.keys(ctDraft(r).changes).length)){const record=records[0],draft=ctDraft(record),signature=JSON.stringify(draft.changes);if(!draft.returnCorrection||draft.returnCorrection.signature!==signature){ctrConfirmCorrection_(record,signature);return;}}
- const items=records.map(r=>({sheet:r.sheet,row:r.row,version:r.version,changes:operation==='save'?{...ctDraft(r).changes}:{},...(group==='returns'&&ctDraft(r).returnCorrection?{correction:{reason:ctDraft(r).returnCorrection.reason}}:{})}));
+ if(ctState.busy||ctState.owner!==managementOwnerKey())return;const owner=ctState.owner,group=ctState.group;let requestId;
+ const correctionGroup=group==='returns'||group==='dismantle';
+ if(operation==='save'&&correctionGroup&&records.some(r=>Object.keys(ctDraft(r).changes).length)){const record=records[0],draft=ctDraft(record),signature=JSON.stringify(draft.changes);if(!draft.returnCorrection||draft.returnCorrection.signature!==signature){ctrConfirmCorrection_(record,signature);return;}}
+ if(operation==='save'&&records.some(pcDirty)){
+  for(const record of records.filter(pcDirty)){
+   const root=[...document.querySelectorAll('[data-ct-key]')].find(node=>node.dataset.ctKey===ctIdentity(record));
+   const draft=ctDraft(record);
+   await pcSave(record,draft.changes,'table',root,correctionGroup&&draft.returnCorrection?{reason:draft.returnCorrection.reason}:null);
+  }
+  return;
+ }
+ const items=records.map(r=>({sheet:r.sheet,row:r.row,version:r.version,changes:operation==='save'?{...ctDraft(r).changes}:{},...(correctionGroup&&ctDraft(r).returnCorrection?{correction:{reason:ctDraft(r).returnCorrection.reason}}:{})}));
  if(operation==='save'&&!Object.keys(items[0].changes).length)return;const identity=JSON.stringify([group,operation,items]),prior=ctState.pendingMutation;if(prior&&prior.owner===owner&&prior.identity!==identity){ctShowPending_('Сначала проверьте прежнюю операцию и обновите список. Новый запрос не отправлен.');return;}requestId=prior?.owner===owner?prior.requestId:ctRequestId();ctState.pendingMutation={owner,identity,requestId,operation,group,items};ctCloseDropdowns();ctSetBusy(true);ctSetMessage(operation==='save'?'Сохраняем изменения…':'Подтверждаем сдачу актов…',true);
  try{
   let result;try{result=await ctRequest(operation,{group,requestId,items});}catch(error){if(error.confirmed)throw error;ctSetMessage('Проверяем результат сохранения…',true);result=await ctWaitReceipt_(requestId,owner);}
   if(owner!==managementOwnerKey())return;
   if(result.status==='pending'||result.status==='processing')result=await ctWaitReceipt_(requestId,owner);if(result.status!=='success')throw Object.assign(new Error(result.message||'Таблица не подтвердила изменение'),{confirmed:true});ctState.pendingMutation=null;
   retHubState.loadedAt=0;invalidateEquipmentSnapshots();
+  if(operation==='save'&&correctionGroup){
+   ctInvalidateGroups(group==='returns'?['dismantle']:['returns']);
+   if(result.linkedRefarb)rfReturnCorrectionSaved_();
+  }
   if(['ackBatch','unackBatch'].includes(operation))ctActSelection.clear();
   if(operation==='save'){const s=ctState.sheets.find(s=>s.name===result.record.sheet),index=s.rows.findIndex(r=>r.row===result.record.row);s.rows[index]=result.record;ctState.drafts.delete(ctIdentity(result.record));}
   else if(result.record){const sheet=ctState.sheets.find(s=>s.name===result.record.sheet);sheet.rows[sheet.rows.findIndex(r=>r.row===result.record.row)]=result.record;ctState.drafts.delete(ctIdentity(result.record));}else{ctSetBusy(false);await ctLoad();}
-  if(ctPart==='stock'||ctPart==='acts'&&operation!=='save')ctInvalidateOtherTabs();else ctCacheCurrent();ctSetBusy(false);ctBuildFilters();ctRender();if(ctPart==='acts')void ctLoadCounts(true);iiCtWarmTabs(ctPart);ctSetMessage(operation==='save'?(result.telegram?.status==='updated'?'✅ Сохранено в таблице и Telegram':result.telegram?.status==='warning'?'⚠️ В таблице сохранено. Telegram не обновлён: '+result.telegram.message:'✅ Изменения сохранены и проверены'):['unack','unackBatch'].includes(operation)?`✅ Отменена сдача актов: ${result.count}`:`✅ Сдано актов: ${result.count}`);
+  if(ctPart==='stock'||ctPart==='acts'&&operation!=='save')ctInvalidateOtherTabs();else ctCacheCurrent();ctSetBusy(false);ctBuildFilters();ctRender();if(ctPart==='acts')void ctLoadCounts(true);iiCtWarmTabs(ctPart);if(operation==='save'&&result.linkedRefarb){ctSetMessage('✅ Изменения сохранены. В рефарбе нажмите «Обновить», чтобы увидеть исправление.'+(result.telegram?.status==='warning'?' Telegram: '+result.telegram.message:''));return;}ctSetMessage(operation==='save'?(result.telegram?.status==='updated'?'✅ Сохранено в таблице и Telegram':result.telegram?.status==='warning'?'⚠️ В таблице сохранено. Telegram не обновлён: '+result.telegram.message:'✅ Изменения сохранены и проверены'):['unack','unackBatch'].includes(operation)?`✅ Отменена сдача актов: ${result.count}`:`✅ Сдано актов: ${result.count}`);
  }catch(error){if(error.confirmed&&ctState.pendingMutation?.requestId===requestId)ctState.pendingMutation=null;if(owner===managementOwnerKey()){if(error.inventoryCancelled){ctSetBusy(false);ctSetMessage(error.message);return;}ctSetBusy(false);ctSetMessage('⚠️ '+error.message);if(error.code==='ROW_CONFLICT'){ctConfirm('Данные строки изменились','Ваш ввод сохранён. Загрузить актуальные данные? Затем проверьте свои изменения и нажмите «Сохранить».',()=>ctRefreshKeepingDrafts());}else if(!error.confirmed&&ctState.pendingMutation)ctShowPending_(error.message);else showBeelineModal('Таблица',error.message,'⚠️');}}
  finally{if(owner===managementOwnerKey())ctSetBusy(false);}
 }
@@ -19934,8 +19982,8 @@ async function pcCommit(r,d){if(!d.job){d.job=ctRequestId();d.manifest=d.items.m
  if(state.status==='pending'||state.retryAt>Date.now()){await new Promise(resolve=>setTimeout(resolve,2000));state=await pcStatus(r,d);continue;}const uploads={};for(const key of state.needs||[]){const p=d.items.find(p=>p.key===key);if(!p?.data)throw Error('Не найдено подготовленное фото. Черновик сохранён');uploads[key]=p.data;}try{state=await prApi('photoCommitStep',{...prPhotoIdentity(r),requestId:d.job,index:state.index,uploads,retry:true});}catch(error){if(error.confirmed)throw error;state=await pcStatus(r,d);}}
  return state;}
 function pcSeed(r,d,photos){for(const section of ['before','after']){const local=d.items.filter(p=>p.section===section),remote=photos.filter(p=>p.section===section);local.forEach((p,i)=>{if(!p.data||!remote[i])return;for(const full of [false,true]){const q=remote[i],key=[managementOwnerKey(),r.sheet,r.row,q.revision||q.key,q.key,full].join('|'),bytes=p.data.length*2;if(bytes>64*1024*1024)continue;if(prState.photos.has(key))prState.photoBytes-=prState.photos.get(key).length*2;prState.photos.delete(key);while(prState.photos.size&&(prState.photos.size>=80||prState.photoBytes+bytes>64*1024*1024)){const oldest=prState.photos.keys().next().value;prState.photoBytes-=prState.photos.get(oldest).length*2;prState.photos.delete(oldest);}prState.photos.set(key,p.data);prState.photoBytes+=bytes;}});}}
-async function pcSave(record,changes,kind,root){const r=pcRecord(record),d=pcDraft(r);if(d.saving||d.owner!==managementOwnerKey()||kind==='personal'&&myReportsState.busy||kind==='ppr'&&prState.busy||kind==='table'&&ctState.busy)return;if(d.preparing||d.items.some(p=>p.error)){showBeelineModal('Фотографии','Дождитесь подготовки фото. Фотографии с ошибкой нужно заменить или удалить.','⚠️');return;}d.saving=true;const owner=managementOwnerKey(),controls=[...root.querySelectorAll('input,textarea,select,button')],disabled=controls.map(n=>n.disabled);controls.forEach(n=>n.disabled=true);root.querySelectorAll('.pr-photo-item').forEach(item=>{if(item.dataset.pcLocal==='true'){const b=item.querySelector('.pr-photo-replace');if(b){b.textContent='⏳ Загружаем';b.classList.add('pc-uploading');}}});if(kind==='personal')myReportsState.busy=true;else if(kind==='ppr')prState.busy=true;else ctState.busy=true;pcProgress('Сохраняем изменения отчёта…');
- try{if(d.refreshVersion){const meta=await prApi('album',prPhotoIdentity(r));record.version=r.version=meta.record.version;if(kind!=='personal')Object.assign(r.values,meta.record.values);d.refreshVersion=false;}if(Object.keys(changes).length){let saved;if(!d.fieldRequest)d.fieldRequest=ctRequestId();if(d.fieldPending){saved=kind==='personal'?await myReportsApi('status',{requestId:d.fieldRequest}):kind==='ppr'?await prApi('status',{requestId:d.fieldRequest}):await ctRequest('status',{requestId:d.fieldRequest});}else{d.fieldPending=true;saved=kind==='personal'?await myReportsApi('save',{id:record.id,version:record.version,changes,requestId:d.fieldRequest}):kind==='ppr'?await prApi('save',{sheet:r.sheet,row:r.row,version:r.version,changes,requestId:d.fieldRequest}):await ctRequest('save',{group:ctState.group,items:[{sheet:record.sheet,row:record.row,version:record.version,changes}],requestId:d.fieldRequest});}if(saved.status!=='success')throw Error('Сохранение полей ещё проверяется. Черновик фото сохранён');Object.assign(record.values,changes);Object.assign(r.values,changes);if(saved.record){Object.assign(record,saved.record);record._photoAlbum=r;}for(const key of Object.keys(changes))delete changes[key];d.fieldPending=false;d.fieldRequest=null;d.fieldsSaved=true;d.refreshVersion=true;d.fieldWarning=!!saved.telegram&&saved.telegram.status!=='updated';}if(d.refreshVersion){const meta=await prApi('album',prPhotoIdentity(r));record.version=r.version=meta.record.version;if(kind!=='personal')Object.assign(r.values,meta.record.values);d.refreshVersion=false;}
+async function pcSave(record,changes,kind,root,correction=null){const r=pcRecord(record),d=pcDraft(r);if(d.saving||d.owner!==managementOwnerKey()||kind==='personal'&&myReportsState.busy||kind==='ppr'&&prState.busy||kind==='table'&&ctState.busy)return;if(d.preparing||d.items.some(p=>p.error)){showBeelineModal('Фотографии','Дождитесь подготовки фото. Фотографии с ошибкой нужно заменить или удалить.','⚠️');return;}d.saving=true;const owner=managementOwnerKey(),controls=[...root.querySelectorAll('input,textarea,select,button')],disabled=controls.map(n=>n.disabled);controls.forEach(n=>n.disabled=true);root.querySelectorAll('.pr-photo-item').forEach(item=>{if(item.dataset.pcLocal==='true'){const b=item.querySelector('.pr-photo-replace');if(b){b.textContent='⏳ Загружаем';b.classList.add('pc-uploading');}}});if(kind==='personal')myReportsState.busy=true;else if(kind==='ppr')prState.busy=true;else ctState.busy=true;pcProgress('Сохраняем изменения отчёта…');
+ try{if(d.refreshVersion){const meta=await prApi('album',prPhotoIdentity(r));record.version=r.version=meta.record.version;if(kind!=='personal')Object.assign(r.values,meta.record.values);d.refreshVersion=false;}if(Object.keys(changes).length){let saved;if(!d.fieldRequest)d.fieldRequest=ctRequestId();if(d.fieldPending){saved=kind==='personal'?await myReportsApi('status',{requestId:d.fieldRequest}):kind==='ppr'?await prApi('status',{requestId:d.fieldRequest}):await ctRequest('status',{requestId:d.fieldRequest});}else{d.fieldPending=true;saved=kind==='personal'?await myReportsApi('save',{id:record.id,version:record.version,changes,requestId:d.fieldRequest}):kind==='ppr'?await prApi('save',{sheet:r.sheet,row:r.row,version:r.version,changes,requestId:d.fieldRequest}):await ctRequest('save',{group:ctState.group,items:[{sheet:record.sheet,row:record.row,version:record.version,changes,...(correction?{correction}:{})}],requestId:d.fieldRequest});}if(saved.status!=='success')throw Error('Сохранение полей ещё проверяется. Черновик фото сохранён');Object.assign(record.values,changes);Object.assign(r.values,changes);if(saved.record){Object.assign(record,saved.record);record._photoAlbum=r;}if(kind==='table'&&correction){ctInvalidateGroups(['returns']);if(saved.linkedRefarb)rfReturnCorrectionSaved_();}for(const key of Object.keys(changes))delete changes[key];d.fieldPending=false;d.fieldRequest=null;d.fieldsSaved=true;d.refreshVersion=true;d.fieldWarning=!!saved.telegram&&saved.telegram.status!=='updated';}if(d.refreshVersion){const meta=await prApi('album',prPhotoIdentity(r));record.version=r.version=meta.record.version;if(kind!=='personal')Object.assign(r.values,meta.record.values);d.refreshVersion=false;}
  // A confirmed failed step is safe to retry, an uncertain Telegram step is only polled.
  if(d.started){const status=await pcStatus(r,d);if(status.status==='failed'){const uploads={};for(const key of status.needs||[])uploads[key]=d.items.find(p=>p.key===key)?.data;const retry=await prApi('photoCommitStep',{...prPhotoIdentity(r),requestId:d.job,index:status.index,uploads,retry:true});if(retry.status==='failed')throw Object.assign(Error(retry.message),{confirmed:true});}}
  const result=await pcCommit(r,d);if(owner!==managementOwnerKey())return;pcSeed(r,d,result.photos);r.photos=result.photos;r.photoVersion=result.photoVersion;d.job=null;pcDiscard(r);myReportsState.loaded=false;prState.loaded=false;if(kind==='personal'){myReportsState.busy=false;myReportsState.edit=null;myReportsState.loaded=true;myReportsRender();}else if(kind==='ppr'){prState.busy=false;prState.inlineDrafts?.delete(ctIdentity(r));prState.editing=null;prState.loaded=true;const card=root.closest('.pr-card');if(card){const next=prCard(r);next.open=card.open;card.replaceWith(next);}prInlineSync_(r);}else{ctState.busy=false;ctState.drafts.delete(ctIdentity(record));ctCacheCurrent();ctRender();}showBeelineModal('Сохранение отчёта',d.fieldWarning?'Фото сохранены. Проверьте обновление текста отчёта в Telegram.':'Изменения сохранены. Фотографии в Telegram обновлены.',d.fieldWarning?'⚠️':'✅');
@@ -20315,6 +20363,11 @@ function rfBuild(){
  const bulk=rfElement('div','rf-bulk'),lists=rfElement('div','rf-lists'),save=rfButton('💾 Завершить',rfSave,'btn main-btn rf-save'),nav=rfElement('div','common-nav-row');nav.append(rfButton('🔙 Назад',()=>rfUi.manager?openAdminPanel():switchScreen('screen-main'),'btn danger-btn'),rfButton('🔚 Главное меню',()=>switchScreen('screen-main'),'btn danger-btn'));
  if(rfUi.manager)root.append(toolbar,state,counters,info,scan,payment,filters,bulk,lists,save,nav);else root.append(toolbar,state,counters,info,scan,filters,lists,save,payment,nav);rfRefreshFilterModels();rfRender();
 }
+const rfDirtyReturnScopes = new Set();
+function rfReturnCorrectionSaved_(){
+ rfDirtyReturnScopes.add(managementOwnerKey());
+ rfUi.loadedAt=0;
+}
 async function rfLoad(force=false,refreshAttempt=0){
  if(rfUi.busy)return rfUi.loadingTask;
  const state=rfUi,owner=managementOwnerKey(),version=++state.version,requested=state.month;
@@ -20330,14 +20383,14 @@ async function rfLoad(force=false,refreshAttempt=0){
   },3500*(refreshAttempt+1));
  };
  const task=(async()=>{try{
-  const data=await rfApi('list',{month:requested,force});if(!active())return;
+  const data=await rfApi('list',{month:requested,force:force||rfDirtyReturnScopes.has(owner)});if(!active())return;
   const monthChanged=state.data?.month!==data.month;
   if(monthChanged)state.selected?.clear();
-  state.data=data;rfPruneSelection();state.month=data.month;state.loadedAt=data.refreshPending?0:Date.now();
+  state.data=data;if(!data.refreshPending&&!data.correctionNotice)rfDirtyReturnScopes.delete(owner);rfPruneSelection();state.month=data.month;state.loadedAt=data.refreshPending?0:Date.now();
   const month=rfRoot()?.querySelector('input[type=month]');if(month)month.value=data.month;
   if(monthChanged)state.limit=100;
   rfRender();
-  rfNote(data.refreshPending?(refreshAttempt<3?data.refreshMessage:'Показан последний список. Нажмите «Обновить» для проверки.'):'');
+  rfNote(data.refreshPending?(refreshAttempt<3?data.refreshMessage:'Показан последний список. Нажмите «Обновить» для проверки.'):(data.correctionNotice||''));
   if(data.refreshPending)retry();
  }catch(e){
   if(!active())return;
