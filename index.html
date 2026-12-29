@@ -2493,15 +2493,14 @@ button, input, textarea, select { font:inherit; }
 #myEquipmentList { display:flex; flex-direction:column; gap:20px; min-width:0; }
 @media(max-width:440px) { #screen-my-equipment > .card { padding:13px; } }
 /* Выбор города владельца: единый стиль с карточками Beeline. */
-#screen-owner-city > .card { width:500px; max-width:100%; gap:15px; }
-.owner-city-intro { color:var(--ui-fg-bbbbbb,#bbb); font-size:13px; line-height:1.5; margin:0; }
+#screen-owner-city > .card { width:500px; max-width:100%; gap:12px; }
 .owner-city-search { position:relative; }
-.owner-city-search input { font-size:16px; padding:14px 15px; border-color:var(--ui-border-475734,#475734); }
-.owner-city-list { display:flex; flex-direction:column; gap:8px; max-height:50vh; overflow-y:auto;
+.owner-city-search input { box-sizing:border-box; min-height:42px; margin:0; font-size:16px; padding:8px 12px; border-color:var(--ui-border-475734,#475734); }
+.owner-city-list { display:flex; flex-direction:column; gap:12px; max-height:50vh; overflow-y:auto;
     padding:2px; overscroll-behavior:contain; }
-.owner-city-option { display:flex; align-items:center; text-align:left; gap:12px; padding:12px;
+.owner-city-option { display:flex; align-items:center; text-align:left; gap:12px; padding:8px 12px;
     background:var(--ui-bg-222222,#222); color:var(--ui-fg-ffffff,#fff); border:1px solid var(--ui-border-404040,#404040); border-radius:12px; cursor:pointer;
-    font:inherit; min-height:59px; }
+    font:inherit; min-height:52px; }
 .owner-city-option span:first-child { font-size:20px; }
 .owner-city-option strong { flex:1; min-width:0; }
 .owner-city-option small { display:block; color:var(--ui-fg-aaaaaa,#aaa); font-size:11px; margin-top:2px; }
@@ -2512,6 +2511,41 @@ button, input, textarea, select { font:inherit; }
     padding:2px; cursor:pointer; }
 .owner-city-remember input { width:19px; height:19px; accent-color:var(--accent); }
 .owner-city-status { color:var(--ui-fg-bcbcbc,#bcbcbc); font-size:12px; line-height:1.5; }
+#ownerCityStatus:empty { display:none; }
+
+.owner-main-actions:not([hidden]),.owner-sidebar-actions {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+}
+.owner-main-actions {grid-column:1 / -1}
+.owner-main-actions:has(#ownerChooseEmployeeBtn[hidden]),.owner-sidebar-actions:has(>button:only-child) {grid-template-columns:1fr}
+.owner-main-actions > .btn[hidden] {display:none}
+.owner-main-actions > .btn {min-width:0; padding-inline:6px; white-space:normal}
+html[data-app-layout=desktop] .view-menu-card .owner-main-actions > .btn {
+    min-height:92px; padding:20px; margin:0; font-size:16px; border-radius:14px; line-height:1.45;
+}
+.owner-sidebar-actions {gap:4px; margin-top:8px}
+.owner-sidebar-actions .view-sidebar-button {justify-content:center; padding-inline:4px; text-align:center}
+#beelineModal.employee-picker-modal .beeline-modal-card {position:relative; text-align:left}
+#beelineModal.employee-picker-modal #beelineModalTitle {padding-inline-end:44px}
+#beelineModal.employee-picker-modal #beelineModalIcon {display:none}
+#beelineModal.employee-picker-modal #beelineModalButtons {position:absolute; top:12px; right:12px; width:auto}
+#beelineModal.employee-picker-modal .employee-picker-close {
+    display:grid; place-items:center; margin:0; padding:0; width:38px; height:38px;
+    min-height:38px; font-size:24px; line-height:1;
+}
+.employee-picker {display:grid; gap:8px; white-space:normal}
+.employee-picker :is(p,label,input) {margin:0}
+.employee-picker-scope,.employee-picker-status {color:var(--ui-fg-aaaaaa,#aaa)}
+.employee-picker-status:empty,.employee-picker-list:empty {display:none}
+.employee-picker-list {
+    display:grid; gap:8px; max-height:42dvh; overflow:auto; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:var(--accent) transparent;
+}
+.employee-picker-person {width:100%; min-height:44px; justify-content:space-between}
+.employee-picker-person small {overflow-wrap:anywhere}
+.employee-picker-arrow {color:var(--accent-ink); font-size:20px}
+
+#screen-owner-city .owner-city-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:100%; }
 @media(max-width:440px) { #screen-owner-city > .card { padding:14px; }
     .owner-city-list { max-height:43vh; } }
 
@@ -4808,7 +4842,7 @@ html[data-app-layout] :is(#screen-forgot,#screen-reset)>.password-recovery-card{
 }
 #screen-forgot .password-recovery-card>.link-text{margin-block:0}
 #screen-reset .reset-password-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#screen-reset .reset-password-actions>.btn{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;margin:0!important;padding:4px 5px!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap}
+:is(#screen-reset .reset-password-actions,#screen-owner-city .owner-city-actions)>.btn{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;margin:0!important;padding:4px 5px!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap}
 /* Админ-панель телефона: две кнопки в ряд, настройки и навигация на всю ширину. */
 html[data-app-layout=mobile] #screen-admin>.management-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
 html[data-app-layout=mobile] #screen-admin>.management-menu>:not(button),html[data-app-layout=mobile] #screen-admin #ufFrontMenuButton{grid-column:1/-1}
@@ -5947,7 +5981,7 @@ function openTmcSection(key){
   const pushCard=document.createElement('section');pushCard.className='app-android-download';pushCard.setAttribute('aria-labelledby','appPushTitle');
   pushCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">🔔</span><div><h3 id="appPushTitle">Личные уведомления</h3><p class="app-android-version">Подключение телефона</p></div></div><p class="app-android-description">Нажмите один раз. Приложение получит токен и привяжет его к вашей учётной записи и участку автоматически.</p>';
   const pushButton=document.createElement('button');pushButton.type='button';pushButton.className='app-android-button';pushButton.textContent='Подключить телефон';pushButton.onclick=()=>{dialog.close();window.iiStartAndroidPushRegistration?.();};pushCard.append(pushButton);
-  function updateAndroidPushCard(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;pushCard.hidden=!android||!native;}
+  function updateAndroidPushCard(){const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent),native=new URL(location.href).searchParams.get('iiAndroidApp')==='1'||/^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer)||window.matchMedia('(display-mode:standalone)').matches;pushCard.hidden=!android||!native||!!(typeof employeeSessionContext!=='undefined'&&employeeSessionContext);}
   // ANDROID-SETTINGS-2026-12-13.1: installation is offered only in the Android website.
   const androidCard=document.createElement('section');androidCard.className='app-android-download';androidCard.setAttribute('aria-labelledby','appAndroidDownloadTitle');
   androidCard.innerHTML='<div class="app-android-heading"><span class="app-android-icon" aria-hidden="true">📱</span><div><h3 id="appAndroidDownloadTitle">Приложение для Android</h3><p class="app-android-version">APK</p></div></div><p class="app-android-description">Открывайте с иконки телефона.<br>Вход с прежним логином и паролем.</p><a class="app-android-button" href="https://john-toloknov.github.io/INTERNET_INSTALLER/downloads/INTERNET_INSTALLER.apk" download="INTERNET_INSTALLER.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Скачать APK</span></a>';
@@ -6061,7 +6095,12 @@ function openTmcSection(key){
      button.addEventListener('click',()=>{if(!original.disabled&&(options.allow?options.allow():visible(original))){if(options.before)options.before();original.click();schedule();}});
      parent.append(button);return button;
    }
-   const city=document.getElementById('ownerChangeCityBtn');if(visible(city))addButton(city,user);
+   const ownerActions=document.getElementById('ownerMainActions');
+   if(!ownerActions.hidden){
+    const row=document.createElement('div');row.className='owner-sidebar-actions';
+    for(const button of ownerActions.children)if(visible(button))addButton(button,row);
+    user.append(row);
+   }
    function section(key,title,buttons,isActive,options={}){
     const available=buttons.filter(visible);if(!available.length)return;
     const details=document.createElement('details');details.className='view-sidebar-section';details.dataset.viewSection=key;
@@ -8020,9 +8059,8 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
     <div id="screen-owner-city" class="app-screen uniform-screen">
         <h2>🏙️ Выберите город</h2>
         <div class="card">
-            <p class="owner-city-intro">Выберите город, в котором хотите работать. Все функции откроются для выбранного города.</p>
             <div class="owner-city-search">
-                <input id="ownerCitySearch" type="search" placeholder="🔍 Начните вводить название города" autocomplete="off"
+                <input id="ownerCitySearch" type="search" placeholder="🔍 Поиск города" autocomplete="off"
                     oninput="renderOwnerCityOptions()" aria-label="Поиск города">
             </div>
             <div id="ownerCityList" class="owner-city-list" role="listbox" aria-label="Города"></div>
@@ -8030,8 +8068,10 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
                 <input id="ownerRememberCity" type="checkbox">Запомнить город для следующего входа
             </label>
             <div id="ownerCityStatus" class="owner-city-status" role="status" aria-live="polite"></div>
-            <button id="ownerCityContinue" class="btn main-btn" type="button" onclick="confirmOwnerCity()" disabled>Продолжить в выбранном городе</button>
-            <button class="btn danger-btn" type="button" onclick="logout()">🔚 Выйти</button>
+            <div class="owner-city-actions">
+                <button class="btn danger-btn" type="button" onclick="logout()">🔚 Выйти</button>
+                <button id="ownerCityContinue" class="btn main-btn" type="button" onclick="confirmOwnerCity()" disabled>✅ Выбрать</button>
+            </div>
         </div>
     </div>
 
@@ -8040,7 +8080,10 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
         <h2>Главное меню</h2>
         <div class="card" style="display: flex; flex-direction: column; gap: 4px;">
             <div id="userInfoHeader" style="font-size: 13px; color: var(--accent-ink); margin-bottom: 5px;"></div>
-            <button class="btn action-btn" id="ownerChangeCityBtn" type="button" style="display:none;" onclick="openOwnerCityPicker()">🏙️ Сменить город</button>
+            <div id="ownerMainActions" class="owner-main-actions" hidden>
+                <button class="btn action-btn" id="ownerChangeCityBtn" type="button" onclick="openOwnerCityPicker()">🏙️ Сменить город</button>
+                <button class="btn action-btn" id="ownerChooseEmployeeBtn" type="button" onclick="openEmployeePicker()">👤 Выбрать сотрудника</button>
+            </div>
             
             <button class="btn main-btn" id="technicianReportsBtn" onclick="openTechnicianReports()">📝 Отчеты по заявкам</button>
             <button class="btn main-btn" id="digitalWindowBtn" type="button" onclick="openDigitalWindow()">🌐 Digital Window</button>
@@ -9754,7 +9797,7 @@ function applyConnectedDistricts(rows){
   const sheetUrl=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'&&u.hostname==='docs.google.com'&&/^\/spreadsheets\/d\/[A-Za-z0-9_-]{20,150}(?:\/|$)/.test(u.pathname)?u.href:'';}catch{return '';}};
   const scheduleSheetUrl=sheetUrl(raw.scheduleSheetUrl),dailySheetUrl=sheetUrl(raw.dailySheetUrl),refarbSheetUrl=sheetUrl(raw.refarbSheetUrl);if(!scheduleSheetUrl||!dailySheetUrl||!refarbSheetUrl)continue;
   const key=city+'|'+district;if(seen.has(key))return false;seen.add(key);
-  candidates.push({city,district,config:{enabled:true,scriptUrl:raw.scriptUrl,reportsScriptUrl:raw.reportsScriptUrl,refarbScriptUrl:raw.refarbScriptUrl,scheduleSheetUrl,dailySheetUrl,refarbSheetUrl,botUsername:/^[A-Za-z0-9_]{5,64}$/.test(String(raw.botUsername||''))?String(raw.botUsername):''}});
+  candidates.push({city,district,config:{enabled:true,employeeSessionEnabled:raw.employeeSessionEnabled===true,scriptUrl:raw.scriptUrl,reportsScriptUrl:raw.reportsScriptUrl,refarbScriptUrl:raw.refarbScriptUrl,scheduleSheetUrl,dailySheetUrl,refarbSheetUrl,botUsername:/^[A-Za-z0-9_]{5,64}$/.test(String(raw.botUsername||''))?String(raw.botUsername):''}});
  }
  let changed=false;const candidateKeys=new Set(candidates.map(c=>c.city+'|'+c.district));const existing=frontendDistricts().filter(c=>c.configured);
  for(const item of candidates){
@@ -9763,7 +9806,7 @@ function applyConnectedDistricts(rows){
   if(JSON.stringify(CITY_DISTRICTS[item.city][item.district])!==JSON.stringify(item.config)){CITY_DISTRICTS[item.city][item.district]=item.config;changed=true;}
   if(!CITIES_LIST.includes(item.city))CITIES_LIST.push(item.city);
  }
- if(changed){CITIES_LIST.sort((a,b)=>a.localeCompare(b,'ru'));verifiedDistrictConnections.clear();}
+ if(changed){CITIES_LIST.sort((a,b)=>a.localeCompare(b,'ru'));verifiedDistrictConnections.clear();refreshOwnerEmployeeButton();}
  return changed;
 }
 
@@ -9826,6 +9869,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
     let accessDb = readStoredJson('beeline_access_db', []);
 
     if (!Array.isArray(accessDb)) accessDb = [];
+    let employeeSessionContext = null;
     let currentUser = readStoredJson('beeline_current_user', null);
     if (!currentUser || typeof currentUser !== 'object' || Array.isArray(currentUser)) currentUser = null;
     if (currentUser) { currentUser.role = normalizeEmployeeRole(currentUser.role); if (currentUser.role === 'Супервайзер') currentUser.warehouse = ''; }
@@ -9916,7 +9960,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
                         // Свежий ответ справочника важнее старого снимка текущего пользователя.
                         sheetUsers[index] = {...safeCurrent, ...sheetUsers[index]};
                         currentUser = {...currentUser, refarbEnabled: sheetUsers[index].refarbEnabled};
-                        localStorage.setItem('beeline_current_user', JSON.stringify(currentUser, (key, value) => key === 'password' ? undefined : value));
+                        if (!employeeSessionContext) localStorage.setItem('beeline_current_user', JSON.stringify(currentUser, (key, value) => key === 'password' ? undefined : value));
                     } else sheetUsers.push(safeCurrent);
                 }
                 usersDb = sheetUsers;
@@ -9924,7 +9968,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
                 usersDirectoryReady = true;
                 usersLoadedAt = Date.now();
                 staffIndexSource = null;
-                localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (key, value) => key === 'password' ? undefined : value));
+                if (!employeeSessionContext) localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (key, value) => key === 'password' ? undefined : value));
 
                 // Если форма уже открыта, сразу обновляем сотрудников из свежего общего списка.
                 if (typeof populateInstallersDropdown === 'function' && document.getElementById('installer-items-container')) {
@@ -10040,7 +10084,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
         delete document.getElementById('beelineModal').dataset.reportConfirmation;
         if(typeof rpViewerDispose==='function')rpViewerDispose();
         if(typeof adminPdfPreviewStop_==='function')adminPdfPreviewStop_();
-        document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm');
+        document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm', 'employee-picker-modal');
         document.getElementById('beelineModal').dataset.modalLoading='false';
         document.getElementById('beelineModalTitle').textContent = title;
         renderSafeModalText(document.getElementById('beelineModalText'), text);
@@ -10081,7 +10125,7 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
         if(typeof adminPdfPreviewStop_==='function')adminPdfPreviewStop_();
         document.querySelectorAll('#beelineModal .custom-dropdown.open').forEach(dropdown => setDropdownOpen(dropdown, false));
         document.getElementById('beelineModal').style.display = 'none';
-        document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm');
+        document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm', 'employee-picker-modal');
         document.querySelectorAll('[data-scroll-rail-ready]').forEach(list=>list.updateScrollRail?.());
     }
 
@@ -10092,7 +10136,7 @@ let managementDeliveryDistrict = '';
 function engineerAllowed(){return normalizeEmployeeRole(currentUser?.role)==='Инженер';}
 function engineerEventAllowed(){return managementAllowed()||engineerAllowed();}
 function engineerScheduleAllowed(){return managementAllowed()||engineerAllowed();}
-function engineerDistrictChoices(){return frontendDistricts().filter(c=>c.city===currentUser?.city&&c.configured);}
+function engineerDistrictChoices(){return frontendDistricts().filter(c=>c.city===currentUser?.city&&c.configured&&(!employeeSessionContext||c.district===String(currentUser.district)));}
 function engineerDistrict(section){
     const owner=managementOwnerKey();
     if(engineerSelectionOwner!==owner){const draft=document.getElementById('pprCreateForm');draft?.reset();pprCreateRequest='';pprCreateFingerprint='';for(const k of Object.keys(engineerDistrictSelections))delete engineerDistrictSelections[k];engineerSelectionOwner=owner;}
@@ -10119,7 +10163,7 @@ function engineerRoute(input,options={}){
     const action=String(body?.action||body?.mode||original.searchParams.get('action')||original.searchParams.get('mode')||'');
     const section=engineerRequestSection(action);if(!section)return null;
     if(action==='management'&&!['event','status','list'].includes(body?.operation))throw new Error('Раздел недоступен Инженеру');
-    const config=body?.engineerDistrict?getFrontendDistrictConfig(currentUser.city,body.engineerDistrict):engineerDistrict(section);
+    const config=body?.engineerDistrict&&!employeeSessionContext?getFrontendDistrictConfig(currentUser.city,body.engineerDistrict):engineerDistrict(section);
     const target=new URL(section==='schedule'?config.scriptUrl:config.reportsScriptUrl);target.search=original.search;
     const context={city:currentUser.city,district:config.district,actorLogin:currentUser.dwLogin,actorPassword:currentUser.password};
     const next={...options};
@@ -10145,7 +10189,7 @@ function engineerMountDistrict(screenId,section){
  if(controls)controls.insertBefore(picker,controls.querySelector('.ppr-plans-toolbar'));else card.prepend(picker);
 }
 function engineerSelectDistrict(section,value){
-    if(!engineerAllowed()||pprPlanBusy||managementBusy||gsState.busy)return;
+    if(!engineerAllowed()||pprPlanBusy||managementBusy||gsState.busy||(employeeSessionContext&&String(value)!==String(currentUser.district)))return;
     getFrontendDistrictConfig(currentUser.city,value);engineerDistrictSelections[section]=String(value);
     document.querySelectorAll('.custom-dropdown.open').forEach(d=>setDropdownOpen(d,false));
     if(section==='ppr'){closePprPlan();pprReadSnapshot=null;engineerMountDistrict('screen-ppr-plans','ppr');void loadPprPlans(true);}
@@ -10244,19 +10288,21 @@ function engineerSchedulePresentation(){
     }
 
     // Обновляет профиль и доступные разделы текущего пользователя.
-    function checkAuthSession() {
+    function checkAuthSession(openLinks = true) {
         if (currentUser) {
             const freshUser = usersDb.find(u => currentUser.dwLogin && employeeLoginKey(u.dwLogin) === employeeLoginKey(currentUser.dwLogin))
                 || usersDb.find(u => u.id === currentUser.id);
             if (!freshUser) { paResetPayrollCache();currentUser = null; localStorage.removeItem('beeline_current_user'); switchScreen('screen-login'); return; }
             if (!currentUser.password) { paResetPayrollCache();currentUser=null; localStorage.removeItem('beeline_current_user'); switchScreen('screen-login'); return; }
             currentUser = {...freshUser,city:currentUser.city,district:currentUser.district,password:currentUser.password};paEnsureCacheScope();
-            localStorage.setItem('beeline_current_user', JSON.stringify(currentUser, (key, value) => key === 'password' ? undefined : value));
+            if (!employeeSessionContext) localStorage.setItem('beeline_current_user', JSON.stringify(currentUser, (key, value) => key === 'password' ? undefined : value));
 
             document.getElementById('userInfoHeader').innerHTML = `👤 <b>${escapeScheduleHtml(currentUser.fullName)}</b> (${escapeScheduleHtml(currentUser.role)}) | 🏢 ${escapeScheduleHtml(currentUser.city)} · Участок ${escapeScheduleHtml(currentUser.district)}`;
             
             const cityConf = CITIES_CONFIG[currentUser.city] || {};
-            document.getElementById('ownerChangeCityBtn').style.display = ['Владелец','Супервайзер'].includes(currentUser.role) ? 'flex' : 'none';
+            const showCity = !employeeSessionContext && ['Владелец','Супервайзер'].includes(currentUser.role);
+            document.getElementById('ownerMainActions').hidden = !showCity;
+            refreshOwnerEmployeeButton();
             
             
 
@@ -10295,11 +10341,206 @@ function engineerSchedulePresentation(){
                 showOwnerCityPicker();
             } else {
                 switchScreen('screen-main');
-                if(typeof maybeOpenGameDeepLink==='function'&&maybeOpenGameDeepLink()){}else if(new URLSearchParams(location.search).has('swapId'))maybeOpenShiftSwapDeepLink();else if(!maybeOpenManagementDeepLink())maybeOpenPprDeepLink();
+                if(openLinks){if(typeof maybeOpenGameDeepLink==='function'&&maybeOpenGameDeepLink()){}else if(new URLSearchParams(location.search).has('swapId'))maybeOpenShiftSwapDeepLink();else if(!maybeOpenManagementDeepLink())maybeOpenPprDeepLink();}
             }
         } else {
             switchScreen('screen-login');
         }
+    }
+
+    // Переключение остаётся в текущей вкладке. Закреплённая кнопка
+    // «Выйти» возвращает сохранённый контекст владельца.
+    function employeePickerSearchKey(value) {
+        return String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').trim();
+    }
+
+    function revokeEmployeeSession(token) {
+        return requestAuthJson({action:'employeeSession', operation:'stop', sessionToken:token})
+            .catch(() => null);
+    }
+
+    function applyEmployeeSessionUser(user, config) {
+        authRequestEpoch++;
+        egCloseGame(false,{silent:true});
+        managementExamReset_();
+        acClearBotReads_();
+        acResetReads_();
+        acUi.requests?.clear();
+        acUi.today = '';
+        paResetPayrollCache();
+        currentUser = user;
+        const {password, ...profile} = user;
+        usersDb = [profile];
+        ownerCityChoiceRequired = false;
+        activateDistrict(config);
+        resetTechnicianReportState();
+        checkAuthSession(false);
+        void loadUsersFromSheet();
+    }
+
+    function exitEmployeeSession(expired = false) {
+        const session = employeeSessionContext;
+        if (!session) return;
+        clearTimeout(session.timer);
+        employeeSessionContext = null;
+        closeBeelineModal();
+        void revokeEmployeeSession(session.token);
+        applyEmployeeSessionUser(session.owner, session.config);
+        void iiRegisterPendingAndroidPushToken_();
+        if (expired) showBeelineModal('Сеанс сотрудника завершён', 'Открыто главное меню владельца.', '');
+    }
+
+    function employeePickerAvailable() {
+        return currentUser?.role === 'Владелец' && !employeeSessionContext &&
+            CITY_DISTRICTS[currentUser.city]?.[currentUser.district]?.employeeSessionEnabled === true;
+    }
+
+    function refreshOwnerEmployeeButton() {
+        document.getElementById('ownerChooseEmployeeBtn').hidden = !employeePickerAvailable();
+    }
+
+    async function openEmployeePicker() {
+        if (!employeePickerAvailable() || !currentUser.password || ownerCityChoiceRequired) return;
+        const owner = currentUser;
+        const epoch = authRequestEpoch;
+        const config = CITIES_CONFIG[owner.city];
+        if (!config || String(config.district) !== String(owner.district)) return;
+
+        const modal = document.getElementById('beelineModal');
+        const root = ctNode('div','employee-picker');
+        const close = ctNode('button','btn danger-btn employee-picker-close','×');
+        close.type = 'button';
+        close.setAttribute('aria-label','Закрыть');
+        const scope = ctNode('p','employee-picker-scope',owner.city+' · Участок '+owner.district);
+        const label = ctNode('label','','ФИО или логин');
+        label.htmlFor = 'employeePickerSearch';
+        const search = ctNode('input','employee-picker-search');
+        search.id = label.htmlFor;
+        search.type = 'search';
+        search.autocomplete = 'off';
+        search.placeholder = 'Начните вводить ФИО или логин';
+        const list = ctNode('div','employee-picker-list');
+        const status = ctNode('p','employee-picker-status');
+        status.setAttribute('role','status');
+        root.append(scope,label,search,status,list);
+        showBeelineModalNode('Выбрать сотрудника',root,'',close);
+        modal.classList.add('employee-picker-modal');
+
+        const stillOpen = () => epoch === authRequestEpoch && currentUser?.role === 'Владелец' &&
+            currentUser.dwLogin === owner.dwLogin && currentUser.city === owner.city &&
+            currentUser.district === owner.district && !ownerCityChoiceRequired &&
+            root.isConnected && modal.classList.contains('employee-picker-modal') && modal.style.display === 'flex';
+        const dismiss = () => {
+            closeBeelineModal();
+            (document.querySelector('[data-view-action="ownerChooseEmployeeBtn"]:not([hidden])') ||
+                document.getElementById('ownerChooseEmployeeBtn'))?.focus({preventScroll:true});
+        };
+        close.onclick = dismiss;
+        function onKey(event) {
+            if (!stillOpen()) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                dismiss();
+            }
+            if (event.key !== 'Tab') return;
+            const focusable = [search,...list.querySelectorAll('button'),close].filter(el => !el.disabled);
+            if (!focusable.length) return;
+            const index = focusable.indexOf(document.activeElement);
+            if (index < 0 || (event.shiftKey ? index === 0 : index === focusable.length - 1)) {
+                event.preventDefault();
+                focusable[event.shiftKey ? focusable.length - 1 : 0].focus();
+            }
+        }
+        root.onkeydown = close.onkeydown = onKey;
+
+        const payload = {action:'employeeSession', city:owner.city, district:owner.district,
+            actorLogin:owner.dwLogin, actorPassword:owner.password};
+        let people = [];
+        let busy = false;
+        async function select(person) {
+            if (busy || !stillOpen()) return;
+            busy = true;
+            search.disabled = true;
+            list.querySelectorAll('button').forEach(button => { button.disabled = true; });
+            status.textContent = 'Открываем учётную запись…';
+            try {
+                const result = await requestAuthJson({...payload, operation:'start', targetLogin:person.dwLogin});
+                if (result.status !== 'ok') throw new Error(result.message || 'Не удалось открыть учётную запись.');
+                const token = result.sessionToken;
+                const expiresAt = Number(result.expiresAt);
+                const user = result.user;
+                if (!stillOpen()) {
+                    if (token) void revokeEmployeeSession(token);
+                    return;
+                }
+                if (!/^iiemp_[a-f0-9]{64}$/.test(token) || !Number.isFinite(expiresAt) || expiresAt <= Date.now() ||
+                    employeeLoginKey(user?.dwLogin) !== employeeLoginKey(person.dwLogin) ||
+                    user.city !== owner.city || String(user.district) !== String(owner.district) ||
+                    normalizeEmployeeRole(user.role) === 'Владелец') {
+                    if (token) void revokeEmployeeSession(token);
+                    throw new Error('Сервер вернул неверные данные учётной записи.');
+                }
+                const session = {owner,config,token,expiresAt};
+                employeeSessionContext = session;
+                session.timer = setTimeout(() => {
+                    if (employeeSessionContext === session) exitEmployeeSession(true);
+                }, expiresAt - Date.now());
+                closeBeelineModal();
+                applyEmployeeSessionUser({...user, role:normalizeEmployeeRole(user.role), password:token}, config);
+            } catch (error) {
+                if (!stillOpen()) return;
+                status.textContent = String(error.message || error);
+                search.disabled = false;
+                list.querySelectorAll('button').forEach(button => { button.disabled = false; });
+                search.focus();
+            } finally {
+                busy = false;
+            }
+        }
+        function render() {
+            if (!stillOpen() || busy) return;
+            list.replaceChildren();
+            const words = employeePickerSearchKey(search.value).split(/\s+/).filter(Boolean);
+            const matches = people.filter(person => {
+                const haystack = employeePickerSearchKey(person.fullName+' '+person.dwLogin);
+                return words.every(word => haystack.includes(word));
+            });
+            status.textContent = matches.length ? '' : (words.length ? 'Сотрудники не найдены.' : 'На этом участке нет доступных сотрудников.');
+            for (const person of matches) {
+                const button = ctNode('button','owner-city-option employee-picker-person');
+                button.type = 'button';
+                const text = ctNode('strong','',person.fullName);
+                text.append(ctNode('small','',person.dwLogin+' · '+person.role));
+                button.append(text,ctNode('span','employee-picker-arrow','›'));
+                button.onclick = () => void select(person);
+                list.append(button);
+            }
+        }
+        async function loadPeople() {
+            search.disabled = true;
+            list.replaceChildren();
+            status.textContent = 'Загружаем сотрудников…';
+            try {
+                const result = await requestAuthJson({...payload, operation:'list'});
+                if (!stillOpen()) return;
+                if (result.status !== 'ok' || !Array.isArray(result.employees)) throw new Error(result.message || 'Список сотрудников недоступен.');
+                people = result.employees.sort((a,b) => a.fullName.localeCompare(b.fullName,'ru'));
+                search.disabled = false;
+                render();
+                search.focus();
+            } catch (error) {
+                if (!stillOpen()) return;
+                status.textContent = String(error.message || error);
+                const retry = ctNode('button','btn main-btn','Повторить');
+                retry.type = 'button';
+                retry.onclick = () => void loadPeople();
+                list.append(retry);
+                retry.focus();
+            }
+        }
+        search.oninput = render;
+        close.focus();
+        await loadPeople();
     }
 
     // Выполняет владелец город Preference ключ.
@@ -10317,12 +10558,11 @@ function engineerSchedulePresentation(){
         ownerCitySelected = CITIES_LIST.includes(savedCity) && ownerCityIsConfigured(savedCity) ? savedCity : '';
         document.getElementById('ownerRememberCity').checked = !!savedCity && !!ownerCitySelected;
         document.getElementById('ownerCitySearch').value = '';
-        document.getElementById('ownerCityStatus').textContent = 'Выберите город, затем подключённый участок. Изменение сохранится после подтверждения.';
         renderOwnerCityOptions();
         switchScreen('screen-owner-city');
     }
 
-    // Показывает владелец город выбор.
+    // Открывает выбор города из меню владельца.
     function openOwnerCityPicker() {
         if (currentUser?.role !== 'Владелец') return;
         ownerCityChoiceRequired = true;
@@ -10366,8 +10606,10 @@ function engineerSchedulePresentation(){
         }
         const continueButton = document.getElementById('ownerCityContinue');
         continueButton.disabled = !ownerCitySelected || !ownerCityIsConfigured(ownerCitySelected) || ownerCityBusy;
-        continueButton.textContent = ownerCityBusy ? '⏳ Сохраняем город...' :
-            (ownerCitySelected ? 'Продолжить: ' + ownerCitySelected : 'Выберите город');
+        continueButton.textContent = ownerCityBusy ? '⏳ Открываем…' : '✅ Выбрать';
+        const districts = appDistricts.filter(config => config.city === ownerCitySelected);
+        document.getElementById('ownerCityStatus').textContent =
+            districts.length > 1 ? 'После подтверждения выберите участок.' : '';
     }
 
     // Подтверждает город Владельца одним запросом; текущий город открывает сразу.
@@ -10825,7 +11067,7 @@ function engineerSchedulePresentation(){
             paResetPayrollCache();currentUser = found;
             if(selectedConfig)activateDistrict(selectedConfig);
             ownerCityChoiceRequired = ['Владелец','Супервайзер'].includes(found.role)&&!selectedConfig;
-            localStorage.setItem('beeline_current_user', JSON.stringify(currentUser, (key, value) => key === 'password' ? undefined : value));
+            if (!employeeSessionContext) localStorage.setItem('beeline_current_user', JSON.stringify(currentUser, (key, value) => key === 'password' ? undefined : value));
             if (rememberMe) {
                 localStorage.setItem('beeline_remembered_login', loginInput);
                 localStorage.setItem('beeline_remembered_pass', passInput);
@@ -10850,6 +11092,7 @@ function engineerSchedulePresentation(){
 
     // Выполняет logout.
     function logout() {
+        if (employeeSessionContext) return exitEmployeeSession();
         managementExamReset_();
         acClearBotReads_();acResetReads_();acUi.requests?.clear();acUi.today='';
         paResetPayrollCache();
@@ -10999,7 +11242,7 @@ function engineerSchedulePresentation(){
             const userIndex = usersDb.findIndex(u => u.email && u.email.toLowerCase() === recoveryEmailTarget.toLowerCase());
             if (userIndex !== -1) {
                 delete usersDb[userIndex].password;
-                localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (key, value) => key === 'password' ? undefined : value));
+                if (!employeeSessionContext) localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (key, value) => key === 'password' ? undefined : value));
             }
 
             recoveryEmailTarget = '';
@@ -11750,7 +11993,7 @@ function engineerSchedulePresentation(){
 
         const registeredUser={...newUser};delete registeredUser.password;delete registeredUser.telegramToken;usersDb.push(registeredUser);
         staffIndexSource = null;
-        localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (key, value) => key === 'password' ? undefined : value));
+        if (!employeeSessionContext) localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (key, value) => key === 'password' ? undefined : value));
 
         const registrationUrl=new URL(location.href);
         if(registrationUrl.searchParams.has('telegramRegistration')){
@@ -12344,7 +12587,7 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".acui-picker-p
             if (result.status !== 'ok') throw new Error(result.message || 'Удаление не подтверждено');
             if (currentUser !== actor) return;
             usersDb = usersDb.filter(u => u.id !== userId);
-            localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (k,v) => k === 'password' ? undefined : v));
+            if (!employeeSessionContext) localStorage.setItem('beeline_central_user', JSON.stringify(usersDb, (k,v) => k === 'password' ? undefined : v));
             employeeDeleteRequests.delete(userId);
             if (actor.id === target.id) { logout(); return; }
             renderUsersList();
@@ -17974,6 +18217,7 @@ function iiCaptureAndroidPushToken_(){
  void iiRegisterPendingAndroidPushToken_();
 }
 async function iiRegisterPendingAndroidPushToken_(){
+ if(employeeSessionContext)return false;
  let token='';try{token=sessionStorage.getItem(II_PUSH_TOKEN_PENDING_KEY)||'';}catch(_){return false;}
  if(!token||!currentUser?.password||!currentUser?.district)return false;
  const endpoint=GLOBAL_AUTH_SALARY_URL;if(!endpoint)return false;
@@ -17986,6 +18230,7 @@ async function iiRegisterPendingAndroidPushToken_(){
  }catch(error){showBeelineModal('Не удалось подключить телефон',String(error.message||error),'⚠️');return false;}
 }
 window.iiStartAndroidPushRegistration=function(){
+ if(employeeSessionContext)return;
  if(!iiIsAndroidApp_())return showBeelineModal('Личные уведомления','Откройте INTERNET INSTALLER в установленном Android-приложении.','📱');
  if(!currentUser?.password||!currentUser?.district)return showBeelineModal('Личные уведомления','Сначала войдите в приложение и выберите свой участок.','🔒');
  const callback=new URL(location.href);callback.hash='';
@@ -22395,6 +22640,6 @@ function puNativeLoading(title,message){managementRequestModal(title,message,tru
 
 </script>
 
-<script defer src="./assets/notification-inbox-ui.js?v=6"></script>
+<script defer src="./assets/notification-inbox-ui.js?v=7"></script>
 </body>
 </html>
