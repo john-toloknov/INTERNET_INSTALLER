@@ -4096,12 +4096,14 @@ html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns] .ctr-export-
 
 @media (max-width:700px){#cityTableCounts[data-ct-counts=acts]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important}#cityTableCounts[data-ct-counts=acts]>.ct-act-count{min-height:0!important;width:100%!important}#cityTableEditor .pu-count-toolbar{grid-template-columns:minmax(0,1fr) auto!important}#cityTableEditor .pu-count-toolbar>.ctr-export-controls{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) auto;width:100%}#cityTableEditor .pu-count-toolbar .ctr-export-months{width:100%!important}}
 #cityTableEditor .pu-count-toolbar>[hidden]{display:none!important}
-html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Повторы"]{flex:0 1 220px;width:220px;min-width:170px;max-width:100%;margin:0}
-html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Повторы"] .dropdown-item{display:block;width:100%;min-height:32px;box-sizing:border-box;padding:8px 10px;text-align:left;font:400 12px/18px Arial,sans-serif;white-space:normal;cursor:pointer}
+html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>.ct-service-filter{flex:0 1 220px;width:220px;min-width:170px;max-width:100%;margin:0}
+#cityTableFilters .ct-service-filter .dropdown-select-btn>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cityTableFilters .ct-service-filter .ct-multi-item{min-height:36px;box-sizing:border-box;cursor:pointer}
+#cityTableFilters .ct-service-filter .ct-multi-label{min-width:0;overflow-wrap:break-word}
 html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions{flex-wrap:wrap}
 html[data-app-layout=mobile] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Тематика решения"]{flex-basis:100%!important}
-html[data-app-layout=mobile] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Повторы"]{flex:1 1 0;width:auto;min-width:0}
-@media (max-width:700px){html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Тематика решения"]{flex-basis:100%!important}html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Повторы"]{flex:1 1 0;width:auto;min-width:0}}
+html[data-app-layout=mobile] #cityTableEditor #cityTableFilters .ct-filter-actions>.ct-service-filter{flex:1 1 0;width:auto;min-width:0}
+@media (max-width:700px){html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Тематика решения"]{flex-basis:100%!important}html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>.ct-service-filter{flex:1 1 0;width:auto;min-width:0}}
 #cityTableEditor .ct-record[data-pu-tone=stock-open]{background:#ffff00!important;border-color:#b9b900!important;border-left-width:1px!important;color:#111!important}
 #cityTableEditor .ct-record[data-pu-tone=stock-submitted],#cityTableEditor .ct-record[data-pu-tone=cable-empty]{background:#b7ed55!important;border-color:#89af39!important;border-left-width:1px!important;color:#111!important}
 #cityTableEditor .ct-record[data-pu-tone=stock-open] .ct-visible>.ct-field>span,#cityTableEditor .ct-record[data-pu-tone=stock-open] .ct-toggle .dropdown-arrow{color:#171717!important}
@@ -4112,8 +4114,6 @@ html[data-app-layout=mobile] #cityTableEditor #cityTableFilters .ct-filter-actio
 #cityTableCounts .ct-act-count .pu-repeat-circle{display:inline-block!important;flex:0 0 auto!important;width:clamp(10px,6cqi,14px)!important;height:clamp(10px,6cqi,14px)!important;min-width:clamp(10px,6cqi,14px)!important;min-height:clamp(10px,6cqi,14px)!important;max-width:14px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-shadow:none!important;outline:0!important;background:var(--pu-tone)!important;vertical-align:middle!important}
 #cityTableCounts .ct-act-count[data-ct-count-group="service"]>.pu-repeat-counts{flex-wrap:wrap!important}
 .pu-repeat-circle[data-pu-tone="provision"]{--pu-tone:#0d9488}
-html[data-app-layout] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Предоставление"]{flex:0 1 190px;min-width:0;margin:0}
-html[data-app-layout=mobile] #cityTableEditor #cityTableFilters .ct-filter-actions>[data-ct-filter="Предоставление"]{flex:1 1 0}
 #cityTableCounts .ct-act-count .pu-repeat-circle[aria-pressed=true]{filter:brightness(.75)}
 #cityTableCounts .ct-act-count .pu-repeat-circle:focus-visible{outline:2px dotted var(--text-main)!important;outline-offset:2px}
 #cityTableEditor .pu-count-toolbar.pu-table-loading>#cityTableState{grid-column:1/-1!important;justify-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;text-align:center!important}
@@ -22126,13 +22126,16 @@ function puButton(text,fn,cls='btn main-btn'){const b=ctNode('button',cls,text);
 function puEquipmentState(record){const login=String(ctDraft(record).values.E||'').trim();if(!login)return 'unknown';return /^(сдан|акт сдан|сдано|да|true|1)$/i.test(String(record.act||'').trim().replace(/^✅\s*/,''))?'done':'open';}
 function puStockStatus(record){return {unknown:'На руках',open:'Не сдан',done:'Сдан'}[puEquipmentState(record)];}
 function puStockAppearance(article,record){if(ctPart!=='stock')return;if(['Роутеры','Приставки'].includes(record.sheet)){const state=puEquipmentState(record);article.classList.toggle('ct-stock-active',state==='done');if(state==='unknown')article.removeAttribute('data-pu-tone');else article.dataset.puTone=state==='done'?'stock-submitted':'stock-open';}if(record.sheet==='Кабель'){const zero=hoursNumber(ctDraft(record).values.D)===0;article.classList.toggle('ct-stock-active',zero);if(zero)article.dataset.puTone='cable-empty';else article.removeAttribute('data-pu-tone');}}
-function puSelectFilter(label,choices,key){const wrap=ctNode('div','ct-field ct-filter-field'),dropdown=ctNode('div','custom-dropdown ct-select'),button=ctNode('button','dropdown-select-btn'),caption=ctNode('span'),list=ctNode('div','dropdown-list');wrap.dataset.ctFilter=label;wrap.append(ctNode('span','ct-filter-label',label));button.type='button';button.setAttribute('aria-label','Фильтр: '+label);button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');list.setAttribute('role','listbox');list.setAttribute('aria-label',label);caption.textContent=choices.find(c=>c[0]===(ctFilters[key]||''))?.[1]||'Все';for(const [value,text]of choices){const option=ctNode('div','dropdown-item',text);option.tabIndex=0;option.setAttribute('role','option');option.setAttribute('aria-selected',String(value===(ctFilters[key]||'')));const select=()=>{ctFilters[key]=value;caption.textContent=text;list.querySelectorAll('[role=option]').forEach(n=>n.setAttribute('aria-selected',String(n===option)));setDropdownOpen(dropdown,false);button.focus();ctState.limit=50;ctRender();};option.onclick=select;option.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}};list.append(option);}button.append(caption,ctNode('span','dropdown-arrow','▼'));button.onclick=e=>{e.stopPropagation();const open=!dropdown.classList.contains('open');ctCloseDropdowns();setDropdownOpen(dropdown,open);};dropdown.onkeydown=e=>{if(e.key==='Escape'){setDropdownOpen(dropdown,false);button.focus();}if(e.target===button&&e.key==='ArrowDown'){e.preventDefault();ctCloseDropdowns();setDropdownOpen(dropdown,true);list.querySelector('[role=option]')?.focus();}};dropdown.append(button,list);wrap.append(dropdown);return wrap;}
 function puThemeNorm(value){return String(value||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();}
 const PU_THEME_TYPES=Object.fromEntries(PU_SERVICE_THEMES.map(row=>[puThemeNorm(row[0]),row[2]]));
 function puServiceKind(record,schema,valuesOverride){if(!/^Сервис /.test(record.sheet))return '';const values=valuesOverride||ctDraft(record).values,theme=schema.fields.find(f=>f.type==='theme'),text=String(theme?values[theme.col]||'':'');if(puThemeNorm(text)==='сервис отработан удаленно')return 'remote';const same=puThemeNorm(text)===puThemeNorm(record.categoryTheme),type=same&&record.themeClass?record.themeClass:PU_THEME_TYPES[puThemeNorm(text)]||'';if(puThemeNorm(type)==='не идет в учет')return 'zero';if(record.serviceCategory!==undefined&&same)return record.serviceCategory;return ['inclusion','move','service'].includes(record.repeatKind)?record.repeatKind:'';}
 
-const CT_SERVICE_PROVISION_FILTER='Предоставление';
-const CT_SERVICE_PROVISION_CHOICE='С предоставлением';
+const CT_SERVICE_FILTER='Повторы и предоставления';
+const PU_REPEAT_CHOICES=[
+ ['inclusion','После включений'],['move','После переездов'],
+ ['remote','Сервис отработан удалённо'],['zero','Не идёт в учёт'],['service','После сервиса']
+];
+const CT_SERVICE_FILTER_OPTIONS=[...PU_REPEAT_CHOICES,['provision','С предоставлением']];
 const CT_SERVICE_EQUIPMENT_FIELDS=[
  ['router','T','U'],['router','W','X'],['router','Z','AA'],
  ['stb','AC','AD'],['stb','AF','AG'],['stb','AI','AJ']
@@ -22160,15 +22163,119 @@ function ctServiceAckText(records){
  const count=records.filter(r=>r.serviceActEquipment).reduce((sum,r)=>sum+ctServiceProvided(r).length,0);
  return count?' Оборудование в этих отчётах тоже будет отмечено как сданное. Устройств: '+count+'.':'';
 }
-const PU_REPEAT_CHOICES=[['','Все'],['inclusion','После включений'],['move','После переездов'],['remote','Сервис отработан удалённо'],['zero','Не идёт в учёт'],['service','После сервиса']];
+function ctToggleServiceFilter(key){
+ const selected=ctFilters[CT_SERVICE_FILTER]||[];
+ ctFilters[CT_SERVICE_FILTER]=!key?[]:selected.includes(key)?selected.filter(value=>value!==key):[...selected,key];
+ ctState.limit=50;
+}
+function ctServiceCategoryFilter(){
+ const wrap=ctNode('div','ct-field ct-filter-field ct-service-filter');
+ wrap.dataset.ctFilter=CT_SERVICE_FILTER;
+ const dropdown=ctNode('div','custom-dropdown ct-select ct-multi-select');
+ const button=ctNode('button','dropdown-select-btn'),caption=ctNode('span');
+ const list=ctNode('div','dropdown-list');
+ button.type='button';
+ button.setAttribute('aria-label','Фильтр: '+CT_SERVICE_FILTER);
+ button.setAttribute('aria-haspopup','listbox');
+ button.setAttribute('aria-expanded','false');
+ button.setAttribute('aria-controls','ctServiceCategoryOptions');
+ list.id='ctServiceCategoryOptions';
+ list.setAttribute('role','listbox');
+ list.setAttribute('aria-multiselectable','true');
+ list.setAttribute('aria-label',CT_SERVICE_FILTER);
+ const choices=[['','Все'],...CT_SERVICE_FILTER_OPTIONS];
+ const options=choices.map(([key,label])=>{
+  const option=ctNode('button','dropdown-item ct-multi-item');
+  option.type='button';
+  option.setAttribute('role','option');
+  if(key){
+   const check=ctNode('span','custom-checkbox');
+   check.setAttribute('aria-hidden','true');
+   option.append(check);
+  }
+  option.append(ctNode('span','ct-multi-label',label));
+  option.onclick=event=>{
+   event.stopPropagation();
+   const scrollTop=list.scrollTop;
+   ctToggleServiceFilter(key);
+   sync();
+   ctRender();
+   setDropdownOpen(dropdown,true);
+   list.scrollTop=scrollTop;
+   option.focus({preventScroll:true});
+  };
+  return option;
+ });
+ function sync(){
+  const selected=ctFilters[CT_SERVICE_FILTER]||[];
+  const labels=CT_SERVICE_FILTER_OPTIONS.filter(([key])=>selected.includes(key)).map(([,label])=>label);
+  caption.textContent=labels.length>1?'Выбрано: '+labels.length:labels[0]||'Все';
+  button.title=labels.join(', ');
+  button.setAttribute('aria-label','Фильтр: '+CT_SERVICE_FILTER+' · '+caption.textContent);
+  options.forEach((option,i)=>option.setAttribute('aria-selected',String(i===0?!selected.length:selected.includes(choices[i][0]))));
+ }
+ button.append(caption,ctNode('span','dropdown-arrow','▼'));
+ button.onclick=event=>{
+  event.stopPropagation();
+  const open=!dropdown.classList.contains('open');
+  ctCloseDropdowns();
+  setDropdownOpen(dropdown,open);
+ };
+ dropdown.onkeydown=event=>{
+  if(event.key==='Escape'&&dropdown.classList.contains('open')){
+   event.preventDefault();
+   event.stopPropagation();
+   setDropdownOpen(dropdown,false);
+   button.focus({preventScroll:true});
+  }
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+   event.preventDefault();
+   event.stopPropagation();
+   if(!dropdown.classList.contains('open')){ctCloseDropdowns();setDropdownOpen(dropdown,true);}
+   const focused=options.indexOf(document.activeElement),start=event.key==='ArrowUp'?options.length-1:0;
+   const next=focused<0?start:(focused+(event.key==='ArrowUp'?-1:1)+options.length)%options.length;
+   options[next].focus();
+  }
+ };
+ list.append(...options);
+ dropdown.append(button,list);
+ wrap.append(ctNode('span','ct-filter-label',CT_SERVICE_FILTER),dropdown);
+ sync();
+ return wrap;
+}
 const puMatchesOriginal=ctMatches;
-ctMatches=function(record,schema,search){const repeat=ctFilters['Повторы'];if(ctPart==='stock'){if(ctState.group==='stockCable'){if(!String(ctFilters['Метраж']??'').trim()&&hoursNumber(ctDraft(record).values.D)<=0)return false;}else if(ctFilters['АКТ']===undefined&&puStockStatus(record)!=='На руках')return false;}if(repeat&&puServiceKind(record,schema)!==repeat)return false;
- if(ctPart==='acts'&&ctState.group==='service'&&ctFilters[CT_SERVICE_PROVISION_FILTER]&&!ctServiceProvided(record).length)return false;
- return puMatchesOriginal(record,schema,search);};
+ctMatches=function(record,schema,search){
+ if(ctPart==='stock'){
+  if(ctState.group==='stockCable'){
+   if(!String(ctFilters['Метраж']??'').trim()&&hoursNumber(ctDraft(record).values.D)<=0)return false;
+  }else if(ctFilters['АКТ']===undefined&&puStockStatus(record)!=='На руках')return false;
+ }
+ const selected=ctFilters[CT_SERVICE_FILTER];
+ if(ctPart==='acts'&&ctState.group==='service'&&selected?.length){
+  const matchesCategory=selected.includes(puServiceKind(record,schema));
+  const matchesProvision=selected.includes('provision')&&ctServiceProvided(record).length>0;
+  if(!matchesCategory&&!matchesProvision)return false;
+ }
+ return puMatchesOriginal(record,schema,search);
+};
 const puBuildFilters=ctBuildFilters;
-ctBuildFilters=function(){if(ctPart==='stock'&&ctState.group!=='stockCable'&&ctFilters['АКТ']===undefined)ctFilters['АКТ']='unknown';puBuildFilters();const root=document.getElementById('cityTableFilters');if(ctPart==='acts'&&ctState.group==='service'){const repeat=puSelectFilter('Повторы',PU_REPEAT_CHOICES,'Повторы'),actions=root.querySelector('.ct-filter-actions'),resetButton=actions?.querySelector('.ct-filter-reset');const provision=puSelectFilter(CT_SERVICE_PROVISION_FILTER,[['','Все'],['yes',CT_SERVICE_PROVISION_CHOICE]],CT_SERVICE_PROVISION_FILTER);
- if(actions&&resetButton){actions.insertBefore(repeat,resetButton);actions.insertBefore(provision,resetButton);}
- else root.append(repeat,provision);}const reset=root.querySelector('.ct-filter-reset');if(reset){const old=reset.onclick;reset.onclick=()=>{old();if(ctPart==='stock'&&ctState.group!=='stockCable'){ctFilters['АКТ']='unknown';ctBuildFilters();ctRender();}};}puTableLayout();};
+ctBuildFilters=function(){
+ if(ctPart==='stock'&&ctState.group!=='stockCable'&&ctFilters['АКТ']===undefined)ctFilters['АКТ']='unknown';
+ puBuildFilters();
+ const root=document.getElementById('cityTableFilters');
+ if(ctPart==='acts'&&ctState.group==='service'){
+  const filter=ctServiceCategoryFilter();
+  const actions=root.querySelector('.ct-filter-actions');
+  if(actions)actions.insertBefore(filter,actions.querySelector('.ct-filter-reset'));
+  else root.append(filter);
+ }
+ const reset=root.querySelector('.ct-filter-reset');
+ if(reset){
+  const old=reset.onclick;
+  reset.onclick=()=>{old();if(ctPart==='stock'&&ctState.group==='stockCable'){ctFilters['АКТ']='unknown';ctBuildFilters();ctRender();}};
+ }
+ puTableLayout();
+};
 function puTableLayout(){const editor=document.getElementById('cityTableEditor');if(!editor)return;const search=document.getElementById('cityTableSearch'),state=document.getElementById('cityTableState'),filters=document.getElementById('cityTableFilters');editor.dataset.ctPart=ctPart;editor.dataset.ctStockGroup=ctPart==='stock'?ctState.group:'';if(ctPart==='stock')search.value='';search.hidden=['acts','returns','stock'].includes(ctPart);let panel=filters.closest('details');if(!panel){panel=ctNode('details','ct-filter-panel');panel.append(ctNode('summary','','🔎 Фильтры'));filters.before(panel);panel.append(filters);}let row=editor.querySelector('.pu-count-toolbar');if(!row){row=ctNode('div','pu-count-toolbar');state.before(row);row.append(state);}const refresh=editor.querySelector('.app-refresh-button')||document.querySelector('#cityTableRefresh');if(refresh)row.append(refresh);const add=document.getElementById('cityTableAdd');if(add)row.insertBefore(add,refresh||null);const ack=document.getElementById('cityTableAckAll');const exports=document.getElementById('ctrExportControls');if(exports)row.append(exports);let download=editor.querySelector('.ii-table-export');if(!download){download=ctNode('button','btn main-btn ii-table-export','📥 Скачать Excel');download.type='button';download.onclick=()=>ctDownloadExcel(download);}download.hidden=!['acts','stock'].includes(ctPart);if(refresh&&refresh.parentNode===row)refresh.after(download);else row.append(download);if(ack)row.append(ack);puSyncTableLoader();rrReturnLayout_();}
 const puArticle=ctArticle;
 ctArticle=function(record,schema){const article=puArticle(record,schema),kind=puServiceKind(record,schema);if(ctPart==='acts'&&/^Сервис /.test(record.sheet)){
@@ -22196,12 +22303,11 @@ ctRenderActCounts=function(counts,loading=false){
  const row=ctNode('div','pu-repeat-counts');
  const active=ctPart==='acts'&&ctState.group==='service';
  const stats=active&&ctState.loaded?ctCountsFromSheets(ctState.sheets):counts?.service;
- for(const [key,label] of [...PU_REPEAT_CHOICES.slice(1),['provision',CT_SERVICE_PROVISION_CHOICE]]){
-  const provision=key==='provision',filter=provision?CT_SERVICE_PROVISION_FILTER:'Повторы',value=provision?'yes':key;
+ for(const [key,label] of CT_SERVICE_FILTER_OPTIONS){
+  const provision=key==='provision';
   const item=ctNode('div','pu-count-item');
   const button=puButton('',()=>{
-   ctFilters[filter]=ctFilters[filter]===value?'':value;
-   ctState.limit=50;
+   ctToggleServiceFilter(key);
    ctBuildFilters();
    ctRender();
   },'pu-repeat-circle');
@@ -22209,7 +22315,7 @@ ctRenderActCounts=function(counts,loading=false){
   button.disabled=!active||ctState.busy;
   button.title=label;
   button.setAttribute('aria-label',label);
-  button.setAttribute('aria-pressed',String(active&&ctFilters[filter]===value));
+  button.setAttribute('aria-pressed',String(active&&(ctFilters[CT_SERVICE_FILTER]||[]).includes(key)));
   button.dataset.puTone=key;
   item.append(button,ctNode('output','pu-count-value',Number.isFinite(total)?String(total):'—'));
   row.append(item);
