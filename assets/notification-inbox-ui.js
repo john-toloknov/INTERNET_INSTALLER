@@ -12,7 +12,8 @@
     if (text) node.textContent = text;
     return node;
   };
-  function account(user = typeof currentUser === 'undefined' ? null : currentUser) {
+  function account() {
+    const user = typeof currentUser === 'undefined' ? null : currentUser;
     if (!user?.dwLogin || !user.password || !user.district) return null;
     const config = typeof CITIES_CONFIG === 'undefined' ? null : CITIES_CONFIG[user.city];
     const endpoint = config?.reportsScriptUrl;
@@ -44,14 +45,7 @@
   let deviceStatus = 'pending';
   let observedAccount = null;
   let registrationRetry;
-  function ownerSession() {
-    return typeof employeeSessionContext === 'undefined' ? null : employeeSessionContext;
-  }
-  function deviceAccount() {
-    const session = ownerSession();
-    return session ? account(session.owner) : account();
-  }
-  function syncDevice(user = deviceAccount()) {
+  function syncDevice(user = account()) {
     if (!android) return Promise.resolve();
     const nextToken = token;
     deviceWork = deviceWork.catch(() => {}).then(async () => {
@@ -59,7 +53,7 @@
         await request(registered.user, 'unregister', { fcmToken: registered.token });
         registered = null;
       }
-      if (!user || deviceAccount()?.key !== user.key || !nextToken) return;
+      if (!user || account()?.key !== user.key || !nextToken) return;
       if (registered?.user.key === user.key && registered.token === nextToken) return;
       await request(user, 'register', { fcmToken: nextToken });
       registered = { user, token: nextToken };
@@ -67,7 +61,7 @@
     return deviceWork;
   }
   function observeAccount() {
-    const user = deviceAccount();
+    const user = account();
     const key = user?.key || null;
     if (!android || key === observedAccount) return;
     observedAccount = key;
@@ -85,8 +79,8 @@
     deviceStatus = status;
     if (status === 'ready' && typeof value === 'string' && value.length >= 80) token = value;
     if (status === 'unavailable') {
-      if (deviceAccount()) setTimeout(() => {
-        if (deviceAccount() && !document.hidden) window.prompt('ii-notification-device', '');
+      if (account()) setTimeout(() => {
+        if (account() && !document.hidden) window.prompt('ii-notification-device', '');
       }, 30000);
       return;
     }
@@ -105,7 +99,7 @@
     });
     window.addEventListener('pageshow', observeAccount);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && deviceAccount()) {
+      if (!document.hidden && account()) {
         window.prompt('ii-notification-device', '');
         void syncDevice().catch(scheduleRegistrationRetry);
       }
@@ -342,9 +336,9 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       loading = true;
       sync();
       try {
-        if (channel === 'android' && android && token && !ownerSession()) await syncDevice(user);
+        if (channel === 'android' && android && token) await syncDevice(user);
         const result = await request(user, 'set', { channel });
-        if (deviceAccount()?.key !== user.key) return;
+        if (account()?.key !== user.key) return;
         current = result.channel;
         if (dialog.open) showResult('Канал сохранён. Личные уведомления будут приходить в «' + labels[current] + '».');
       } catch (error) {
@@ -641,7 +635,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
   }
 
   function canShowPush() {
-    return !ownerSession() && !document.hidden && !document.documentElement.hasAttribute('data-ii-startup')
+    return !document.hidden && !document.documentElement.hasAttribute('data-ii-startup')
       && document.body.dataset.viewAuth !== 'true' && !!openInboxEntry;
   }
 
@@ -729,7 +723,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     renderInbox();
     try {
       const result = await request(user, 'inbox', focusId ? { focusId } : {}, controller.signal);
-      if (inbox !== session || deviceAccount()?.key !== user.key || revision !== session.revision) return;
+      if (inbox !== session || account()?.key !== user.key || revision !== session.revision) return;
       if (!Array.isArray(result.notifications)) throw new Error('Не удалось загрузить уведомления.');
       const focused = session.entries?.find(entry => String(entry.id) === session.focusedId);
       session.entries = focused && !result.notifications.some(entry => String(entry.id) === session.focusedId)
@@ -779,7 +773,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     const timeout = setTimeout(() => controller.abort(), 15_000);
     try {
       await request(user, 'read', { notificationId: id }, controller.signal);
-      if (inbox !== session || deviceAccount()?.key !== user.key) return;
+      if (inbox !== session || account()?.key !== user.key) return;
       changeInboxEntry(session, id, { read_at: Math.floor(Date.now() / 1000) });
     } catch (_) {
       // On failure the entry stays unread and the next opening may retry.
@@ -894,7 +888,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     const timeout = setTimeout(() => controller.abort(), 15_000);
     try {
       await request(user, 'dismiss', { notificationId: id }, controller.signal);
-      if (inbox !== session || deviceAccount()?.key !== user.key) return;
+      if (inbox !== session || account()?.key !== user.key) return;
       changeInboxEntry(session, id, null);
       await collapse();
       return true;
@@ -954,7 +948,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           { duration: inboxUndoMs, easing: 'linear', fill: 'forwards' });
       }
       timer = setTimeout(async () => {
-        if (inbox !== session || deviceAccount()?.key !== user.key || !card.isConnected) { restore(); return; }
+        if (inbox !== session || account()?.key !== user.key || !card.isConnected) { restore(); return; }
         stopTimer();
         card.dataset.deleteState = 'sending';
         countdown.textContent = 'Удаляем…';
@@ -1083,14 +1077,14 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       }, 100);
       pending.timer = setTimeout(async () => {
         clearInterval(pending.tick);
-        if (inbox !== session || deviceAccount()?.key !== user.key) return;
+        if (inbox !== session || account()?.key !== user.key) return;
         pending.sending = true;
         renderInbox();
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15_000);
         try {
           await request(user, 'dismissMany', {notificationIds: [...ids]}, controller.signal);
-          if (inbox !== session || deviceAccount()?.key !== user.key) return;
+          if (inbox !== session || account()?.key !== user.key) return;
           const entries = session.entries || [];
           session.unread = Math.max(0, session.unread - entries.filter(entry => ids.has(String(entry.id)) && !entry.read_at).length);
           session.entries = entries.filter(entry => !ids.has(String(entry.id)));
