@@ -4876,6 +4876,7 @@ html[data-app-layout] #screen-virtual-warehouse :is(#vsWarehouseSearch,.vs-toolb
  box-sizing:border-box;height:34px!important;min-height:34px!important;padding:4px 8px!important;
  font-size:12px!important;line-height:1.15!important
 }
+.vs-warehouse > .main-btn.vs-stock-edit-button{display:block;width:100%}.vs-warehouse > .main-btn.vs-stock-edit-button[hidden]{display:none!important}.vs-warehouse > .vs-finish-reserved{margin-top:12px}
 .vs-stock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
 .vs-stock-grid input{width:100%;box-sizing:border-box}.vs-stock-grid .tmr-field{min-width:0}
 .vs-available{display:block;font-size:11px;color:var(--text-secondary,var(--ui-fg-aaaaaa,#aaa));margin-top:4px}
@@ -19321,8 +19322,8 @@ const VS_FORM_IDS={heatShrinkSmall:'tr-heatShrinkSmall',heatShrinkLarge:'tr-heat
 const VS_PPR_IDS={heatShrinkSmall:'tr-pprheatShrinkSmall',heatShrinkLarge:'tr-pprheatShrinkLarge',clips:'tr-pprClipsQty',connectors:'tr-pprConnectorsQty',ties:'tr-pprClampsQty',tape:'tr-pprTapeQty',uy2:'tr-pprUy2',cc4025:'tr-pprCc4025',cc6040:'tr-pprCc6040',dowels:'tr-pprDowels'};
 let vsScreenState={busy:false,warehouses:[],manager:false,owner:'',requestId:null},vsReportStock=null;
 function vsManagerAllowed(){return ['Супервайзер','Старший Техник','Владелец'].includes(currentUser?.role);}
-async function vsApi(operation,fields={}){const user=currentUser,owner=managementOwnerKey(),url=CITIES_CONFIG[user?.city]?.reportsScriptUrl;if(!user||!isConfiguredCityUrl(url))throw new Error('Не настроен скрипт участка');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'virtualWarehouse',operation,city:user.city,actorLogin:user.dwLogin,actorPassword:user.password,...fields}),mode:'cors',credentials:'omit',redirect:'follow',cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(data.status!=='success'){const e=new Error(data.message||'Не удалось прочитать склад');e.confirmed=true;throw e;}return data;}finally{clearTimeout(timer);}}
-function vsRenderConsumables(list,materials){const materialOrder=II_TMR_MATERIAL_KEYS,positive=(materials||[]).filter(m=>m.quantity>0).sort((a,b)=>{const x=materialOrder.indexOf(a.key),y=materialOrder.indexOf(b.key);return (x<0?999:x)-(y<0?999:y);}),group=actDebtsNode('section','act-debts-group vs-consumables'),title=actDebtsNode('div','act-debts-group-title','Расходные материалы');title.append(actDebtsNode('span','',positive.length));group.append(title);for(const m of positive){const card=actDebtsNode('div','vs-material-card'),name=actDebtsNode('span','',m.name),amount=actDebtsNode('strong','',m.quantity+' '+m.unit);card.append(name,amount,iiAssetInfo_(m.name||m.key));if(m.min&&m.available<m.min){card.classList.add('vs-low');card.append(actDebtsNode('small','','На исходе · минимум '+m.min+' '+m.unit));}if(m.reserved)card.append(actDebtsNode('small','','Доступно '+m.available+' · ожидает списания '+m.reserved));group.append(card);}if(!positive.length)group.append(actDebtsNode('div','hours-empty','Расходных материалов в наличии нет'));const previous=list.querySelector(':scope > .vs-consumables');if(previous)previous.replaceWith(group);else list.append(group);return positive.length;}
+async function vsApi(operation,fields={},timeout=45000){const user=currentUser,owner=managementOwnerKey(),url=CITIES_CONFIG[user?.city]?.reportsScriptUrl;if(!user||!isConfiguredCityUrl(url))throw new Error('Не настроен скрипт участка');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const response=await districtFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'virtualWarehouse',operation,city:user.city,actorLogin:user.dwLogin,actorPassword:user.password,...fields}),mode:'cors',credentials:'omit',redirect:'follow',cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(owner!==managementOwnerKey())throw new Error('Сеанс изменился');if(data.status!=='success'){const e=new Error(data.message||'Не удалось прочитать склад');e.confirmed=data.retryable!==true;throw e;}return data;}finally{clearTimeout(timer);}}
+function vsRenderConsumables(list,materials){const materialOrder=II_TMR_MATERIAL_KEYS,positive=(materials||[]).filter(m=>m.quantity>0||m.reserved>0).sort((a,b)=>{const x=materialOrder.indexOf(a.key),y=materialOrder.indexOf(b.key);return (x<0?999:x)-(y<0?999:y);}),group=actDebtsNode('section','act-debts-group vs-consumables'),title=actDebtsNode('div','act-debts-group-title','Расходные материалы');title.append(actDebtsNode('span','',positive.length));group.append(title);for(const m of positive){const card=actDebtsNode('div','vs-material-card'),name=actDebtsNode('span','',m.name),amount=actDebtsNode('strong','',m.quantity+' '+m.unit);card.append(name,amount,iiAssetInfo_(m.name||m.key));if(m.min&&m.available<m.min){card.classList.add('vs-low');card.append(actDebtsNode('small','','На исходе · минимум '+m.min+' '+m.unit));}if(m.reserved)card.append(actDebtsNode('small','','Доступно '+m.available+' · ожидает списания '+m.reserved));group.append(card);}if(!positive.length)group.append(actDebtsNode('div','hours-empty','Расходных материалов в наличии нет'));const previous=list.querySelector(':scope > .vs-consumables');if(previous)previous.replaceWith(group);else list.append(group);return positive.length;}
 function vsMountScreen(){if(document.getElementById('screen-virtual-warehouse'))return;const screen=ctNode('div','app-screen uniform-screen');screen.id='screen-virtual-warehouse';screen.append(ctNode('h2','','📦 Виртуальные склады участка'));const card=ctNode('div','card'),toolbar=ctNode('div','vs-toolbar'),search=ctNode('input');search.type='search';search.placeholder='Поиск по сотруднику или номеру склада';search.id='vsWarehouseSearch';search.oninput=vsRenderWarehouses;const refresh=ctNode('button','btn action-btn app-refresh-button','🔄 Обновить');refresh.type='button';refresh.onclick=vsLoadWarehouses;toolbar.append(search,refresh);const state=ctNode('p');state.id='vsWarehouseState';state.setAttribute('aria-live','polite');const list=ctNode('div');list.id='vsWarehouseList';const nav=ctNode('div','common-nav-row'),back=ctNode('button','btn danger-btn','🔙 Назад'),home=ctNode('button','btn danger-btn','🔚 Главное меню');back.onclick=()=>switchScreen('screen-main');home.onclick=()=>switchScreen('screen-main');nav.append(back,home);card.append(toolbar,state,list,nav);screen.append(card);document.getElementById('screen-admin-table-home').parentNode.append(screen);}
 async function openVirtualWarehouse(){if(!vsManagerAllowed()){showBeelineModal('Доступ ограничен','Раздел доступен супервайзеру и старшему технику своего участка.','🔒');return;}vsMountScreen();switchScreen('screen-virtual-warehouse');if(vsScreenState.owner!==tmrOwner()||vsScreenState.dirty)await vsLoadWarehouses();}
 function vsMessage(text,loading=false){const el=document.getElementById('vsWarehouseState');if(!el)return;el.replaceChildren();el.classList.toggle('vs-message-loading',!!loading);el.setAttribute('aria-busy',String(!!loading));if(loading)el.append(pwHourglass());el.append(document.createTextNode(text));}
@@ -19330,11 +19331,94 @@ async function vsLoadWarehouses(){
  const owner=tmrOwner();
  if(vsScreenState.owner!==owner){vsScreenState={busy:false,warehouses:[],manager:false,owner,requestId:null,dirty:true};vsRenderWarehouses();}
  if(vsScreenState.busy)return;const state=vsScreenState,revision=state.revision||0;state.busy=true;vsMessage('Загружаем остатки участка…',true);
- try{const data=await vsApi('list',{includeEquipment:true});if(owner!==tmrOwner()||state!==vsScreenState)return;const outdated=!Array.isArray(data.catalog)||!hsUiHeatFields_().every(f=>data.catalog.some(m=>m.key===f[0]));state.warehouses=data.warehouses.map(w=>outdated?{...w,canAdjust:false,editBlockedReason:'Приложение подключено к прежней версии скрипта участка. Нужна публикация обновления.'}:w);state.manager=data.manager;state.dirty=(state.revision||0)!==revision;vsRenderWarehouses();vsMessage('Складов: '+data.warehouses.length+' · нулевые позиции доступны при редактировании'+(data.warning?' · '+data.warning:outdated?' · Приложение подключено к прежней версии скрипта участка. Нужна публикация обновления.':''));}
+ try{const data=await vsApi('list',{includeEquipment:true});if(owner!==tmrOwner()||state!==vsScreenState)return;const outdated=!Array.isArray(data.catalog)||!hsUiHeatFields_().every(f=>data.catalog.some(m=>m.key===f[0]));state.warehouses=data.warehouses.map(w=>outdated?{...w,canAdjust:false,editBlockedReason:'Приложение подключено к прежней версии скрипта участка. Нужна публикация обновления.'}:w);state.manager=data.manager;state.reserveCompletion=data.reserveCompletion===true;state.dirty=(state.revision||0)!==revision;vsRenderWarehouses();vsMessage('Складов: '+data.warehouses.length+' · нулевые позиции доступны при редактировании'+(data.warning?' · '+data.warning:outdated?' · Приложение подключено к прежней версии скрипта участка. Нужна публикация обновления.':''));}
  catch(e){if(owner===tmrOwner()&&state===vsScreenState)vsMessage('⚠️ '+e.message);}
  finally{state.busy=false;}
 }
-function vsRenderWarehouses(){const list=document.getElementById('vsWarehouseList');if(!list)return;list.replaceChildren();const query=(document.getElementById('vsWarehouseSearch').value||'').toLocaleLowerCase('ru');for(const w of vsScreenState.warehouses.filter(w=>(w.name+' '+w.warehouse).toLocaleLowerCase('ru').includes(query))){const card=ctNode('details','tmr-record vs-warehouse'),summary=ctNode('summary');summary.append(ctNode('strong','',w.name),ctNode('span','dropdown-arrow','▼'));card.append(summary,ctNode('p','tmr-summary','Состояние: '+w.state));const equipment=ctNode('div','ii-warehouse-columns');iiRenderEquipmentGroups(equipment,w.items||[]);vsRenderConsumables(equipment,w.materials||[]);card.append(equipment);const edit=ctNode('button','btn main-btn vs-stock-edit-button','✏️ Изменить остатки');edit.type='button';edit.disabled=!vsScreenState.manager||w.state!=='Активен'||w.canAdjust===false;const reason=w.editBlockedReason||(w.state==='Архив'?'Архивный склад доступен только для просмотра.':w.state!=='Активен'?'Склад пока недоступен для изменения.':'Изменение остатков доступно руководству участка.');if(edit.disabled){edit.title=reason;edit.setAttribute('aria-disabled','true');card.append(ctNode('p','vs-edit-blocked',reason));}edit.onclick=()=>vsEditWarehouse(card,w,edit);card.append(edit);vsAddCloseButton(card,w);list.append(card);}if(!list.children.length)list.append(ctNode('p','tmr-empty','Склады не найдены'));}
+function vsRenderWarehouses(){const list=document.getElementById('vsWarehouseList');if(!list)return;list.replaceChildren();const query=(document.getElementById('vsWarehouseSearch').value||'').toLocaleLowerCase('ru');for(const w of vsScreenState.warehouses.filter(w=>(w.name+' '+w.warehouse).toLocaleLowerCase('ru').includes(query))){const card=ctNode('details','tmr-record vs-warehouse'),summary=ctNode('summary');card.dataset.warehouseLogin=w.login;summary.append(ctNode('strong','',w.name),ctNode('span','dropdown-arrow','▼'));card.append(summary,ctNode('p','tmr-summary','Состояние: '+w.state));const equipment=ctNode('div','ii-warehouse-columns');iiRenderEquipmentGroups(equipment,w.items||[]);vsRenderConsumables(equipment,w.materials||[]);card.append(equipment);const edit=ctNode('button','btn main-btn vs-stock-edit-button','✏️ Изменить остатки');edit.type='button';edit.disabled=!vsScreenState.manager||w.state!=='Активен'||w.canAdjust===false;const reason=w.editBlockedReason||(w.state==='Архив'?'Архивный склад доступен только для просмотра.':w.state!=='Активен'?'Склад пока недоступен для изменения.':'Изменение остатков доступно руководству участка.');if(edit.disabled){edit.title=reason;edit.setAttribute('aria-disabled','true');card.append(ctNode('p','vs-edit-blocked',reason));}edit.onclick=()=>vsEditWarehouse(card,w,edit);card.append(edit);vsAddReserveButton(card,w,edit);vsAddCloseButton(card,w);list.append(card);}if(!list.children.length)list.append(ctNode('p','tmr-empty','Склады не найдены'));}
+function vsAddReserveButton(card,w,edit){
+ if(!vsScreenState.reserveCompletion||edit.disabled||!(w.materials||[]).some(m=>m.reserved>0))return;
+ const button=ctNode('button','btn main-btn vs-stock-edit-button vs-finish-reserved','✅ Завершить списания');
+ button.type='button';
+ button.onclick=()=>vsPreviewReserved(w,button);
+ card.append(button);
+}
+async function vsPreviewReserved(w,button){
+ const owner=tmrOwner(),state=vsScreenState;
+ const current=()=>owner===tmrOwner()&&state===vsScreenState;
+ if(button.disabled||state.busy)return;
+ button.disabled=true;
+ try{
+  const preview=await vsApi('finishReservedPreview',{login:w.login},120000);
+  if(!current()||!button.isConnected||button.hidden)return;
+  if(!preview.reports.length){
+   state.dirty=true;
+   await vsLoadWarehouses();
+   if(current())showBeelineModal('Списания','Резервов по этому складу больше нет.','✅');
+   return;
+  }
+  const body=ctNode('div'),status=ctNode('p');
+  status.setAttribute('aria-live','polite');
+  body.append(ctNode('p','',preview.name));
+  const reports=ctNode('ul');
+  for(const report of preview.reports){
+   const reference=report.reference&&report.reference!=='0'?' · '+report.reference:'';
+   const item=ctNode('li','');
+   item.append(ctNode('strong','',report.sheet+' · '+vsClosureDate(report.day)+reference));
+   if(report.materials.length)item.append(ctNode('div','',report.materials.map(m=>m.name+' — '+m.quantity+' '+m.unit).join(', ')));
+   if(report.blocked)item.append(ctNode('div','','⚠️ '+report.blocked));
+   else if(report.posted)item.append(ctNode('div','','Списание уже в журнале. Будет снят резерв.'));
+   reports.append(item);
+  }
+  body.append(reports,status);
+  const actions=ctNode('div','common-nav-row');
+  const cancel=ctNode('button','btn danger-btn','Отмена');
+  cancel.type='button';
+  cancel.onclick=closeBeelineModal;
+  actions.append(cancel);
+  if(preview.count){
+   const confirm=ctNode('button','btn main-btn','✅ Завершить списания');
+   confirm.type='button';
+   const request={login:w.login,version:preview.version,requestId:ctRequestId()};
+   confirm.onclick=async()=>{
+    if(!current()||state.busy||confirm.disabled)return;
+    state.busy=true;
+    confirm.disabled=cancel.disabled=true;
+    status.textContent='Сохраняем списания…';
+    try{
+     const result=await vsApi('finishReserved',request,160000);
+     if(!current())return;
+     state.warehouses=state.warehouses.map(old=>old.login===w.login?{...old,...result.warehouse}:old);
+     retHubState.loadedAt=0;
+     invalidateEquipmentSnapshots();
+     vsRenderWarehouses();
+     const card=Array.from(document.querySelectorAll('#vsWarehouseList > details')).find(node=>node.dataset.warehouseLogin===w.login);
+     if(card)card.open=true;
+     confirm.textContent='Готово';
+     cancel.textContent='Закрыть';
+     status.textContent='✅ Завершено списаний по отчётам — '+result.completed;
+     vsMessage(status.textContent);
+    }catch(error){
+     if(!current())return;
+     status.textContent='⚠️ '+(error.confirmed?error.message:'Ответ задерживается. Повторите проверку того же списания.');
+     if(!error.confirmed){
+      confirm.textContent='↻ Повторить проверку';
+      confirm.disabled=false;
+     }
+    }finally{
+     state.busy=false;
+     cancel.disabled=false;
+    }
+   };
+   actions.append(confirm);
+  }
+  showBeelineModalNode('Завершить списания?',body,'📦',actions);
+ }catch(error){
+  if(current())showBeelineModal('Списания',error.confirmed?error.message:'Не удалось загрузить список списаний. Откройте его ещё раз.','⚠️');
+ }finally{
+  button.disabled=false;
+ }
+}
 function vsClosureDate(day){return String(day).split('-').reverse().join('.');}
 function vsAddCloseButton(card,w){
  if(!w.closure||w.closure.closed)return;
@@ -19395,7 +19479,7 @@ async function vsPreviewClosure(w,button){
   button.disabled=false;
  }
 }
-function vsEditWarehouse(card,w,edit){if(!vsScreenState.manager||w.state!=='Активен'||w.canAdjust===false){vsMessage('ℹ️ '+(w.editBlockedReason||'Склад недоступен для изменения.'));return;}edit.hidden=true;const form=ctNode('form','vs-stock-edit'),grid=ctNode('div','tmr-grid tmr-request-grid vs-stock-grid'),inputs={},materialOrder=iiTmrMaterialFields().map(field=>field[0]);for(const m of [...w.materials].sort((a,b)=>{const aIndex=materialOrder.indexOf(a.key),bIndex=materialOrder.indexOf(b.key);return (aIndex<0?materialOrder.length:aIndex)-(bIndex<0?materialOrder.length:bIndex);})){const field=tmrField((TMR_UI_FIELDS.find(f=>f[0]===m.key)?.[1]||m.name)+' · '+m.unit,m.quantity),input=field.input;input.type='number';input.inputMode='numeric';input.min=String(m.reserved||0);input.step='1';input.required=false;input.placeholder='0';input.title='Пустое поле сохраняет прежний остаток';inputs[m.key]=input;grid.append(field.wrap);}const actions=ctNode('div','vs-toolbar'),save=ctNode('button','btn main-btn','💾 Сохранить остатки'),cancel=ctNode('button','btn danger-btn','Отмена');save.type='submit';cancel.type='button';cancel.onclick=()=>{form.remove();edit.hidden=false;};actions.append(save,cancel);form.append(grid,actions);let pending=null;form.onsubmit=async e=>{e.preventDefault();if(vsScreenState.busy)return;try{const quantities=Object.fromEntries(w.materials.map(m=>[m.key,inputs[m.key].value.trim()===''?m.quantity:Number(inputs[m.key].value)]));for(const m of w.materials)if(!Number.isSafeInteger(quantities[m.key])||quantities[m.key]<m.reserved)throw new Error(m.name+': целое количество, не меньше резерва '+m.reserved);if(!pending)pending={login:w.login,version:w.version,quantities,requestId:ctRequestId()};vsScreenState.busy=true;save.disabled=cancel.disabled=true;vsMessage('Сохраняем остатки…',true);const data=await vsApi('adjust',pending);pending=null;vsScreenState.warehouses=vsScreenState.warehouses.map(old=>old.login===w.login?{...old,...data.warehouse}:old);retHubState.loadedAt=0;invalidateEquipmentSnapshots();vsRenderWarehouses();vsMessage('✅ Остатки сохранены');}catch(e){if(e.confirmed)pending=null;vsMessage('⚠️ '+e.message);save.disabled=cancel.disabled=false;}finally{vsScreenState.busy=false;}};card.append(form);}
+function vsEditWarehouse(card,w,edit){if(!vsScreenState.manager||w.state!=='Активен'||w.canAdjust===false){vsMessage('ℹ️ '+(w.editBlockedReason||'Склад недоступен для изменения.'));return;}edit.hidden=true;const reserve=card.querySelector(':scope > .vs-finish-reserved');if(reserve)reserve.hidden=true;const form=ctNode('form','vs-stock-edit'),grid=ctNode('div','tmr-grid tmr-request-grid vs-stock-grid'),inputs={},materialOrder=iiTmrMaterialFields().map(field=>field[0]);for(const m of [...w.materials].sort((a,b)=>{const aIndex=materialOrder.indexOf(a.key),bIndex=materialOrder.indexOf(b.key);return (aIndex<0?materialOrder.length:aIndex)-(bIndex<0?materialOrder.length:bIndex);})){const field=tmrField((TMR_UI_FIELDS.find(f=>f[0]===m.key)?.[1]||m.name)+' · '+m.unit,m.quantity),input=field.input;input.type='number';input.inputMode='numeric';input.min=String(m.reserved||0);input.step='1';input.required=false;input.placeholder='0';input.title='Пустое поле сохраняет прежний остаток';inputs[m.key]=input;grid.append(field.wrap);}const actions=ctNode('div','vs-toolbar'),save=ctNode('button','btn main-btn','💾 Сохранить остатки'),cancel=ctNode('button','btn danger-btn','Отмена');save.type='submit';cancel.type='button';cancel.onclick=()=>{form.remove();edit.hidden=false;if(reserve)reserve.hidden=false;};actions.append(save,cancel);form.append(grid,actions);let pending=null;form.onsubmit=async e=>{e.preventDefault();if(vsScreenState.busy)return;try{const quantities=Object.fromEntries(w.materials.map(m=>[m.key,inputs[m.key].value.trim()===''?m.quantity:Number(inputs[m.key].value)]));for(const m of w.materials)if(!Number.isSafeInteger(quantities[m.key])||quantities[m.key]<m.reserved)throw new Error(m.name+': целое количество, не меньше резерва '+m.reserved);if(!pending)pending={login:w.login,version:w.version,quantities,requestId:ctRequestId()};vsScreenState.busy=true;save.disabled=cancel.disabled=true;vsMessage('Сохраняем остатки…',true);const data=await vsApi('adjust',pending);pending=null;vsScreenState.warehouses=vsScreenState.warehouses.map(old=>old.login===w.login?{...old,...data.warehouse}:old);retHubState.loadedAt=0;invalidateEquipmentSnapshots();vsRenderWarehouses();vsMessage('✅ Остатки сохранены');}catch(e){if(e.confirmed)pending=null;vsMessage('⚠️ '+e.message);save.disabled=cancel.disabled=false;}finally{vsScreenState.busy=false;}};card.append(form);}
 function vsClientMap(type){if(type.startsWith('Демонтаж'))return {};const map={},base=type.startsWith('ППР')?8:9;['clips','connectors','ties','tape','uy2'].forEach((k,i)=>map[k]=base+i);if(type.startsWith('ППР'))Object.assign(map,{cc4025:13,cc6040:14,dowels:15});else if(type.endsWith('GPON')){const start=type.startsWith('Переезд')?17:35;['cc2010','cc1015','extCorner','intCorner','turnCorner','tail','dowels','ftthClip','wallIn','optMeters','optCount','soc','fast','kdzs','adapter'].forEach((k,i)=>{if(k!=='optCount')map[k]=start+i;});}return map;}
 function vsReportBuilt(type){return type.includes('ППР')?buildPprReportRow():buildStandardReportRow(type,getReportFormValues());}
 function vsPendingKey(){return 'vs_report_pending_'+managementOwnerKey();}
