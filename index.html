@@ -3316,8 +3316,8 @@ html[data-app-layout] #screen-my-equipment .act-debts-toolbar>.app-refresh-butto
 </style>
 <style id="managementStatusPolish">
 /* Статусы руководства: яркие плашки с чёрными подписями в обеих темах. */
-#screen-management-debts .city-debt-badge:not(.is-clear){background:#ff3038!important;color:#000!important;font-weight:700}
-#screen-management-debts .act-debts-status{background:#ff3038!important;color:#000!important;border-radius:8px;padding:5px 9px;font-weight:700}
+ :is(#screen-management-debts,#beelineModal .rr-debt-list,#beelineModal #managementDeliveryBody[data-kind=debts]) .city-debt-badge:not(.is-clear){background:#ff3038!important;color:#000!important;font-weight:700}
+:is(#screen-management-debts,#beelineModal .rr-debt-list,#beelineModal #managementDeliveryBody[data-kind=debts]) .act-debts-status{background:#ff3038!important;color:#000!important;border-radius:8px;padding:5px 9px;font-weight:700}
 #screen-admin-returns .ctr-equipment-status:is([data-status="Брак"],[data-status="Рефарб"]){color:#000!important;padding:4px 8px;border-radius:7px;font-weight:700;display:inline-block}
 #screen-admin-returns .ctr-equipment-status[data-status="Брак"]{background:#ff3038!important}
 #screen-admin-returns .ctr-equipment-status[data-status="Рефарб"]{background:#b7ed55!important}
@@ -3981,7 +3981,7 @@ html[data-app-layout] #cityTableEditor[data-ct-part=stock] .ct-record-controls>[
 }
 .ct-act-selection{display:grid!important;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px!important}.ct-act-selection>.btn{width:100%!important;min-width:0!important;min-height:40px!important;margin:0!important;padding:8px!important;box-sizing:border-box!important;white-space:nowrap}.ct-act-selection>strong{align-self:center}html[data-app-layout=desktop] .ct-act-selection.ct-delete-only{grid-template-columns:auto repeat(2,minmax(0,1fr))}@media (max-width:700px){.ct-act-selection{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ct-act-selection>strong{grid-column:1/-1}.ct-act-selection>.btn{font-size:11px!important}.pu-repeat-counts{gap:9px}}
 #screen-management-debts .pu-debt-actions{display:flex!important;align-items:center;gap:8px;flex-wrap:nowrap;max-width:100%}
-#screen-management-debts .pu-debt-actions>.city-debt-badge,#screen-management-debts .pu-debt-actions>.pu-debt-send{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:28px!important;height:28px!important;box-sizing:border-box!important;padding:4px 8px!important;margin:0!important;font:700 12px/18px Arial,sans-serif!important;white-space:nowrap;border-radius:8px!important}
+#screen-management-debts .city-debt-identity>.city-debt-badge{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:28px!important;height:28px!important;box-sizing:border-box!important;padding:4px 8px!important;margin:0!important;font:700 12px/18px Arial,sans-serif!important;white-space:nowrap;border-radius:8px!important}
 #cityTableEditor .pu-count-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center!important;gap:8px!important;width:100%;box-sizing:border-box}
 #cityTableEditor .pu-count-toolbar>#cityTableState{min-width:0;line-height:1.4;margin:0!important}
 #cityTableEditor .pu-count-toolbar>.btn{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;box-sizing:border-box!important;padding:6px 10px!important;margin:0!important;font-size:12px!important;line-height:20px!important;white-space:nowrap}
@@ -4052,13 +4052,13 @@ html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns]>.pu-count-to
 html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns]>.pu-count-toolbar>#ctrExportControls{grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
 html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns] #ctrExportControls>.rr-download{grid-column:1/-1!important}
 #cityTableEditor[data-ct-part=returns] #ctrExportControls>:is(.rc-checklist-download,.rr-download)[aria-busy=true]{background:#70787f!important;border-color:#70787f!important;color:#fff!important;opacity:1!important;cursor:wait!important;gap:8px;box-shadow:none!important}
-html[data-app-layout] #beelineModal:has(.rr-preview,#managementDeliveryBody[data-returns]) .beeline-modal-card{
+html[data-app-layout] #beelineModal:has(.rr-preview,.rr-notice-pending,#managementDeliveryBody[data-recipients]) .beeline-modal-card{
  display:flex;flex-direction:column;overflow:hidden;
 }
-#beelineModal:has(.rr-preview,#managementDeliveryBody[data-returns]) #beelineModalText{
+#beelineModal:has(.rr-preview,.rr-notice-pending,#managementDeliveryBody[data-recipients]) #beelineModalText{
  min-height:0;overflow:auto;padding-right:8px;scrollbar-gutter:stable;text-align:left;
 }
-#beelineModal:has(.rr-preview,#managementDeliveryBody[data-returns]) #beelineModalButtons{flex:none}
+#beelineModal:has(.rr-preview,.rr-notice-pending,#managementDeliveryBody[data-recipients]) #beelineModalButtons{flex:none}
 .rr-preview-person,.rr-delivery-person{
  position:relative;padding:7px 9px;margin-top:7px;border:1px solid var(--card-border);
  border-radius:10px;background:var(--surface-dark);text-align:left;
@@ -4072,24 +4072,59 @@ html[data-app-layout] #beelineModal:has(.rr-preview,#managementDeliveryBody[data
 .rr-preview-person summary::marker{content:''}
 .rr-preview-person details[open] summary .dropdown-arrow{transform:rotate(180deg)}
 .rr-preview-person details p{margin:5px 0 1px;font-size:12px;overflow-wrap:anywhere}
-.rr-preview-actions,.management-delivery-actions:has(.rr-status-close){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.rr-preview-actions>.btn,.management-delivery-actions:has(.rr-status-close)>.btn{width:100%;margin:0!important}
+/* Shared, compact actions for both existing mass-notification dialogs. */
+#beelineModal:not(.rp-viewer-modal) #beelineModalButtons>:is(.rr-preview-actions,.management-delivery-actions){
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;
+ width:100%!important;max-width:308px!important;margin:0 auto!important;align-items:center;
+}
+#beelineModal:not(.rp-viewer-modal) #beelineModalButtons>:is(.rr-preview-actions,.management-delivery-actions):has(>.btn:only-child){grid-template-columns:minmax(0,1fr);max-width:148px!important}
+#beelineModal:not(.rp-viewer-modal) #beelineModalButtons>:is(.rr-preview-actions,.management-delivery-actions)>.btn{
+ width:100%!important;max-width:none!important;height:34px!important;min-height:34px!important;max-height:34px!important;
+ min-width:0!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;box-sizing:border-box!important;margin:0!important;
+}
 .rr-selection-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rr-selection-row .rr-selection-total{font-size:12px;line-height:1.25;margin:0;font-weight:600}
 .rr-selection-row>.btn{flex:none;width:auto!important;margin:0!important}
+.rr-notice-history{height:34px!important;min-height:34px!important;width:auto!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;margin:0 0 8px!important}
 .rr-delivery-person{display:flex;flex-direction:column;gap:3px}
 .rr-delivery-person>strong{font-size:13px;overflow-wrap:anywhere}
-.rr-delivery-person-meta{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px}
-.rr-delivery-reason{color:var(--danger);overflow-wrap:anywhere;margin:4px 0 0}
-#managementDeliveryBody[data-returns] .management-delivery-grid{
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+.rr-delivery-person-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;min-width:0}
+.rr-delivery-reason{color:var(--danger);overflow-wrap:anywhere;margin:4px 0 0;font-size:12px}
+.rr-notice-channel{display:inline-flex!important;align-items:center;flex:none;line-height:1;gap:4px}
+.rr-notice-channel :is(img,svg){display:block;flex:none;width:1em!important;height:1em!important;max-width:1em!important;max-height:1em!important;object-fit:contain;font-size:16px}
+.rr-notice-name{display:flex!important;flex-flow:row wrap!important;align-items:center;gap:6px}
+.rr-notice-name strong{min-width:0;overflow-wrap:anywhere}
+.rr-notice-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:9px 10px;min-width:0}
+.rr-notice-summary::-webkit-details-marker{display:none}
+.rr-notice-summary .city-debt-identity{gap:5px}
+.rr-status-person.rr-delivery-person{padding:0;gap:0}
+.rr-status-person[open]>.rr-notice-summary>.act-debts-arrow{transform:rotate(180deg)}
+.rr-status-person[hidden]{display:none!important}
+.rr-status-person>.city-debt-person-body{padding:0 10px 10px}
+.rr-status-person .rr-delivery-reason{padding:0 10px 10px;margin:0}
+.rr-delivery-people{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rr-delivery-people h4{margin:4px 0}
+.rr-delivery-people .rr-status-person{margin:0}
+.rr-debt-list .rr-preview-person{padding:0;overflow:hidden}
+.rr-debt-list .rr-person-option{padding:9px 36px 9px 10px!important;align-items:center}
+.rr-debt-list .rr-person-option>.city-debt-identity{gap:5px}
+.rr-debt-list .rr-person-option .city-debt-name{font-size:15px;line-height:1.5}
+.rr-debt-list .rr-preview-person>.rr-delivery-reason{padding:0 10px 8px}
+.rr-debt-list .rr-preview-person>.rr-debt-details>summary{top:9px;right:7px}
+.rr-debt-list .rr-debt-details>.city-debt-person-body{padding:0 10px 10px}
+.rr-debt-list .rr-debt-details .act-debts-entry summary{position:static;display:block;width:auto;height:auto;top:auto;right:auto;padding:15px 15px 0}
+.rr-debt-list .rr-debt-details .act-debts-entry .act-debts-meta{flex-wrap:wrap}
+.rr-debt-list .rr-person-option .city-debt-badge{display:inline-flex!important;align-self:flex-start;min-height:28px;box-sizing:border-box;font:700 12px/18px Arial,sans-serif!important;padding:4px 8px;border-radius:8px}
+.rr-delivery-people .rr-notice-summary .city-debt-badge{display:inline-flex;align-items:center;min-height:28px;padding:4px 8px;font:700 12px/18px Arial,sans-serif;box-sizing:border-box}
+#managementDeliveryBody[data-recipients] .management-delivery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#managementDeliveryBody[data-recipients] .management-delivery-item{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ min-height:42px;padding:5px 4px;box-sizing:border-box;font-size:clamp(9px,2.8vw,12px);color:var(--text-main);text-align:center;
 }
-#managementDeliveryBody[data-returns] .management-delivery-item{
- display:flex;align-items:center;justify-content:space-between;gap:4px;
- min-height:34px;padding:4px 5px;box-sizing:border-box;font-size:clamp(9px,2.5vw,12px);
-}
-#managementDeliveryBody[data-returns] .management-delivery-item>span{min-width:0;line-height:1.1;overflow-wrap:anywhere}
-#managementDeliveryBody[data-returns] .management-delivery-item>strong{font-size:12px;line-height:1;flex:none}
+#managementDeliveryBody[data-recipients] button.management-delivery-item{cursor:pointer;width:100%;margin:0;font-family:inherit}
+#managementDeliveryBody[data-recipients] button.management-delivery-item[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#managementDeliveryBody[data-recipients] .management-delivery-item>span{min-width:0;line-height:1.15;overflow-wrap:anywhere}
+#managementDeliveryBody[data-recipients] .management-delivery-item>strong{font-size:14px;line-height:1;flex:none}
 html[data-app-layout] #cityTableEditor[data-ct-part=returns]>.pu-count-toolbar .ctr-export-months>.dropdown-select-btn{padding-inline:12px!important;justify-content:space-between;text-align:left}
 #cityTableEditor[data-ct-part=returns] .ctr-export-months>.dropdown-select-btn>.dropdown-arrow{position:static!important;margin:0!important;flex-shrink:0}
 html[data-app-layout=mobile] #cityTableEditor[data-ct-part=returns] .ctr-export-months>.dropdown-select-btn>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -17032,25 +17067,67 @@ function managementCount(value){const n=Number(value);return Number.isFinite(n)&
 // Показывает руководство доставка.
 function renderManagementDelivery(delivery,error=''){
  const root=document.getElementById('managementDeliveryBody');if(!root)return;
+ const scrollHost=document.getElementById('beelineModalText'),scroll=scrollHost?.scrollTop||0;
+ if(root.querySelector('.rr-status-person')){
+  root._openPeople=new Set([...root.querySelectorAll('.rr-status-person[open]')].map(el=>el.dataset.personKey));
+  root._openActs=new Set([...root.querySelectorAll('.rr-status-person .act-debts-entry[open]')].map(el=>el.closest('.rr-status-person').dataset.personKey+'|'+el.dataset.noticeItemKey));
+ }
  root.replaceChildren();
  const summary=document.createElement('p');summary.className='management-delivery-summary';summary.textContent=managementDeliverySummary;root.appendChild(summary);
  const phase=document.createElement('p');phase.className='management-delivery-phase';phase.setAttribute('role','status');phase.setAttribute('aria-live','polite');
- if(!delivery){phase.textContent='⏳ Проверяем доставку…';root.appendChild(phase);}
+ const kind=delivery?.kind||(managementDeliverySummary.startsWith('Возврат оборудования ·')?'returns':managementDeliverySummary.startsWith('Долги по актам ·')?'debts':'');
+ root.dataset.kind=kind;root.toggleAttribute('data-recipients',!!kind);root.toggleAttribute('data-returns',kind==='returns');
+ if(!delivery){phase.textContent='⏳ Проверяем отправку…';root.appendChild(phase);}
  else{
   const pending=managementCount(delivery.pending),problems=managementCount(delivery.failed)+managementCount(delivery.skipped)+managementCount(delivery.unknown);
-  phase.textContent=pending?'⏳ Отправка продолжается…':problems?'⚠️ Обработка завершена. Доставлены не все сообщения.':managementCount(delivery.total)?'✅ Все сообщения отправлены':'ℹ️ Нет сообщений для отправки';
-  root.appendChild(phase);
-  root.toggleAttribute('data-returns',managementDeliverySummary.startsWith('Возврат оборудования ·'));
-  const grid=document.createElement('div');grid.className='management-delivery-grid';
-  [['📨','Сообщений','total'],['✅','Отправлено','sent'],['⏳','В очереди','pending'],['❌','Ошибок','failed'],['👤',Array.isArray(delivery.people)?'Пропущено':'Без Telegram ID','skipped'],['🔎','Требуют проверки','unknown']].forEach(([icon,label,key])=>{
-   const card=document.createElement('div');card.className='management-delivery-item';
-   const name=document.createElement('span');name.textContent=icon+' '+label;
-   const number=document.createElement('strong');number.textContent=String(managementCount(delivery[key]));card.append(name,number);grid.appendChild(card);
-  });root.appendChild(grid);
-  const hint=document.createElement('p');hint.className='management-delivery-hint';hint.textContent=pending?'Можно закрыть окно: отправка продолжится. Результат доступен по кнопке «Статус рассылки».':problems?'Ошибки отправки записаны в листе «Уведомления — задания», столбец «Ошибка». Получателям без Telegram ID нужно заполнить ID в списке сотрудников.':'Telegram подтвердил отправку. Закрытые окна не останавливают доставку.';root.appendChild(hint);
+  phase.textContent=pending?'⏳ Отправка продолжается…':problems?'⚠️ Рассылка завершена. Не все сообщения отправлены.':managementCount(delivery.total)?'✅ Все сообщения отправлены':'ℹ️ Нет сообщений для отправки';
+  root.appendChild(phase);const grid=document.createElement('div');grid.className='management-delivery-grid';
+  const labels=[['📨','Сообщений','total'],['✅','Отправлено','sent'],['⏳','В очереди','pending'],['❌','Ошибок','failed'],['👤',kind||Array.isArray(delivery.people)?'Пропущено':'Без Telegram ID','skipped'],['🔎',kind?'Проверить':'Требуют проверки','unknown']];
+  for(const [icon,label,key]of labels){
+   const card=ctNode(Array.isArray(delivery.people)?'button':'div','management-delivery-item');
+   card.append(ctNode('span','',icon+' '+label),ctNode('strong','',String(managementCount(delivery[key]))));
+   if(card.tagName==='BUTTON'){card.type='button';card.dataset.deliveryFilter=key;card.onclick=()=>{root.dataset.deliveryFilter=root.dataset.deliveryFilter===key?'total':key;rrApplyDeliveryFilter_(root);};}
+   grid.append(card);
+  }root.appendChild(grid);
+  const hint=ctNode('p','management-delivery-hint',pending?'Можно закрыть окно: отправка продолжится.':'Статус «Отправлено» означает подтверждение отправки выбранным каналом, а не прочтение.');root.appendChild(hint);
  }
  rrRenderDeliveryPeople_(root,delivery);
- if(error){const note=document.createElement('p');note.className='management-delivery-error';note.textContent='Не удалось обновить статус: '+error+'. Это не означает, что отправка остановилась.';root.appendChild(note);}
+ if(error){const note=ctNode('p','management-delivery-error','Не удалось обновить статус: '+error+'. Это не означает, что отправка остановилась.');root.appendChild(note);}
+ if(scrollHost)scrollHost.scrollTop=scroll;
+}
+function rrApplyDeliveryFilter_(root){
+ const filter=root.dataset.deliveryFilter||'total';
+ root.querySelectorAll('[data-delivery-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.deliveryFilter===filter)));
+ let visible=0;root.querySelectorAll('.rr-status-person').forEach(card=>{const states=card.dataset.deliveryStates.split(' ');card.hidden=filter!=='total'&&!states.includes(filter);if(!card.hidden)visible++;});
+ const empty=root.querySelector('.rr-filter-empty');if(empty)empty.hidden=visible>0;
+}
+function rrNoticeChannelIcon_(channel){
+ if(!['telegram','android'].includes(channel))return null;
+ const host=ctNode('span','rr-notice-channel'),label=channel==='android'?'INTERNET INSTALLER':'Telegram';
+ host.title=label;host.setAttribute('aria-label',label);host.setAttribute('role','img');
+ if(channel==='telegram'){const svg=acUiTelegramIcon();svg.setAttribute('aria-hidden','true');host.append(svg);}
+ else{const icon=ctNode('img');icon.src='./assets/brand/internet-installer-logo.svg';icon.alt='';host.append(icon);}
+ return host;
+}
+function rrNoticeChannels_(target,channels){
+ for(const channel of [...new Set(channels||[])]){const icon=rrNoticeChannelIcon_(channel);if(icon)target.append(icon);}
+}
+function rrNoticeDisplayReason_(person){
+ const status=person.status,raw=String(person.error||'').trim(),hasIssues=['failed','skipped','unknown'].includes(status)||['failed','skipped','unknown'].some(k=>managementCount(person.states?.[k]));
+ if(!hasIssues)return '';
+ if(!raw||/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(raw))return status==='unknown'?'Нет подтверждения отправки. Требуется проверка':status==='skipped'?'Отправка пропущена: получатель недоступен':'Ошибка отправки. Подробности в журнале';
+ if(/bot was blocked/i.test(raw))return 'Бот Telegram заблокирован сотрудником';
+ if(/user is deactivated/i.test(raw))return 'Учётная запись Telegram деактивирована';
+ if(/chat not found/i.test(raw))return 'Чат Telegram не найден';
+ // Older deployments can return raw transport errors: keep opaque IDs/URLs out of the UI.
+ if(/https?:\/\/|\b(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32,})\b/i.test(raw)||!/[^\x00-\x7F]/.test(raw))return 'Ошибка отправки. Подробности в журнале';
+ return raw;
+}
+function rrNoticeDebtBadge_(count){
+ return ctNode('span','city-debt-badge'+(!count?' is-clear':''),count?'⚠️ Не сдано: '+count:'✅ Все акты сданы');
+}
+function rrNoticeReturnItems_(items,host){
+ for(const item of items||[])host.append(ctNode('p','','📦 '+item.model+' · S/N '+item.serial+(item.date?' · '+item.date:'')));
 }
 // Показывает руководство доставка.
 function openManagementDelivery(){
@@ -17059,7 +17136,7 @@ function openManagementDelivery(){
  const actions=document.createElement('div');actions.className='management-delivery-actions';
  const refresh=document.createElement('button');refresh.type='button';refresh.className='btn main-btn';refresh.textContent='🔄 Проверить статус';refresh.onclick=()=>managementWatch(managementGroup);
  const close=document.createElement('button');close.type='button';close.className='btn danger-btn';close.textContent='🔙 Закрыть';close.onclick=()=>{stopManagementPoll();closeBeelineModal();};
-  if(managementDeliverySummary.startsWith('Возврат оборудования ·')){close.classList.add('rr-status-close');actions.append(close,refresh);}else actions.append(refresh,close);
+  actions.append(close,refresh);
  showBeelineModalNode('📨 Статус рассылки',root,'⚙️',actions);renderManagementDelivery(managementLastDelivery);managementWatch(managementGroup);
 }
 let rrNotifyState={owner:'',pending:null,last:null},rrPreviewVersion=0;
@@ -17074,22 +17151,48 @@ function rrReturnLayout_(){
  row.append(controls);
 }
 function rrRenderDeliveryPeople_(root,delivery){
- if(!Array.isArray(delivery?.people))return;const list=ctNode('div','rr-delivery-people');list.append(ctNode('h4','','Получатели'));
- const labels={sent:'✅ Отправлено',pending:'⏳ В очереди',failed:'❌ Ошибка',skipped:'⏭️ Пропущено',unknown:'🔎 Требует проверки'};
- for(const person of delivery.people){const card=ctNode('div','rr-delivery-person');card.dataset.deliveryStatus=person.status;const meta=ctNode('div','rr-delivery-person-meta');meta.append(ctNode('span','',labels[person.status]||person.status),ctNode('span','','Оборудование: '+(person.count||0)+' шт.'));card.append(ctNode('strong','',person.name),meta);if(person.error)card.append(ctNode('small','rr-delivery-reason',person.error));list.append(card);}root.append(list);
- const hint=root.querySelector('.management-delivery-hint');if(hint)hint.textContent=managementCount(delivery.pending)?'Можно закрыть окно: отправка продолжится. Статус доступен в окне уведомлений возвратов.':'Статус «Отправлено» подтверждён выбранным каналом. Причины ошибок и пропусков указаны у сотрудников. Неподтверждённые отправки автоматически не повторяются.';
+ if(!Array.isArray(delivery?.people)){if(delivery&&root.dataset.kind)root.append(ctNode('p','management-delivery-hint','В этой версии скрипта сведения о получателях недоступны.'));return;}
+ const list=ctNode('div','rr-delivery-people');list.append(ctNode('h4','','Получатели'));
+ const labels={sent:'✅ Отправлено',pending:'⏳ В очереди',failed:'❌ Ошибка',skipped:'⏭️ Пропущено',unknown:'🔎 Проверить'};
+ const kind=delivery.kind||root.dataset.kind;
+ for(const person of delivery.people){
+  const debt=kind==='debts',key=person.login||person.name,states=person.states||{[person.status]:1},card=ctNode('details',(debt?'city-debt-person':'rr-delivery-person')+' rr-status-person');
+  card.dataset.personKey=key;card.dataset.deliveryStates=Object.keys(states).filter(k=>managementCount(states[k])).join(' ');
+  const summary=ctNode('summary','rr-notice-summary'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
+  name.append(ctNode('strong',debt?'city-debt-name':'','👤 '+person.name));rrNoticeChannels_(name,person.channels||[person.channel||(/^app:/.test(person.messageId||'')?'android':person.status==='sent'&&/^\d+$/.test(person.messageId||'')?'telegram':'')]);identity.append(name);
+  const meta=ctNode('span','rr-delivery-person-meta');if(debt)meta.append(rrNoticeDebtBadge_(managementCount(person.count)));
+  meta.append(ctNode('span','',labels[person.status]||'🔎 Проверить'));
+  if(!debt)meta.append(ctNode('span','','Оборудование: '+managementCount(person.count)+' шт.'));
+  const messages=Object.keys(states).reduce((n,k)=>n+managementCount(states[k]),0);
+  if(messages>1)meta.append(ctNode('span','','Сообщений отправлено: '+managementCount(states.sent)+'/'+messages));
+  identity.append(meta);summary.append(identity,ctNode('span','act-debts-arrow','▼'));card.append(summary);
+  const reason=rrNoticeDisplayReason_(person);if(reason)card.append(ctNode('small','rr-delivery-reason',reason));
+  const content=ctNode('div','city-debt-person-body');card.append(content);
+  const draw=()=>{
+   if(content.dataset.rendered)return;content.dataset.rendered='1';
+   if(debt&&Array.isArray(person.items)&&person.items.length){
+    renderCityDebtItems(person.items,content,Promise.resolve(new Map()));
+    content.querySelectorAll('.act-debts-entry').forEach((act,i)=>{act.dataset.noticeItemKey=String(i);act.open=!!root._openActs?.has(key+'|'+i);});
+   }else if(!debt&&person.items?.length)rrNoticeReturnItems_(person.items,content);
+   else if(debt&&person.count===0&&person.snapshotAvailable!==false)content.append(ctNode('p','city-debt-clear','✅ Все акты сданы'));
+   if(person.snapshotAvailable===false||(!person.items?.length&&person.count>0))content.append(ctNode('p','act-debts-state','Полный список этой рассылки не сохранён. Актуальные долги доступны в разделе.'));
+  };
+  card.addEventListener('toggle',()=>{if(card.open)draw();});if(root._openPeople?.has(key)){card.open=true;draw();}
+  list.append(card);
+ }
+ const empty=ctNode('p','rr-filter-empty act-debts-state','Нет получателей с выбранным статусом');empty.hidden=true;list.append(empty);root.append(list);rrApplyDeliveryFilter_(root);
 }
 async function rrOpenNotify_(){
  if(!managementAllowed()||ctState.busy)return;const owner=rrUiOwner_();if(rrNotifyState.owner!==owner)rrNotifyState={owner,pending:rrPendingRead_(),last:null};
  if(rrNotifyState.pending)return rrPendingDialog_();const version=++rrPreviewVersion,body=ctNode('div','rr-preview');body.id='rrPreviewBody';body.innerHTML=liveLoading('Собираем несданное оборудование…');const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть');close.type='button';close.onclick=closeBeelineModal;actions.append(close);showBeelineModalNode('✉️ Напомнить о сдаче возвратов',body,'',actions);
  const valid=()=>owner===rrUiOwner_()&&version===rrPreviewVersion&&document.getElementById('rrPreviewBody')===body&&document.getElementById('beelineModal').style.display!=='none';
  try{const data=await managementRequest('returnsPreview');if(!valid())return;body.replaceChildren();body.append(ctNode('p','','Несданное оборудование за все месяцы. Каждому выбранному сотруднику придёт только его список.'));
-  if(rrNotifyState.last){const history=ctNode('button','btn action-btn','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(rrNotifyState.last.result,rrNotifyState.last.summary);body.append(history);}
+  if(rrNotifyState.last){const history=ctNode('button','btn action-btn rr-notice-history','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(rrNotifyState.last.result,rrNotifyState.last.summary);body.append(history);}
   if(!data.people.length){body.append(ctNode('p','','✅ Оборудования, ожидающего сдачи, нет.'));return;}
   const selectedNames=Array.isArray(ctFilters['ФИО монтажника'])?ctFilters['ФИО монтажника']:[],nameKey=v=>String(v||'').split(',')[0].trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),selected=new Set(data.people.filter(p=>!selectedNames.length||selectedNames.some(name=>nameKey(name)===nameKey(p.name))).map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Выбрать всех'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
   const sync=()=>{const people=data.people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+people.length+' · Устройств: '+people.reduce((n,p)=>n+p.count,0);all.textContent=selected.size===data.people.length?'Снять выбор':'Выбрать всех';send.disabled=!people.length;};
-  for(const person of data.people){const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span');check.type='checkbox';check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);identity.append(ctNode('strong','',person.name),ctNode('small','','Ожидает сдачи: '+person.count+' шт.'));label.append(check,identity);card.append(label);
-   if(!person.telegram)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.telegramError||'Не заполнен Telegram ID')));
+  for(const person of data.people){const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span');check.type='checkbox';check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','',person.name));rrNoticeChannels_(name,[person.channel||(person.telegram?'telegram':'')]);identity.append(name,ctNode('small','','Ожидает сдачи: '+person.count+' шт.'));label.append(check,identity);card.append(label);
+   if(person.available===false||person.available===undefined&&!person.telegram)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||person.telegramError||'Не заполнен корректный Telegram ID')));
    const details=ctNode('details'),head=ctNode('summary');head.setAttribute('aria-label','Оборудование: '+person.name);const arrow=ctNode('span','dropdown-arrow','▼');arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head);for(const item of person.items||[])details.append(ctNode('p','',item.model+' · S/N '+item.serial+(item.date?' · '+item.date:'')));card.append(details);body.append(card);
   }
   all.onclick=()=>{const clear=selected.size===data.people.length;for(const [input,login]of inputs){input.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
@@ -17097,7 +17200,7 @@ async function rrOpenNotify_(){
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=rrOpenNotify_;actions.prepend(retry);}}
 }
 function rrPendingDialog_(error=''){
- const body=ctNode('div');body.id='rrSendBody';body.dataset.requestId=rrNotifyState.pending?.id||'';body.append(ctNode('p','',error||'Проверяем сохранение рассылки. Используется прежний ID, новая копия не создаётся.'));const actions=ctNode('div','rr-preview-actions'),retry=ctNode('button','btn main-btn','🔄 Проверить отправку'),close=ctNode('button','btn danger-btn','Закрыть');retry.type=close.type='button';retry.onclick=rrSend_;close.onclick=closeBeelineModal;actions.append(retry,close);showBeelineModalNode('✉️ Напоминание о возвратах',body,'',actions);
+ const body=ctNode('div','rr-notice-pending');body.id='rrSendBody';body.dataset.requestId=rrNotifyState.pending?.id||'';body.append(ctNode('p','',error||'Проверяем сохранение рассылки. Используется прежний ID, новая копия не создаётся.'));const actions=ctNode('div','rr-preview-actions'),retry=ctNode('button','btn main-btn','🔄 Проверить отправку'),close=ctNode('button','btn danger-btn','🔙 Закрыть');retry.type=close.type='button';retry.onclick=rrSend_;close.onclick=closeBeelineModal;actions.append(close,retry);showBeelineModalNode('✉️ Напоминание о возвратах',body,'',actions);
 }
 async function rrSend_(){
  const pending=rrNotifyState.pending;if(!pending||pending.owner!==rrUiOwner_()||pending.busy)return;pending.busy=true;rrPendingDialog_();const body=document.getElementById('rrSendBody');body.innerHTML=liveLoading('Сохраняем рассылку…');const retry=document.querySelector('#beelineModalButtons .main-btn');if(retry)retry.disabled=true;
@@ -17127,7 +17230,7 @@ function managementRequestModal(title,text,loading=false){
  if(loading){const modal=document.getElementById('beelineModal');modal.dataset.modalLoading='true';document.getElementById('beelineModalText').innerHTML=liveLoading(text);}
 }
 // Сохраняем ID ручного действия при сетевой ошибке: повтор с тем же ID не дублирует рассылку.
-let managementDebtRequest='',managementEventRequest='',managementEventFingerprint='';
+let managementEventRequest='',managementEventFingerprint='';
 
 let cityDebtPreviewVersion=0;
 let cityDebtPreviewSnapshot=null;
@@ -17245,17 +17348,17 @@ async function openCityDebtPreview(force = false){
   if(!result.people.length)people.append(ctNode('p','act-debts-state','В этом городе сотрудники не найдены.'));
   for(const person of result.people){
    const card=ctNode('details','city-debt-person'),summary=ctNode('summary'),identity=ctNode('span','city-debt-identity');
-   identity.append(ctNode('strong','city-debt-name','👤 '+person.name));
+   const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name);
    const badge=ctNode('span','city-debt-badge'+(!person.items.length?' is-clear':''),person.items.length?'Не сдано: '+person.items.length:'✅ Все акты сданы');
    identity.append(badge);
    const arrow=ctNode('span','act-debts-arrow','▼');arrow.setAttribute('aria-hidden','true');summary.append(identity,arrow);card.append(summary);
    const content=ctNode('div','city-debt-person-body');let rendered=false;
    card.addEventListener('toggle',()=>{if(card.open&&!rendered){renderCityDebtItems(person.items,content,equipmentSources);rendered=true;}});
    card.append(content);
-   if(!person.telegram)card.append(ctNode('p','city-debt-warning','⚠️ '+(person.telegramError||'Не заполнен Telegram ID')));
+   if(person.available===false||person.available===undefined&&!person.telegram)card.append(ctNode('p','city-debt-warning','⚠️ '+(person.reason||person.telegramError||'Не заполнен корректный Telegram ID')));
    people.append(card);
   }
-  send.disabled=!result.people.some(person=>person.telegram);
+  send.disabled=!result.people.length;
   cityDebtPreviewSnapshot={owner,epoch,time:Date.now(),canSend:!send.disabled};
   status.textContent='Долги сотрудников выбранного города';
   body.append(ctNode('p','city-debt-note','Уведомления получат сотрудники этого списка. Тем, у кого нет долгов, придёт благодарность.'));
@@ -17272,24 +17375,65 @@ async function openCityDebtPreview(force = false){
  return pending.promise;
 }
 
-// Отправляет город акт долги по актам.
+// Долги по актам: та же схема предварительного выбора и проверки запроса, что для возвратов.
+let debtNoticeState={owner:'',pending:null,last:null},debtNoticeVersion=0;
+function debtPendingStore_(pending){try{const key='ii_debt_notice_'+managementOwnerKey();if(pending)localStorage.setItem(key,JSON.stringify({id:pending.id,logins:pending.logins}));else localStorage.removeItem(key);}catch(_){}}
+function debtPendingRead_(){try{const p=JSON.parse(localStorage.getItem('ii_debt_notice_'+managementOwnerKey())||'null');return p&&/^mg_debts_[A-Za-z0-9_-]{12,90}$/.test(p.id)&&Array.isArray(p.logins)&&p.logins.length>0&&p.logins.length<=200&&p.logins.every(v=>typeof v==='string'&&v)&&new Set(p.logins).size===p.logins.length?{...p,owner:rrUiOwner_()}:null;}catch(_){return null;}}
 async function sendCityActDebts(){
  if(managementBusy||!managementAllowed())return;
  if(document.querySelector('.app-screen.active')?.id!=='screen-management-debts'){return openCityDebtPreview();}
- managementBusy=true;const button=document.getElementById('cityDebtPreviewSend')||document.getElementById('managementDebtsBtn');button.disabled=true;
- managementState('');managementRequestModal('📋 Долги по актам','Собираем персональные списки и создаём рассылку…',true);
- if(!managementDebtRequest)managementDebtRequest='mg_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2));
- try{const result=await managementRequest('debts',{recipientNames:[...puDebtSelected]},managementDebtRequest);managementDebtRequest='';
-  managementSetDelivery(result,`Долги по актам · ${currentUser.city}\nСотрудников: ${result.recipients}. С долгами: ${result.withDebts}, без долгов: ${result.withoutDebts}.`);
- }catch(error){managementState('');managementRequestModal('📋 Проверка рассылки','Не удалось подтвердить создание: '+error.message+'. Повторное нажатие проверит то же действие и не создаст дубликаты.');}
- finally{managementBusy=false;button.disabled=false;}
+ const owner=rrUiOwner_();if(debtNoticeState.owner!==owner)debtNoticeState={owner,pending:debtPendingRead_(),last:null};
+ if(debtNoticeState.pending)return debtPendingDialog_();
+ const version=++debtNoticeVersion,body=ctNode('div','rr-preview rr-debt-list');body.id='debtNoticeBody';body.innerHTML=liveLoading('Собираем долги сотрудников…');
+ const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть');close.type='button';close.onclick=closeBeelineModal;actions.append(close);
+ showBeelineModalNode('✉️ Напомнить о сдаче актов',body,'',actions);
+ const valid=()=>owner===rrUiOwner_()&&version===debtNoticeVersion&&document.getElementById('debtNoticeBody')===body&&document.getElementById('beelineModal').style.display!=='none';
+ try{
+  const data=await managementRequest('debtsPreview');if(!valid())return;body.replaceChildren();
+  if(debtNoticeState.last){const history=ctNode('button','btn action-btn rr-notice-history','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(debtNoticeState.last.result,debtNoticeState.last.summary);body.append(history);}
+  const people=Array.isArray(data.people)?data.people:[];
+  if(!people.length){body.append(ctNode('p','','Сотрудники отсутствуют.'));return;}
+  if(people.some(p=>typeof p.login!=='string'||!p.login)||new Set(people.map(p=>p.login)).size!==people.length){body.append(ctNode('p','rr-delivery-reason','Невозможно однозначно выбрать сотрудников. Необходимо обновить скрипт участка или проверить список сотрудников.'));return;}
+  body.append(ctNode('p','','Выберите сотрудников. Каждому придёт только его список долгов, а сотруднику без долгов — благодарность.'));
+  const selected=new Set(people.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Снять выбор'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';
+  const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
+  const sync=()=>{const picked=people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+picked.length+' · Актов: '+picked.reduce((n,p)=>n+(p.items||[]).length,0);all.textContent=selected.size===people.length?'Снять выбор':'Выбрать всех';send.disabled=!picked.length;};
+  const equipmentSources=cityDebtEquipmentSources(people);
+  for(const person of people){
+   const card=ctNode('div','rr-preview-person city-debt-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
+   check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Уведомить: '+person.name);
+   check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);
+   name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name,rrNoticeDebtBadge_((person.items||[]).length));label.append(check,identity);card.append(label);
+   if(person.available===false)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||'Получатель недоступен: сообщение будет пропущено')));
+   const details=ctNode('details','rr-debt-details'),head=ctNode('summary'),arrow=ctNode('span','dropdown-arrow','▼'),content=ctNode('div','city-debt-person-body');head.setAttribute('aria-label','Акты: '+person.name);arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head,content);
+   details.addEventListener('toggle',()=>{if(details.open&&!content.dataset.rendered){content.dataset.rendered='1';renderCityDebtItems(person.items||[],content,equipmentSources);}});card.append(details);body.append(card);
+  }
+  all.onclick=()=>{const clear=selected.size===people.length;for(const [check,login]of inputs){check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  send.onclick=()=>{if(!valid()||!selected.size)return;debtNoticeState.pending={owner,id:'mg_debts_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};debtPendingStore_(debtNoticeState.pending);debtSend_();};
+  actions.append(send);sync();
+ }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=sendCityActDebts;actions.append(retry);}}
 }
-// Показывает руководство мероприятие.
-function openManagementEvent(){
- if(!engineerEventAllowed())return;switchScreen('screen-management-event');
- const now=new Date();const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
- document.getElementById('managementEventDate').min=today;
- document.getElementById('managementEventResult').textContent='';updateManagementPreview();
+function debtPendingDialog_(error=''){
+ const pending=debtNoticeState.pending,body=ctNode('div','rr-notice-pending');body.id='debtSendBody';body.dataset.requestId=pending?.id||'';
+ body.append(ctNode('p','',error||'Проверяем сохранение рассылки. Используется прежний ID, новая копия не создаётся.'));
+ const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть'),retry=ctNode('button','btn main-btn','🔄 Проверить отправку');
+ close.type=retry.type='button';close.onclick=closeBeelineModal;retry.onclick=debtSend_;retry.disabled=!!pending?.busy;actions.append(close,retry);showBeelineModalNode('✉️ Напоминание о сдаче актов',body,'',actions);
+}
+async function debtSend_(){
+ const pending=debtNoticeState.pending;if(!pending||pending.owner!==rrUiOwner_()||pending.busy)return;pending.busy=true;debtPendingDialog_();
+ const body=document.getElementById('debtSendBody');body.innerHTML=liveLoading('Сохраняем рассылку…');const retry=document.querySelector('#beelineModalButtons .main-btn');if(retry)retry.disabled=true;
+ const active=()=>document.getElementById('debtSendBody')?.dataset.requestId===pending.id&&document.getElementById('beelineModal').style.display!=='none';
+ try{
+  const result=await managementRequest('debts',{recipientLogins:pending.logins},pending.id);
+  if(pending.owner!==rrUiOwner_()||debtNoticeState.pending!==pending)return;
+  debtNoticeState.pending=null;debtPendingStore_(null);
+  const summary='Долги по актам · '+currentUser.city+'\nСотрудников: '+result.recipients+'. С долгами: '+result.withDebts+', без долгов: '+result.withoutDebts+'.';
+  debtNoticeState.last={result,summary};if(active())managementSetDelivery(result,summary);
+ }catch(error){
+  if(pending.owner!==rrUiOwner_()||debtNoticeState.pending!==pending)return;
+  if(error.confirmed){debtNoticeState.pending=null;debtPendingStore_(null);if(active())showBeelineModal('Обновите список получателей',error.message,'⚠️');return;}
+  pending.busy=false;if(active())debtPendingDialog_('Результат пока не подтверждён: '+error.message+'. Повторная проверка использует тот же запрос.');
+ }finally{pending.busy=false;}
 }
 // Выполняет руководство мероприятие поля.
 function managementEventFields(){return {kind:document.getElementById('managementEventKind').value,date:document.getElementById('managementEventDate').value,time:document.getElementById('managementEventTime').value,topic:document.getElementById('managementEventTopic').value.trim()};}
@@ -22344,7 +22488,7 @@ boardOverviewView=function(result){for(const e of result.employees||[])e._puColu
 
 let puDebtData=null,puDebtSelected=new Set(),puDebtOwner='';
 const puOpenDebts=openCityDebtPreview;
-openCityDebtPreview=async function(force=false){const owner=managementOwnerKey();if(puDebtOwner!==owner){puDebtOwner=owner;puDebtSelected.clear();puDebtData=null;}await puOpenDebts(force);if(owner!==managementOwnerKey())return;const root=document.getElementById('cityDebtPreviewBody'),toolbar=root?.parentElement.querySelector('.act-debts-toolbar');if(!root||!toolbar)return;toolbar.querySelector('.pu-debt-filter')?.remove();const names=[];root.querySelectorAll('.city-debt-person').forEach(card=>{const name=card.querySelector('.city-debt-name').textContent.replace(/^👤\s*/,''),badge=card.querySelector('.city-debt-badge');names.push(name);if(badge&&!badge.classList.contains('is-clear'))badge.textContent=badge.textContent.replace(/^Не сдано/,'⚠️ Не сдано');if(!card.querySelector('.pu-debt-send')){const b=puButton('📨 Отправить',e=>puSendPersonalDebts(name,b,e),'btn main-btn pu-debt-send');b.disabled=!!card.querySelector('.city-debt-warning');b.title=b.disabled?'Не подключён личный Telegram':'Отправить личный список долгов или благодарность';const actions=ctNode('span','pu-debt-actions');badge.before(actions);actions.append(badge,b);}});for(const value of puDebtSelected)if(!names.includes(value))puDebtSelected.delete(value);const options=names.map(name=>({value:name,label:name,person:staffDropdownPerson({name})})),picker=ctMultiFilter('ФИО сотрудников','staffMulti',null,{options,values:()=>[...puDebtSelected],set:values=>puDebtSelected=new Set(values),render:apply});picker.classList.add('pu-debt-filter');toolbar.prepend(picker);const status=document.getElementById('cityDebtPreviewStatus');if(status)status.hidden=true;function apply(){root.querySelectorAll('.city-debt-person').forEach(card=>card.hidden=puDebtSelected.size>0&&!puDebtSelected.has(card.querySelector('.city-debt-name').textContent.replace(/^👤\s*/,'')));}apply();};
+openCityDebtPreview=async function(force=false){const owner=managementOwnerKey();if(puDebtOwner!==owner){puDebtOwner=owner;puDebtSelected.clear();puDebtData=null;}await puOpenDebts(force);if(owner!==managementOwnerKey())return;const root=document.getElementById('cityDebtPreviewBody'),toolbar=root?.parentElement.querySelector('.act-debts-toolbar');if(!root||!toolbar)return;toolbar.querySelector('.pu-debt-filter')?.remove();const names=[];root.querySelectorAll('.city-debt-person').forEach(card=>{const name=card.querySelector('.city-debt-name').textContent.replace(/^👤\s*/,''),badge=card.querySelector('.city-debt-badge');names.push(name);if(badge&&!badge.classList.contains('is-clear'))badge.textContent=badge.textContent.replace(/^Не сдано/,'⚠️ Не сдано');});for(const value of puDebtSelected)if(!names.includes(value))puDebtSelected.delete(value);const options=names.map(name=>({value:name,label:name,person:staffDropdownPerson({name})})),picker=ctMultiFilter('ФИО сотрудников','staffMulti',null,{options,values:()=>[...puDebtSelected],set:values=>puDebtSelected=new Set(values),render:apply});picker.classList.add('pu-debt-filter');toolbar.prepend(picker);const status=document.getElementById('cityDebtPreviewStatus');if(status)status.hidden=true;function apply(){root.querySelectorAll('.city-debt-person').forEach(card=>card.hidden=puDebtSelected.size>0&&!puDebtSelected.has(card.querySelector('.city-debt-name').textContent.replace(/^👤\s*/,'')));}apply();};
 
 let puAccessEditing=null,puAccessList=[];
 async function puAccessLoad(){const url=CITIES_CONFIG[currentUser?.city]?.reportsScriptUrl;const response=await districtFetch(url+'?mode=equipment_search&query=',{cache:'no-store'}),r=await response.json();if(r.status!=='success')throw Error(r.message||'Не удалось загрузить доступы');puAccessList=r.data;return r.data;}
@@ -22379,8 +22523,6 @@ boardMaterials=function(items){return puMaterialTotalsView(PU_MATERIALS.map(labe
 const puNormWithZero=boardEmployeeNorm;
 boardEmployeeNorm=function(employee){return typeof employee.monthlyNorm==='number'&&employee.monthlyNorm>=0?employee.monthlyNorm:puNormWithZero(employee);};
 
-let puDebtSending=false;
-async function puSendPersonalDebts(name,button,event){event?.preventDefault();event?.stopPropagation();if(puDebtSending)return;const owner=managementOwnerKey(),id=button.dataset.requestId||ctRequestId();button.dataset.requestId=id;puDebtSending=true;button.disabled=true;puNativeLoading('Отправка уведомления','Отправляем личное уведомление: '+name+'…');try{const result=await managementRequest('debtsOne',{personName:name},id);if(owner!==managementOwnerKey())return;const d=result.delivery||{},all=Number(d.total)||0,complete=all>0&&Number(d.sent)===all;if(complete){delete button.dataset.requestId;showBeelineModal('Уведомление отправлено',result.withoutDebts?'✅ Все акты сданы. Благодарность отправлена сотруднику в личный Telegram.':'✅ Список долгов отправлен сотруднику в личный Telegram.','📨');}else{const problem=(result.deliveryErrors||[]).join('\n');showBeelineModal(d.failed?'Не удалось отправить':d.unknown?'Отправка не подтверждена':'Уведомление в очереди',(d.failed?'Telegram отклонил отправку. ':d.unknown?'Ответ Telegram не подтверждён; автоматический повтор отключён, чтобы не отправить дубликат. ':'Задание сохранено и ожидает обработки. ')+(problem?'\n'+problem:'')+'\nОтправлено: '+(d.sent||0)+' из '+all,'⌛');if(d.failed||d.skipped)delete button.dataset.requestId;}}catch(error){if(error.confirmed)delete button.dataset.requestId;showBeelineModal('Личное уведомление',error.message+'\nЕсли результат не подтверждён, повторное нажатие проверит тот же запрос.','⚠️');}finally{puDebtSending=false;button.disabled=false;}}
 
 const puStockDraftUpdate=ctUpdateDraft;
 ctUpdateDraft=function(article,record){puStockDraftUpdate(article,record);puStockAppearance(article,record);};
