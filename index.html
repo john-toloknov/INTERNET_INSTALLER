@@ -17089,7 +17089,7 @@ function renderManagementDelivery(delivery,error=''){
    if(card.tagName==='BUTTON'){card.type='button';card.dataset.deliveryFilter=key;card.onclick=()=>{root.dataset.deliveryFilter=root.dataset.deliveryFilter===key?'total':key;rrApplyDeliveryFilter_(root);};}
    grid.append(card);
   }root.appendChild(grid);
-  const hint=ctNode('p','management-delivery-hint',pending?'Можно закрыть окно: отправка продолжится.':'Статус «Отправлено» означает подтверждение отправки выбранным каналом, а не прочтение.');root.appendChild(hint);
+  const hint=ctNode('p','management-delivery-hint',pending?'Можно закрыть окно: отправка продолжится.':'«Отправлено» — Telegram или Firebase подтвердили приём. Получение на телефоне и прочтение не подтверждаются.');root.appendChild(hint);
  }
  rrRenderDeliveryPeople_(root,delivery);
  if(error){const note=ctNode('p','management-delivery-error','Не удалось обновить статус: '+error+'. Это не означает, что отправка остановилась.');root.appendChild(note);}
@@ -17106,7 +17106,7 @@ function rrNoticeChannelIcon_(channel){
  const host=ctNode('span','rr-notice-channel'),label=channel==='android'?'INTERNET INSTALLER':'Telegram';
  host.title=label;host.setAttribute('aria-label',label);host.setAttribute('role','img');
  if(channel==='telegram'){const svg=acUiTelegramIcon();svg.setAttribute('aria-hidden','true');host.append(svg);}
- else{const icon=ctNode('img');icon.src='./assets/brand/internet-installer-logo.svg';icon.alt='';host.append(icon);}
+ else{const icon=ctNode('img');icon.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNjE2MTYiLz48cmVjdCB4PSIxNyIgeT0iMTIiIHdpZHRoPSIxMCIgaGVpZ2h0PSIyOCIgcng9IjIiIGZpbGw9IiNiN2VkNTUiLz48Y2lyY2xlIGN4PSIyMiIgY3k9IjQ4IiByPSI1IiBmaWxsPSIjYjdlZDU1Ii8+PGNpcmNsZSBjeD0iNDIiIGN5PSIxNyIgcj0iNSIgZmlsbD0iI2Y1ZjVmNSIvPjxyZWN0IHg9IjM3IiB5PSIyNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjI4IiByeD0iMiIgZmlsbD0iI2Y1ZjVmNSIvPjwvc3ZnPg==';icon.alt='';host.append(icon);}
  return host;
 }
 function rrNoticeChannels_(target,channels){
@@ -17137,7 +17137,7 @@ function openManagementDelivery(){
  const refresh=document.createElement('button');refresh.type='button';refresh.className='btn main-btn';refresh.textContent='🔄 Проверить статус';refresh.onclick=()=>managementWatch(managementGroup);
  const close=document.createElement('button');close.type='button';close.className='btn danger-btn';close.textContent='🔙 Закрыть';close.onclick=()=>{stopManagementPoll();closeBeelineModal();};
   actions.append(close,refresh);
- showBeelineModalNode('📨 Статус рассылки',root,'⚙️',actions);renderManagementDelivery(managementLastDelivery);managementWatch(managementGroup);
+ showBeelineModalNode('📨 Статус рассылки',root,'⚙️',actions);renderManagementDelivery(managementLastDelivery);if(!managementLastDelivery||managementCount(managementLastDelivery.pending)>0)managementWatch(managementGroup);
 }
 let rrNotifyState={owner:'',pending:null,last:null},rrPreviewVersion=0;
 function rrPendingStore_(pending){try{const key='ii_return_notice_'+managementOwnerKey();if(pending)localStorage.setItem(key,JSON.stringify({id:pending.id,logins:pending.logins}));else localStorage.removeItem(key);}catch(_){} }
@@ -17359,7 +17359,7 @@ async function openCityDebtPreview(force = false){
    people.append(card);
   }
   send.disabled=!result.people.length;
-  cityDebtPreviewSnapshot={owner,epoch,time:Date.now(),canSend:!send.disabled};
+  cityDebtPreviewSnapshot={owner,epoch,time:Date.now(),canSend:!send.disabled,data:result};
   status.textContent='Долги сотрудников выбранного города';
   body.append(ctNode('p','city-debt-note','Уведомления получат сотрудники этого списка. Тем, у кого нет долгов, придёт благодарность.'));
  }catch(error){
@@ -17389,7 +17389,7 @@ async function sendCityActDebts(){
  showBeelineModalNode('✉️ Напомнить о сдаче актов',body,'',actions);
  const valid=()=>owner===rrUiOwner_()&&version===debtNoticeVersion&&document.getElementById('debtNoticeBody')===body&&document.getElementById('beelineModal').style.display!=='none';
  try{
-  const data=await managementRequest('debtsPreview');if(!valid())return;body.replaceChildren();
+  const shown=cityDebtPreviewSnapshot;const data=shown?.owner===managementOwnerKey()&&shown.epoch===authRequestEpoch&&shown.data?shown.data:await managementRequest('debtsPreview');if(!valid())return;body.replaceChildren();
   if(debtNoticeState.last){const history=ctNode('button','btn action-btn rr-notice-history','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(debtNoticeState.last.result,debtNoticeState.last.summary);body.append(history);}
   const people=Array.isArray(data.people)?data.people:[];
   if(!people.length){body.append(ctNode('p','','Сотрудники отсутствуют.'));return;}
@@ -17420,8 +17420,15 @@ function debtPendingDialog_(error=''){
  close.type=retry.type='button';close.onclick=closeBeelineModal;retry.onclick=debtSend_;retry.disabled=!!pending?.busy;actions.append(close,retry);showBeelineModalNode('✉️ Напоминание о сдаче актов',body,'',actions);
 }
 async function debtSend_(){
- const pending=debtNoticeState.pending;if(!pending||pending.owner!==rrUiOwner_()||pending.busy)return;pending.busy=true;debtPendingDialog_();
- const body=document.getElementById('debtSendBody');body.innerHTML=liveLoading('Сохраняем рассылку…');const retry=document.querySelector('#beelineModalButtons .main-btn');if(retry)retry.disabled=true;
+ const pending=debtNoticeState.pending;if(!pending||pending.owner!==rrUiOwner_()||pending.busy)return;pending.busy=true;
+ const selection=document.getElementById('debtNoticeBody');
+ if(selection&&document.getElementById('beelineModal').style.display!=='none'){
+  selection.id='debtSendBody';selection.dataset.requestId=pending.id;
+  const title=document.getElementById('beelineModalTitle');if(title)title.textContent='📨 Статус рассылки';
+  const buttons=document.querySelector('#beelineModalButtons .rr-preview-actions');
+  if(buttons){buttons.querySelectorAll('.main-btn').forEach(b=>{b.disabled=true;b.textContent='⏳ Отправляем…';});}
+ }else debtPendingDialog_();
+ const body=document.getElementById('debtSendBody');body.innerHTML=liveLoading('Отправляем уведомления…');const retry=document.querySelector('#beelineModalButtons .main-btn');if(retry)retry.disabled=true;
  const active=()=>document.getElementById('debtSendBody')?.dataset.requestId===pending.id&&document.getElementById('beelineModal').style.display!=='none';
  try{
   const result=await managementRequest('debts',{recipientLogins:pending.logins},pending.id);
