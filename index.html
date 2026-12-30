@@ -4067,11 +4067,11 @@ html[data-app-layout] #beelineModal:has(.rr-preview,.rr-notice-pending,#manageme
 .rr-person-option>input{flex:none;width:18px!important;height:18px!important;min-height:18px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
 .rr-person-option>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rr-person-option strong{font-size:13px;overflow-wrap:anywhere}.rr-person-option small{font-size:11px}
-.rr-preview-person summary{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:26px;height:25px;list-style:none;cursor:pointer}
-.rr-preview-person summary::-webkit-details-marker{display:none}
-.rr-preview-person summary::marker{content:''}
-.rr-preview-person details[open] summary .dropdown-arrow{transform:rotate(180deg)}
-.rr-preview-person details p{margin:5px 0 1px;font-size:12px;overflow-wrap:anywhere}
+.rr-preview-person > details > summary{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:26px;height:25px;list-style:none;cursor:pointer}
+.rr-preview-person > details > summary::-webkit-details-marker{display:none}
+.rr-preview-person > details > summary::marker{content:''}
+.rr-preview-person > details[open] > summary .dropdown-arrow{transform:rotate(180deg)}
+.rr-preview-person > details > p{margin:5px 0 1px;font-size:12px;overflow-wrap:anywhere}
 /* Shared, compact actions for both existing mass-notification dialogs. */
 #beelineModal:not(.rp-viewer-modal) #beelineModalButtons>:is(.rr-preview-actions,.management-delivery-actions){
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;
@@ -4092,8 +4092,12 @@ html[data-app-layout] #beelineModal:has(.rr-preview,.rr-notice-pending,#manageme
 .rr-delivery-reason{color:var(--danger);overflow-wrap:anywhere;margin:4px 0 0;font-size:12px}
 .rr-notice-channel{display:inline-flex!important;align-items:center;flex:none;line-height:1;gap:4px}
 .rr-notice-channel :is(img,svg){display:block;flex:none;width:1em!important;height:1em!important;max-width:1em!important;max-height:1em!important;object-fit:contain;font-size:16px}
-.rr-notice-name{display:flex!important;flex-flow:row wrap!important;align-items:center;gap:6px}
-.rr-notice-name strong{min-width:0;overflow-wrap:anywhere}
+.rr-notice-name{display:flex!important;flex-flow:row nowrap!important;align-items:flex-start;gap:6px;min-width:0;max-width:100%;text-align:left}
+.rr-notice-name strong{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.rr-notice-name>.rr-notice-channel{margin-top:2px}
+.rr-person-option>span,.rr-notice-summary>.city-debt-identity{flex:1 1 0;min-width:0}
+.rr-person-option .rr-notice-name,.rr-notice-summary .rr-notice-name{width:100%}
+#screen-management-debts .city-debt-person>summary>.city-debt-identity{flex:1 1 0;min-width:0}
 .rr-notice-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:9px 10px;min-width:0}
 .rr-notice-summary::-webkit-details-marker{display:none}
 .rr-notice-summary .city-debt-identity{gap:5px}
@@ -4105,15 +4109,20 @@ html[data-app-layout] #beelineModal:has(.rr-preview,.rr-notice-pending,#manageme
 .rr-delivery-people{display:flex;flex-direction:column;gap:8px;min-width:0}
 .rr-delivery-people h4{margin:4px 0}
 .rr-delivery-people .rr-status-person{margin:0}
+/* Списки рассылок: ФИО как в возвратах, карточки актов — без чужих стилей summary. */
 .rr-debt-list .rr-preview-person{padding:0;overflow:hidden}
-.rr-debt-list .rr-person-option{padding:9px 36px 9px 10px!important;align-items:center}
-.rr-debt-list .rr-person-option>.city-debt-identity{gap:5px}
-.rr-debt-list .rr-person-option .city-debt-name{font-size:15px;line-height:1.5}
+.rr-debt-list .rr-person-option{padding:7px 35px 7px 10px!important;align-items:center}
+.rr-debt-list .rr-person-option>.city-debt-identity{gap:4px}
+.rr-debt-list .rr-person-option .city-debt-name,.rr-status-person .rr-notice-name .city-debt-name{font-size:13px;line-height:1.5}
 .rr-debt-list .rr-preview-person>.rr-delivery-reason{padding:0 10px 8px}
-.rr-debt-list .rr-preview-person>.rr-debt-details>summary{top:9px;right:7px}
+.rr-debt-list .rr-preview-person>.rr-debt-details>summary{top:5px;right:6px}
 .rr-debt-list .rr-debt-details>.city-debt-person-body{padding:0 10px 10px}
-.rr-debt-list .rr-debt-details .act-debts-entry summary{position:static;display:block;width:auto;height:auto;top:auto;right:auto;padding:15px 15px 0}
-.rr-debt-list .rr-debt-details .act-debts-entry .act-debts-meta{flex-wrap:wrap}
+:is(.rr-debt-list,#managementDeliveryBody[data-kind=debts]) .act-debts-entry>summary{text-align:left}
+:is(.rr-debt-list,#managementDeliveryBody[data-kind=debts]) .act-debts-entry .act-debts-meta{display:flex;flex-wrap:nowrap;align-items:center;text-align:left;min-width:0;gap:4px 8px}
+:is(.rr-debt-list,#managementDeliveryBody[data-kind=debts]) .act-debts-meta>.act-debts-arrow{flex:0 0 18px!important;margin-left:auto}
+:is(.rr-debt-list,#managementDeliveryBody[data-kind=debts]) .act-debts-meta>.act-debts-status{flex:none}
+:is(.rr-debt-list,#managementDeliveryBody[data-kind=debts]) .act-debts-field{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:left}
+:is(.rr-debt-list,#managementDeliveryBody[data-kind=debts]) .act-debts-field dd{text-align:right}
 .rr-debt-list .rr-person-option .city-debt-badge{display:inline-flex!important;align-self:flex-start;min-height:28px;box-sizing:border-box;font:700 12px/18px Arial,sans-serif!important;padding:4px 8px;border-radius:8px}
 .rr-delivery-people .rr-notice-summary .city-debt-badge{display:inline-flex;align-items:center;min-height:28px;padding:4px 8px;font:700 12px/18px Arial,sans-serif;box-sizing:border-box}
 #managementDeliveryBody[data-recipients] .management-delivery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -17405,8 +17414,11 @@ async function sendCityActDebts(){
    check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);
    name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name,rrNoticeDebtBadge_((person.items||[]).length));label.append(check,identity);card.append(label);
    if(person.available===false)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||'Получатель недоступен: сообщение будет пропущено')));
-   const details=ctNode('details','rr-debt-details'),head=ctNode('summary'),arrow=ctNode('span','dropdown-arrow','▼'),content=ctNode('div','city-debt-person-body');head.setAttribute('aria-label','Акты: '+person.name);arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head,content);
-   details.addEventListener('toggle',()=>{if(details.open&&!content.dataset.rendered){content.dataset.rendered='1';renderCityDebtItems(person.items||[],content,equipmentSources);}});card.append(details);body.append(card);
+   if((person.items||[]).length){
+    const details=ctNode('details','rr-debt-details'),head=ctNode('summary'),arrow=ctNode('span','dropdown-arrow','▼'),content=ctNode('div','city-debt-person-body');head.setAttribute('aria-label','Акты: '+person.name);arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head,content);
+    details.addEventListener('toggle',()=>{if(details.open&&!content.dataset.rendered){content.dataset.rendered='1';renderCityDebtItems(person.items||[],content,equipmentSources);}});card.append(details);
+   }
+   body.append(card);
   }
   all.onclick=()=>{const clear=selected.size===people.length;for(const [check,login]of inputs){check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
   send.onclick=()=>{if(!valid()||!selected.size)return;debtNoticeState.pending={owner,id:'mg_debts_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};debtPendingStore_(debtNoticeState.pending);debtSend_();};
