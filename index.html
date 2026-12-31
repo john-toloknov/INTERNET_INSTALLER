@@ -23328,13 +23328,15 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     if (inbox) {
       inbox.controller?.abort();
       inbox.opening?.controller.abort();
+      noticeMediaStop_(inbox);
+      void noticeMediaDropOwner_(inbox.owner);
       clearInboxCache();
     }
     inbox = null;
     if (owner) {
       let saved;
       try { saved = JSON.parse(localStorage.getItem(inboxCacheKey)); } catch (_) {}
-      if (saved && saved.owner !== owner) clearInboxCache();
+      if (saved && saved.owner !== owner) {if(typeof saved.owner==='string')void noticeMediaDropOwner_(saved.owner);clearInboxCache();}
       const canRestore = saved?.owner === owner && Array.isArray(saved.entries)
         && Date.now() - saved.checkedAt < 86_400_000;
       inbox = {
@@ -23342,7 +23344,8 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
         unread: canRestore ? readCount(saved.unread, saved.entries) : 0,
         checkedAt: canRestore ? saved.checkedAt : 0, attemptedAt: 0, attemptedFocusId: null,
         focusedId: null, opening: null, openError: null, reading: new Set(),
-        revision: 0, error: false, controller: null, refreshAgain: false
+        revision: 0, error: false, controller: null, refreshAgain: false,
+        mediaMemory:new Map(),mediaReady:new Set(),mediaJobs:new Map(),mediaRetry:new Map(),mediaQueue:[],mediaWorkers:0
       };
     }
     renderInbox();
@@ -23413,43 +23416,228 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
 
   function notificationMedia(notice) {
     const text=String(notice.body||'').trim(),marker=text.match(/\[\[II_FREE_NOTICE:(mg_free_[A-Za-z0-9_-]{12,90}):([01])\]\]\s*$/);
-    if(marker)return {text:text.slice(0,marker.index).trim(),custom:marker[2]==='1',event:null};
+    if(marker)return {text:text.slice(0,marker.index).trim(),custom:marker[2]==='1',group:marker[1],event:null};
     const event=notice.section==='main'&&[notice.title,...text.split(/\r?\n/,4)].map(s=>String(s||'').match(/^[^\p{L}]*?(Собрание|Инвентаризация|Обучение)(?: сегодня)?$/iu)).find(Boolean);
     return {text,custom:false,event:event?({'Собрание':'meeting','Инвентаризация':'inventory','Обучение':'training'}[event[1]]||null):null};
   }
-  function noticeImage_(session,user,notice) {
-    const id=String(notice.id);session.images ||= new Map();
-    const cached=session.images.get(id);if(cached)return cached instanceof Promise?cached:Promise.resolve(cached);
-    const task=request(user,'freeImage',{notificationId:id}).then(result=>{
-      if(inbox!==session||account()?.key!==user.key)throw Error('Сеанс изменился');
-      if(result.mime!=='image/jpeg'||typeof result.base64!=='string'||!/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(result.base64))throw Error('Изображение недоступно');
-      const src='data:image/jpeg;base64,'+result.base64;session.images.set(id,src);
-      while(session.images.size>12){const key=[...session.images].find(([k,v])=>k!==id&&typeof v==='string')?.[0];if(!key)break;session.images.delete(key);}
+  // Private notification attachments: durable, account-scoped cache with a small RAM LRU.
+  // A custom attachment's group is immutable; the group is checked even if a notice ID is reused.
+  const noticeMediaPublicOwner = 'ii-public-event-images';
+  const noticeMediaMemoryLimit = 16;
+  let noticeMediaDbPromise;
+  function noticeMediaDb_(){
+    if(!globalThis.indexedDB)return Promise.resolve(null);
+    if(!noticeMediaDbPromise)noticeMediaDbPromise=new Promise(resolve=>{
+      let settled=false;
+      const finish=db=>{if(settled){db?.close();return;}settled=true;clearTimeout(timer);resolve(db);};
+      const timer=setTimeout(()=>finish(null),1500);
+      try{
+        const req=indexedDB.open('ii-notification-media-v1',1);
+        req.onupgradeneeded=()=>{
+          const store=req.result.createObjectStore('images',{keyPath:'key'});
+          store.createIndex('owner','owner',{unique:false});
+        };
+        req.onsuccess=()=>{
+          const db=req.result;
+          db.onversionchange=()=>{db.close();noticeMediaDbPromise=null;};
+          db.onclose=()=>{noticeMediaDbPromise=null;};
+          finish(db);
+        };
+        req.onerror=req.onblocked=()=>finish(null);
+      }catch(_){finish(null);}
+    });
+    return noticeMediaDbPromise;
+  }
+  async function noticeMediaDisk_(mode,operation,allowed=()=>true){
+    try{
+      const db=await noticeMediaDb_();
+      if(!db||!allowed())return null;
+      return await new Promise(resolve=>{
+        const tx=db.transaction('images',mode),store=tx.objectStore('images');
+        let value=null,settled=false;
+        const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);resolve(result);};
+        const timer=setTimeout(()=>{try{tx.abort();}catch(_){}finish(null);},1800);
+        tx.oncomplete=()=>finish(value);
+        tx.onabort=tx.onerror=()=>finish(null);
+        try{operation(store,result=>{value=result;});}catch(_){try{tx.abort();}catch(__){}finish(null);}
+      });
+    }catch(_){return null;}
+  }
+  function noticeMediaKey_(session,notice){
+    const media=notificationMedia(notice||{});
+    if(!media.custom&&!media.event)return null;
+    const owner=media.custom?session.owner:noticeMediaPublicOwner,
+      id=media.custom?String(notice.id):media.event,
+      version=media.custom?media.group:'event-asset-v1',
+      key=JSON.stringify([owner,id]);
+    return {key,jobKey:JSON.stringify([key,version]),owner,id,version,custom:media.custom,
+      url:media.event?'./assets/images/'+media.event+'.jpg':''};
+  }
+  function noticeMediaSourceValid_(src,custom){
+    return typeof src==='string'&&(custom
+      ? src.length<=800023&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(src)
+      : src.length<=7000000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src));
+  }
+  function noticeMediaRead_(descriptor){
+    return noticeMediaDisk_('readonly',(store,done)=>{
+      const req=store.get(descriptor.key);
+      req.onsuccess=()=>{
+        const record=req.result;
+        done(record&&record.version===descriptor.version&&noticeMediaSourceValid_(record.src,descriptor.custom)&&
+          (descriptor.custom||Date.now()-record.savedAt<30*86400000)?record.src:null);
+      };
+    });
+  }
+  function noticeMediaSave_(descriptor,src,allowed){
+    return noticeMediaDisk_('readwrite',(store,done)=>{
+      store.put({key:descriptor.key,owner:descriptor.owner,version:descriptor.version,src,savedAt:Date.now()});
+      done(true);
+    },allowed);
+  }
+  function noticeMediaDropKeys_(owner,ids){
+    if(!ids.length)return Promise.resolve();
+    return noticeMediaDisk_('readwrite',(store,done)=>{
+      for(const id of ids)store.delete(JSON.stringify([owner,String(id)]));
+      done(true);
+    });
+  }
+  function noticeMediaDropOwner_(owner){
+    return noticeMediaDisk_('readwrite',(store,done)=>{
+      const req=store.index('owner').openKeyCursor(owner);
+      req.onsuccess=()=>{const cursor=req.result;if(!cursor){done(true);return;}store.delete(cursor.primaryKey);cursor.continue();};
+    });
+  }
+  function noticeMediaSessionCurrent_(session,user){
+    const active=account();
+    return inbox===session&&active?.key===user.key&&active.endpoint===user.endpoint;
+  }
+  function noticeMediaCurrent_(session,user,descriptor){
+    return noticeMediaSessionCurrent_(session,user)&&(!descriptor.custom||(session.entries||[]).some(notice=>
+      String(notice.id)===descriptor.id&&noticeMediaKey_(session,notice)?.jobKey===descriptor.jobKey));
+  }
+  function noticeMediaMemoryGet_(session,descriptor){
+    const src=session.mediaMemory.get(descriptor.jobKey);
+    if(src){session.mediaMemory.delete(descriptor.jobKey);session.mediaMemory.set(descriptor.jobKey,src);}
+    return src;
+  }
+  function noticeMediaMemorySet_(session,descriptor,src){
+    session.mediaMemory.delete(descriptor.jobKey);
+    session.mediaMemory.set(descriptor.jobKey,src);
+    while(session.mediaMemory.size>noticeMediaMemoryLimit)session.mediaMemory.delete(session.mediaMemory.keys().next().value);
+  }
+  function noticeMediaForget_(session,ids){
+    const removed=new Set(ids.map(String));
+    for(const notice of session.entries||[]){
+      if(!removed.has(String(notice.id)))continue;
+      const descriptor=noticeMediaKey_(session,notice);
+      if(!descriptor?.custom)continue;
+      session.mediaJobs.get(descriptor.jobKey)?.controller.abort();
+      session.mediaMemory.delete(descriptor.jobKey);
+      session.mediaReady.delete(descriptor.jobKey);
+      session.mediaRetry.delete(descriptor.jobKey);
+    }
+    session.mediaQueue=session.mediaQueue.filter(notice=>!removed.has(String(notice.id)));
+    void noticeMediaDropKeys_(session.owner,[...removed]);
+  }
+  function noticeMediaStop_(session){
+    for(const {controller} of session.mediaJobs.values())controller.abort();
+    session.mediaQueue=[];session.mediaMemory.clear();session.mediaReady.clear();session.mediaRetry.clear();
+  }
+  async function noticeEventSource_(descriptor,signal){
+    const response=await fetch(descriptor.url,{signal,cache:'force-cache'});
+    if(!response.ok)throw Error('Изображение недоступно');
+    const blob=await response.blob();
+    if(blob.size>5*1024*1024||!/^image\/(?:jpeg|png|webp)$/.test(blob.type))throw Error('Изображение недоступно');
+    return await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Изображение недоступно'));
+      reader.readAsDataURL(blob);
+    });
+  }
+  function noticeImage_(session,user,notice){
+    const descriptor=noticeMediaKey_(session,notice);
+    if(!descriptor||!noticeMediaCurrent_(session,user,descriptor))return Promise.reject(Error('Уведомление недоступно'));
+    const cached=noticeMediaMemoryGet_(session,descriptor);if(cached)return Promise.resolve(cached);
+    const existing=session.mediaJobs.get(descriptor.jobKey);if(existing)return existing.task;
+    const controller=new AbortController(),allowed=()=>!controller.signal.aborted&&noticeMediaCurrent_(session,user,descriptor);
+    const task=(async()=>{
+      const saved=await noticeMediaRead_(descriptor);
+      if(!allowed())throw Error('Сеанс изменился');
+      if(saved){
+        session.mediaReady.add(descriptor.jobKey);noticeMediaMemorySet_(session,descriptor,saved);
+        session.mediaRetry.delete(descriptor.jobKey);return saved;
+      }
+      // An IndexedDB miss must not block the other notifications indefinitely.
+      const timer=setTimeout(()=>controller.abort(),20000);
+      let src;
+      try{
+        if(descriptor.custom){
+          const result=await request(user,'freeImage',{notificationId:descriptor.id},controller.signal);
+          if(result.mime!=='image/jpeg'||typeof result.base64!=='string')throw Error('Изображение недоступно');
+          src='data:image/jpeg;base64,'+result.base64;
+        }else src=await noticeEventSource_(descriptor,controller.signal);
+      }finally{clearTimeout(timer);}
+      if(!allowed()||!noticeMediaSourceValid_(src,descriptor.custom))throw Error('Изображение недоступно');
+      // Commit before showing the new attachment, so a restart reuses the completed download.
+      const persisted=await noticeMediaSave_(descriptor,src,allowed);
+      if(!allowed())throw Error('Сеанс изменился');
+      if(persisted)session.mediaReady.add(descriptor.jobKey);
+      noticeMediaMemorySet_(session,descriptor,src);session.mediaRetry.delete(descriptor.jobKey);
       return src;
-    }).catch(error=>{if(session.images.get(id)===task)session.images.delete(id);throw error;});
-    session.images.set(id,task);return task;
+    })().catch(error=>{
+      if(noticeMediaCurrent_(session,user,descriptor))session.mediaRetry.set(descriptor.jobKey,Date.now()+20000);
+      throw error;
+    }).finally(()=>{if(session.mediaJobs.get(descriptor.jobKey)?.task===task)session.mediaJobs.delete(descriptor.jobKey);});
+    session.mediaJobs.set(descriptor.jobKey,{task,controller});
+    return task;
   }
   function preloadNoticeImages_(session,user){
-    if(!session||!user||inbox!==session||session.mediaPreload)return;
-    const entries=(session.entries||[]).filter(n=>notificationMedia(n).custom).slice(0,12);
-    const queue=entries.filter(n=>!session.images?.has(String(n.id)));
-    session.mediaPreload=true;
-    const worker=async()=>{while(queue.length&&inbox===session&&account()?.key===user.key){const n=queue.shift();try{await noticeImage_(session,user,n);}catch(_){}}};
-    Promise.all([worker(),worker()]).finally(()=>{session.mediaPreload=false;if(inbox===session)renderInbox();});
+    if(!session||!user||!noticeMediaSessionCurrent_(session,user))return;
+    const now=Date.now(),seen=new Set();
+    // Rebuild from the latest list, even while workers are active. New/unread/focused items go first.
+    const items=[...(session.entries||[])].sort((a,b)=>
+      Number(String(b.id)===String(session.focusedId))-Number(String(a.id)===String(session.focusedId))||
+      Number(!b.read_at)-Number(!a.read_at)||Number(b.created_at||0)-Number(a.created_at||0));
+    session.mediaQueue=items.filter(notice=>{
+      const d=noticeMediaKey_(session,notice);
+      if(!d||seen.has(d.jobKey))return false;seen.add(d.jobKey);
+      return !session.mediaReady.has(d.jobKey)&&!session.mediaMemory.has(d.jobKey)&&!session.mediaJobs.has(d.jobKey)&&
+        (session.mediaRetry.get(d.jobKey)||0)<=now;
+    });
+    const worker=async()=>{
+      try{
+        while(session.mediaQueue.length&&noticeMediaSessionCurrent_(session,user)){
+          const notice=session.mediaQueue.shift();
+          try{await noticeImage_(session,user,notice);}catch(_){}
+        }
+      }finally{session.mediaWorkers--;}
+    };
+    while(session.mediaWorkers<3&&session.mediaQueue.length){session.mediaWorkers++;void worker();}
   }
-  async function renderNoticeImage(row,session) {
-    const media=notificationMedia(row.notice||{}),user=account();
-    if(!media.custom||!session||!user||row.image.dataset.loading==='true'||row.image.getAttribute('src'))return;
-    const notice=row.notice,id=String(notice.id),cached=session.images?.get(id);
-    if(typeof cached==='string'){row.image.src=cached;row.image.hidden=false;row.imageStatus.hidden=true;return;}
-    if(!row.details.open)return;
-    row.image.dataset.loading='true';row.imageStatus.hidden=false;row.imageStatus.textContent='Загружаем изображение…';
+  async function renderNoticeImage(row,session,retry=false){
+    const user=account();
+    if(!session||!user||!row.details.open)return;
+    const descriptor=noticeMediaKey_(session,row.notice);
+    if(!descriptor||row.mediaKey===descriptor.jobKey||row.mediaTask?.key===descriptor.jobKey)return;
+    const show=src=>{row.image.src=src;row.image.hidden=false;row.imageStatus.hidden=true;row.mediaKey=descriptor.jobKey;row.mediaErrorKey=null;};
+    const cached=noticeMediaMemoryGet_(session,descriptor);
+    if(cached){show(cached);return;}
+    if(!retry&&row.mediaErrorKey===descriptor.jobKey)return;
+    const token={key:descriptor.jobKey};row.mediaTask=token;
+    const current=()=>inbox===session&&noticeMediaSessionCurrent_(session,user)&&row.mediaTask===token&&
+      noticeMediaKey_(session,row.notice)?.jobKey===descriptor.jobKey&&row.card.isConnected;
+    // Cached images are typically read in milliseconds: don't flash a loading label.
+    const timer=setTimeout(()=>{if(current()&&row.details.open){row.imageStatus.hidden=false;row.imageStatus.textContent='Загружаем изображение…';}},180);
     try{
-      const src=await noticeImage_(session,user,notice);
-      if(inbox!==session||String(row.notice?.id)!==id||!row.card.isConnected)return;
-      row.image.src=src;row.image.hidden=false;row.imageStatus.hidden=true;
-    }catch(_){if(inbox===session&&row.card.isConnected&&String(row.notice?.id)===id){row.imageStatus.hidden=false;row.imageStatus.textContent='Не удалось загрузить изображение. Закройте и откройте карточку повторно.';}}
-    finally{if(String(row.notice?.id)===id)delete row.image.dataset.loading;}
+      const src=await noticeImage_(session,user,row.notice);
+      if(current())show(src);
+    }catch(_){
+      if(current()){
+        row.mediaErrorKey=descriptor.jobKey;
+        if(!descriptor.custom){row.image.src=descriptor.url;row.image.hidden=false;row.imageStatus.hidden=true;}
+        else{row.imageStatus.hidden=false;row.imageStatus.textContent='Не удалось загрузить изображение. Закройте и откройте карточку повторно.';}
+      }
+    }finally{clearTimeout(timer);if(row.mediaTask===token)row.mediaTask=null;}
   }
   function noticeTarget(notice) {
     if (pickupNotice(notice)) return null;
@@ -23562,6 +23750,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       session.focusedId = id;
       if (!(session.entries || []).some(notice => String(notice.id) === id)) {
         session.entries = [result.notification, ...(session.entries || [])];
+        persistInbox(session);preloadNoticeImages_(session,user);
       }
     } catch (_) {
       if (inbox === session && session.opening === opening && pendingNotificationId === id) session.openError = id;
@@ -23602,7 +23791,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     session.refreshAgain = false;
     const now = Date.now();
     const repeated = session.attemptedFocusId === focusId && now - session.attemptedAt < 5000;
-    if (!force && (repeated || now - session.checkedAt < inboxRefreshAge)) return;
+    if (!force && (repeated || now - session.checkedAt < inboxRefreshAge)) {preloadNoticeImages_(session,user);return;}
     session.attemptedAt = now;
     session.attemptedFocusId = focusId;
     session.error = false;
@@ -23645,6 +23834,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       session.unread = Math.max(0, session.unread
         + (after && !after.read_at ? 1 : 0) - (!before.read_at ? 1 : 0));
     }
+    if(before&&!after)noticeMediaForget_(session,[id]);
     session.entries = entries.flatMap(entry => String(entry.id) !== id ? [entry] : after ? [after] : []);
     // A request already running may contain the previous state of this entry.
     session.revision++;
@@ -23977,6 +24167,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           if (inbox !== session || account()?.key !== user.key) return;
           const entries = session.entries || [];
           session.unread = Math.max(0, session.unread - entries.filter(entry => ids.has(String(entry.id)) && !entry.read_at).length);
+          noticeMediaForget_(session,[...ids]);
           session.entries = entries.filter(entry => !ids.has(String(entry.id)));
           session.revision++;
           if (session.controller) session.refreshAgain = true;
@@ -24081,7 +24272,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
             }
           }, true);
           const body = element('p');
-          const image=element('img','ii-inbox-notice-image');image.alt='Изображение уведомления';image.hidden=true;image.loading='lazy';
+          const image=element('img','ii-inbox-notice-image');image.alt='Изображение уведомления';image.hidden=true;image.loading='eager';
           image.style.cssText='max-width:100%;width:auto;max-height:300px;object-fit:contain;border-radius:9px;margin:10px auto 4px;';
           const imageStatus=element('p','ii-inbox-image-status');imageStatus.hidden=true;
           const targetButton = element('button', 'ii-inbox-open-section');
@@ -24123,12 +24314,11 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
             if (details.open && dialog.open && card.isConnected && rows.get(id) === row) {
               void markInboxRead(id);
               void renderPickupContacts(row, inbox);
-              void renderNoticeImage(row, inbox);
+              void renderNoticeImage(row, inbox, true);
             }
           });
           rows.set(id, row);
         }
-        if(row.notice&&notificationMedia(row.notice).custom)void renderNoticeImage(row,inbox);
         row.check.hidden = !selecting;
         row.check.checked = selected.has(id);
         row.arrow.hidden = selecting;
@@ -24148,9 +24338,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
           const media=notificationMedia(notice);
           const lines=media.text.split(/\r?\n/);
-          delete row.image.dataset.loading;row.image.removeAttribute('src');row.image.hidden=true;row.imageStatus.hidden=true;
-          if(media.event){row.image.src='./assets/images/'+media.event+'.jpg';row.image.hidden=false;}
-          if(media.custom)void renderNoticeImage(row,inbox);
+          row.mediaTask=null;row.mediaKey=null;row.mediaErrorKey=null;row.image.removeAttribute('src');row.image.hidden=true;row.imageStatus.hidden=true;
           if (brand.test(lines[0]?.trim())) lines.shift();
           let title = String(notice.title || '').trim();
           if (!title || brand.test(title)) {
@@ -24167,6 +24355,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           position = position.nextSibling;
         }
         if (row.card !== position) list.insertBefore(row.card, position);
+        if(row.details.open)void renderNoticeImage(row,inbox);
         position = row.card.nextSibling;
       }
       empty.hidden = rows.size > 0;
@@ -24203,6 +24392,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       if (!row) return false;
       showInbox();
       row.details.open = true;
+      void renderNoticeImage(row,inbox,true);
       row.summary.focus({ preventScroll: true });
       row.card.scrollIntoView({ block: 'start' });
       void markInboxRead(id);
