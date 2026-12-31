@@ -7772,6 +7772,27 @@ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-teleg
 html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-telegram-section>:is(h3,p,fieldset,.ac-check-row){margin:0!important}
 
 @container account-record (max-width:760px){html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.employee-refurb-badge{order:1!important}html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.ac-badge{order:2!important}}
+@media(min-width:761px){
+ #beelineModal:has(#mgFreeRecipients) .beeline-modal-card{width:620px!important;max-width:calc(100vw - 32px)!important}
+ #mgFreeRecipients .rr-notice-name{align-items:center!important;width:auto!important;max-width:100%}
+ #mgFreeRecipients .city-debt-name{white-space:nowrap!important;overflow-wrap:normal!important}
+}
+.ii-debt-archived{display:inline-flex;flex:none;align-items:center;font-size:10px;padding:3px 6px;border-radius:5px;background:#d42c35;color:white;font-weight:600}
+#screen-admin-employees #usersListContainer .ac-person-meta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+#screen-admin-employees #usersListContainer .ac-person-meta>small{font-size:11px!important;color:var(--text-secondary)!important;overflow-wrap:anywhere}
+#screen-admin-employees #usersListContainer .ac-archive-delete{flex:none;border:0!important;box-shadow:none!important;background:transparent!important;color:#ef4444!important;font-size:18px!important;line-height:1!important;padding:3px!important;min-height:0!important;width:auto!important;cursor:pointer}
+@container account-record (max-width:760px){
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:6px!important;row-gap:6px!important;align-items:center!important}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.ac-person{display:contents!important}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-person>strong{grid-row:1;grid-column:1;min-width:0}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-person-meta{grid-row:2;grid-column:1/3;min-width:0}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.ac-badge{grid-row:1;grid-column:2;justify-self:end;order:initial!important}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.ac-archive-delete{grid-row:1;grid-column:3;justify-self:end}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary:after{grid-row:2;grid-column:3;justify-self:end;order:initial!important}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.employee-refurb-badge{grid-row:2;grid-column:2;justify-self:end;order:initial!important}
+ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary:has(>.employee-refurb-badge) .ac-person-meta{grid-column:1}
+}
+
 
 html[data-app-layout] body #screen-admin-employees #employeesLoadStatus:empty{display:none!important}
 html[data-app-layout] body #screen-admin-employees>.card>.ac-list-heading{color:var(--accent-ink)!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;text-transform:none!important;letter-spacing:normal!important;text-align:left!important;margin:0 0 12px!important;padding:0!important}
@@ -10273,7 +10294,7 @@ function engineerSelectDistrict(section,value){
     if(section==='ppr'){closePprPlan();pprReadSnapshot=null;engineerMountDistrict('screen-ppr-plans','ppr');void loadPprPlans(true);}
     if(section==='schedule'){gsState.data=null;gsState.drafts.clear();gsState.vacations.clear();gsState.newVacations=[];document.getElementById('gsGrid').replaceChildren();engineerMountDistrict('screen-admin-work-schedule','schedule');void gsLoad();}
     if(section==='access'){for(const id of ['screen-equipment-access','screen-access-search','screen-access-record'])engineerMountDistrict(id,'access');accessSearchController?.abort();++accessSearchVersion;document.getElementById('accessSearchResultsContainer').replaceChildren();handleSearchAccess();}
-    if(section==='event'){managementEventRequest='';managementEventFingerprint='';engineerMountDistrict('screen-management-event','event');mgFreeSyncOwner_();updateManagementPreview();}
+    if(section==='event'){managementEventRequest='';managementEventFingerprint='';engineerMountDistrict('screen-management-event','event');mgFreeSyncOwner_();mgFreePreloadPeople_();updateManagementPreview();}
 }
 function engineerScreenAllowed(id){return id.startsWith('screen-software')||id==='screen-channel-catalog'||['screen-main','screen-login','screen-forgot','screen-reset','screen-software','screen-ppr-plans','screen-admin-ppr-reports','screen-equipment-access','screen-access-search','screen-access-record','screen-admin-work-schedule','screen-management-event','screen-entertainment'].includes(id);}
 function mainRoleButtonVisibility(id,visible){
@@ -12299,6 +12320,21 @@ async function acRegistrationFromBot(){
  finally{submit.disabled=false;submit.removeAttribute('aria-busy');}
 }
 async function acRegistrationOpenBot(){try{const city=document.getElementById('regCity').value,district=document.getElementById('regDistrict').value,result=await requestAuthJson({action:'accountTelegramLink',operation:'registrationStart',city,district},20000);if(result.status!=='ok')throw Error(result.message);window.open(result.url,'_blank','noopener');}catch(e){showBeelineModal('Регистрация',e.message,'⚠️');}}
+function acArchiveDeleteButton_(user){
+ const button=acNode('button','✕','ac-archive-delete');button.type='button';button.title='Удалить учётную запись навсегда';button.setAttribute('aria-label',button.title);
+ button.onclick=event=>{event.preventDefault();event.stopPropagation();acDeleteArchived_(user);};return button;
+}
+function acDeleteArchived_(user){
+ const body=acNode('p','Удалить учётную запись сотрудника '+user.fullName+' навсегда? Доступ и контактные данные будут удалены. Графики, акты и расчёты прошлых месяцев сохранятся. Восстановить учётную запись нельзя.');
+ const actions=acNode('div','','ac-toolbar'),cancel=acButton('🔙 Отмена',closeBeelineModal,'btn danger-btn'),confirm=acButton('✕ Удалить',async()=>{
+  confirm.disabled=cancel.disabled=true;
+  try{
+   const result=await requestAuthJson({action:'deleteArchived',...acAuth(),dwLogin:user.dwLogin,confirmPermanent:true},90000);
+   if(result.status!=='ok')throw Error(result.message);
+   closeBeelineModal();await openAdminEmployees(true);showBeelineModal('Учётная запись',result.message||'Учётная запись удалена.','✅');
+  }catch(e){body.textContent=e.message;confirm.disabled=cancel.disabled=false;}
+ },'btn danger-btn');actions.append(cancel,confirm);showBeelineModalNode('Удаление учётной записи',body,'⚠️',actions);
+}
 async function acDeleteMistake(user){const body=acNode('p','Удалить ошибочно зарегистрированного стажёра? Сервер сначала проверит отсутствие истории, назначений, данных в рабочих таблицах и участия в группах. Увольнение действующего сотрудника оформляется через архив.'),actions=acNode('div','','ac-toolbar'),cancel=acButton('Отмена',closeBeelineModal,'btn danger-btn'),confirm=acButton('Проверить и удалить',async()=>{confirm.disabled=cancel.disabled=true;try{const result=await requestAuthJson({action:'delete',...acAuth(),dwLogin:user.dwLogin,requestId:'delete_'+crypto.randomUUID()},45000);if(result.status!=='ok')throw Error(result.message);closeBeelineModal();await openAdminEmployees(true);showBeelineModal('Учётная запись','Ошибочная запись удалена.','✅');}catch(e){body.textContent=e.message;confirm.disabled=cancel.disabled=false;}},'btn danger-btn');actions.append(cancel,confirm);showBeelineModalNode('Удаление ошибочной записи',body,'⚠️',actions);}
 function acCaptureEmployeeLink(){const values=new URLSearchParams(location.hash.replace(/^#/,'')),login=values.get('employee');if(!login)return;const link={login,city:values.get('city'),district:values.get('district')};sessionStorage.setItem('ii_employee_link',JSON.stringify(link));}
 async function acFollowEmployeeLink(){let link;try{link=JSON.parse(sessionStorage.getItem('ii_employee_link')||'null');}catch{}if(!link||!currentUser)return;if(!['Владелец','Супервайзер'].includes(currentUser.role)||!acPersonAllowed(link)){sessionStorage.removeItem('ii_employee_link');showBeelineModal('Доступ ограничен','Карточка относится к недоступному участку.','🔒');return;}const config=getFrontendDistrictConfig(link.city,link.district);currentUser={...currentUser,city:link.city,district:link.district};activateDistrict(config);ownerCityChoiceRequired=false;acUi.deepLogin=link.login;sessionStorage.removeItem('ii_employee_link');await openAdminEmployees(true);}
@@ -12309,8 +12345,8 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".acui-picker-p
 
     // Показывает доступных сотрудников порциями по 100 записей.
     function renderUsersList(limit=100){
- if(!currentUser)return;acClearBotReads_();acRestoreEditor();const root=document.getElementById('usersListContainer'),filtered=usersDb.filter(u=>u&&(u.role!=='Владелец'||currentUser.role==='Владелец')&&(currentUser.role==='Владелец'||acPersonAllowed(u))&&acUiMatchEmployee(u));root.replaceChildren();document.getElementById('usersCount').textContent=filtered.length;
- filtered.slice(0,limit).forEach(user=>{const row=acNode('details','','ac-list-row'),summary=acNode('summary'),person=acNode('span','','ac-person');row.dataset.login=user.dwLogin;person.append(acNode('strong',user.fullName),acNode('small',[user.role,user.city,'Участок '+user.district,user.warehouse?'Склад: '+String(user.warehouse).replace(/^Бригада\s*№?\s*/i,''):'Склад не назначен'].join(' · ')));const state=acUi.states.get(user.dwLogin)?.account||user.account||{status:'active'},badge=acNode('span',acStatusLabel(state),'ac-badge');badge.dataset.status=state.status;if(['Техник-Универсал','Бригадир'].includes(user.role)){const team=acNode('small','Бригадир: загружаем…');team.dataset.teamLogin=user.dwLogin;person.append(team);}if(!person.querySelector('[data-team-login]'))person.append(acNode('small','\u00a0','ac-team-placeholder'));summary.append(person);if(user.refarbEnabled)summary.append(acNode('span','REFURB','employee-refurb-badge'));summary.append(badge);row.append(summary);row.ontoggle=()=>{if(!row.open){acClearBotReads_(user);if(acUi.opened===user.dwLogin){acRestoreEditor();acUi.opened='';acUi.epoch++;}return;}root.querySelectorAll('details[open]').forEach(other=>{if(other!==row)other.open=false;});acRestoreEditor();acUi.opened=user.dwLogin;acDrawTabs(row,user);};root.append(row);});if(filtered.length>limit)root.append(acButton('Показать ещё',()=>renderUsersList(limit+100)));if(!filtered.length)root.append(acNode('p','Сотрудники не найдены.','ac-note'));else void acLoadTeamSummaries(root);
+ if(!currentUser)return;acClearBotReads_();acRestoreEditor();const root=document.getElementById('usersListContainer'),filtered=usersDb.filter(u=>u&&!u.account?.deletedAt&&(u.role!=='Владелец'||currentUser.role==='Владелец')&&(currentUser.role==='Владелец'||acPersonAllowed(u))&&acUiMatchEmployee(u));root.replaceChildren();document.getElementById('usersCount').textContent=filtered.length;
+ filtered.slice(0,limit).forEach(user=>{const row=acNode('details','','ac-list-row'),summary=acNode('summary'),person=acNode('span','','ac-person');row.dataset.login=user.dwLogin;const meta=acNode('span','','ac-person-meta');meta.append(acNode('small',[user.role,user.city,'Участок '+user.district,user.warehouse?'Склад: '+String(user.warehouse).replace(/^Бригада\s*№?\s*/i,''):'Склад не назначен'].join(' · ')));person.append(acNode('strong',user.fullName),meta);const state=acUi.states.get(user.dwLogin)?.account||user.account||{status:'active'},badge=acNode('span',acStatusLabel(state),'ac-badge');badge.dataset.status=state.status;if(['Техник-Универсал','Бригадир'].includes(user.role)){const team=acNode('small','Бригадир: загружаем…');team.dataset.teamLogin=user.dwLogin;meta.append(team);}if(!person.querySelector('[data-team-login]'))person.append(acNode('small','\u00a0','ac-team-placeholder'));summary.append(person);if(user.refarbEnabled)summary.append(acNode('span','REFURB','employee-refurb-badge'));if(currentUser.role==='Владелец'&&state.canDeleteArchived===true&&state.status==='archived')summary.append(acArchiveDeleteButton_(user));summary.append(badge);row.append(summary);row.ontoggle=()=>{if(!row.open){acClearBotReads_(user);if(acUi.opened===user.dwLogin){acRestoreEditor();acUi.opened='';acUi.epoch++;}return;}root.querySelectorAll('details[open]').forEach(other=>{if(other!==row)other.open=false;});acRestoreEditor();acUi.opened=user.dwLogin;acDrawTabs(row,user);};root.append(row);});if(filtered.length>limit)root.append(acButton('Показать ещё',()=>renderUsersList(limit+100)));if(!filtered.length)root.append(acNode('p','Сотрудники не найдены.','ac-note'));else void acLoadTeamSummaries(root);
 }
 
     // Сохранение редактирования удаление учетных запесей.
@@ -17288,13 +17324,13 @@ async function rrOpenNotify_(){
   if(rrNotifyState.last){const history=ctNode('button','btn action-btn rr-notice-history','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(rrNotifyState.last.result,rrNotifyState.last.summary);body.append(history);}
   if(!Array.isArray(data.people)||data.people.some(p=>typeof p.login!=='string'||!p.login)||new Set(data.people.map(p=>p.login)).size!==data.people.length)throw new Error('Невозможно однозначно выбрать получателей. Обновите список.');
   if(!data.people.length){body.append(ctNode('p','','✅ Оборудования, ожидающего сдачи, нет.'));return;}
-  const selectedNames=Array.isArray(ctFilters['ФИО монтажника'])?ctFilters['ФИО монтажника']:[],nameKey=v=>String(v||'').split(',')[0].trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),selected=new Set(data.people.filter(p=>!selectedNames.length||selectedNames.some(name=>nameKey(name)===nameKey(p.name))).map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Выбрать всех'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
-  const sync=()=>{const people=data.people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+people.length+' · Устройств: '+people.reduce((n,p)=>n+p.count,0);all.textContent=selected.size===data.people.length?'Снять выбор':'Выбрать всех';send.disabled=!people.length;};
-  for(const person of data.people){const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span');check.type='checkbox';check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','',person.name));rrNoticeChannels_(name,[person.channel||(person.telegram?'telegram':'')]);identity.append(name,ctNode('small','','Ожидает сдачи: '+person.count+' шт.'));label.append(check,identity);card.append(label);
+  const selectedNames=Array.isArray(ctFilters['ФИО монтажника'])?ctFilters['ФИО монтажника']:[],nameKey=v=>String(v||'').split(',')[0].trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),selected=new Set(data.people.filter(p=>p.available!==false&&(!selectedNames.length||selectedNames.some(name=>nameKey(name)===nameKey(p.name)))).map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Выбрать всех'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
+  const sync=()=>{const people=data.people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+people.length+' · Устройств: '+people.reduce((n,p)=>n+p.count,0);all.textContent=selected.size===data.people.filter(p=>p.available!==false).length?'Снять выбор':'Выбрать всех';send.disabled=!people.length;};
+  for(const person of data.people){const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span');check.type='checkbox';check.disabled=person.available===false;check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','',person.name));rrNoticeChannels_(name,[person.channel||(person.telegram?'telegram':'')]);if(person.archived)name.append(ctNode('span','ii-debt-archived','Уволен'));identity.append(name,ctNode('small','','Ожидает сдачи: '+person.count+' шт.'));label.append(check,identity);card.append(label);
    if(person.available===false||person.available===undefined&&!person.telegram)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||person.telegramError||'Не заполнен корректный Telegram ID')));
    const details=ctNode('details'),head=ctNode('summary');head.setAttribute('aria-label','Оборудование: '+person.name);const arrow=ctNode('span','dropdown-arrow','▼');arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head);for(const item of person.items||[])details.append(ctNode('p','',item.model+' · S/N '+item.serial+(item.date?' · '+item.date:'')));card.append(details);body.append(card);
   }
-  all.onclick=()=>{const clear=selected.size===data.people.length;for(const [input,login]of inputs){input.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  all.onclick=()=>{const clear=selected.size===data.people.filter(p=>p.available!==false).length;for(const [input,login]of inputs){if(input.disabled)continue;input.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
   send.onclick=()=>{if(!valid()||!selected.size)return;rrNotifyState.pending={owner,id:'rr_notify_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};rrPendingStore_(rrNotifyState.pending);rrSend_();};actions.append(send);sync();
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=rrOpenNotify_;actions.prepend(retry);}}
 }
@@ -17456,17 +17492,17 @@ async function openCityDebtPreview(force = false){
   if(!result.people.length)people.append(ctNode('p','act-debts-state','В этом городе сотрудники не найдены.'));
   for(const person of result.people){
    const card=ctNode('details','city-debt-person'),summary=ctNode('summary'),identity=ctNode('span','city-debt-identity');
-   const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name);
+   const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);if(person.archived)name.append(ctNode('span','ii-debt-archived','Уволен'));identity.append(name);
    const badge=ctNode('span','city-debt-badge'+(!person.items.length?' is-clear':''),person.items.length?'Не сдано: '+person.items.length:'✅ Все акты сданы');
    identity.append(badge);
    const arrow=ctNode('span','act-debts-arrow','▼');arrow.setAttribute('aria-hidden','true');summary.append(identity,arrow);card.append(summary);
    const content=ctNode('div','city-debt-person-body');let rendered=false;
    card.addEventListener('toggle',()=>{if(card.open&&!rendered){renderCityDebtItems(person.items,content,equipmentSources);rendered=true;}});
    card.append(content);
-   if(person.available===false||person.available===undefined&&!person.telegram)card.append(ctNode('p','city-debt-warning','⚠️ '+(person.reason||person.telegramError||'Не заполнен корректный Telegram ID')));
+   if(!person.archived&&(person.available===false||person.available===undefined&&!person.telegram))card.append(ctNode('p','city-debt-warning','⚠️ '+(person.reason||person.telegramError||'Не заполнен корректный Telegram ID')));
    people.append(card);
   }
-  send.disabled=!result.people.length;
+  send.disabled=!result.people.some(p=>!p.archived&&p.available!==false);
   cityDebtPreviewSnapshot={owner,epoch,time:Date.now(),canSend:!send.disabled,data:result};
   status.textContent='Долги сотрудников выбранного города';
   body.append(ctNode('p','city-debt-note','Уведомления получат сотрудники этого списка. Тем, у кого нет долгов, придёт благодарность.'));
@@ -17499,19 +17535,19 @@ async function sendCityActDebts(){
  try{
   const shown=cityDebtPreviewSnapshot;const data=shown?.owner===managementOwnerKey()&&shown.epoch===authRequestEpoch&&shown.data?shown.data:await managementRequest('debtsPreview');if(!valid())return;body.replaceChildren();
   if(debtNoticeState.last){const history=ctNode('button','btn action-btn rr-notice-history','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(debtNoticeState.last.result,debtNoticeState.last.summary);body.append(history);}
-  const people=Array.isArray(data.people)?data.people:[];
-  if(!people.length){body.append(ctNode('p','','Сотрудники отсутствуют.'));return;}
+  const people=(Array.isArray(data.people)?data.people:[]).filter(p=>!p.archived||(p.items||[]).length);
+  if(!people.length){body.append(ctNode('p','','Нет доступных получателей.'));return;}
   if(people.some(p=>typeof p.login!=='string'||!p.login)||new Set(people.map(p=>p.login)).size!==people.length){body.append(ctNode('p','rr-delivery-reason','Невозможно однозначно выбрать сотрудников. Необходимо обновить скрипт участка или проверить список сотрудников.'));return;}
   body.append(ctNode('p','','Выберите сотрудников. Каждому придёт только его список долгов, а сотруднику без долгов — благодарность.'));
-  const selected=new Set(people.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Снять выбор'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';
+  const eligible=people.filter(p=>p.available!==false),selected=new Set(eligible.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Снять выбор'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';
   const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
-  const sync=()=>{const picked=people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+picked.length+' · Актов: '+picked.reduce((n,p)=>n+(p.items||[]).length,0);all.textContent=selected.size===people.length?'Снять выбор':'Выбрать всех';send.disabled=!picked.length;};
+  const sync=()=>{const picked=people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+picked.length+' · Актов: '+picked.reduce((n,p)=>n+(p.items||[]).length,0);all.textContent=selected.size===eligible.length?'Снять выбор':'Выбрать всех';send.disabled=!picked.length;};
   const equipmentSources=cityDebtEquipmentSources(people);
   for(const person of people){
    const card=ctNode('div','rr-preview-person city-debt-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
-   check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Уведомить: '+person.name);
+   check.type='checkbox';check.disabled=person.available===false;check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);
    check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);
-   name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name,rrNoticeDebtBadge_((person.items||[]).length));label.append(check,identity);card.append(label);
+   name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);if(person.archived)name.append(ctNode('span','ii-debt-archived','Уволен'));identity.append(name,rrNoticeDebtBadge_((person.items||[]).length));label.append(check,identity);card.append(label);
    if(person.available===false)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||'Получатель недоступен: сообщение будет пропущено')));
    if((person.items||[]).length){
     const details=ctNode('details','rr-debt-details'),head=ctNode('summary'),arrow=ctNode('span','dropdown-arrow','▼'),content=ctNode('div','city-debt-person-body');head.setAttribute('aria-label','Акты: '+person.name);arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head,content);
@@ -17519,7 +17555,7 @@ async function sendCityActDebts(){
    }
    body.append(card);
   }
-  all.onclick=()=>{const clear=selected.size===people.length;for(const [check,login]of inputs){check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  all.onclick=()=>{const clear=selected.size===eligible.length;for(const [check,login]of inputs){if(check.disabled)continue;check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
   send.onclick=()=>{if(!valid()||!selected.size)return;debtNoticeState.pending={owner,id:'mg_debts_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};debtPendingStore_(debtNoticeState.pending);debtSend_();};
   actions.append(send);sync();
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=sendCityActDebts;actions.append(retry);}}
@@ -17610,6 +17646,18 @@ function mgFreeHistoryKey_(){return 'ii_free_notice_'+managementOwnerKey()+'|'+(
 function mgFreeSaveHistory_(value){try{if(value)localStorage.setItem(mgFreeHistoryKey_(),JSON.stringify(value));else localStorage.removeItem(mgFreeHistoryKey_());}catch(_){}}
 function mgFreeReadHistory_(){try{const data=JSON.parse(localStorage.getItem(mgFreeHistoryKey_())||'null');return /^mg_free_[A-Za-z0-9_-]{12,90}$/.test(data?.group||'')?data:null;}catch(_){return null;}}
 function mgFreeSyncOwner_(){const owner=mgFreeOwner_();if(mgFreeUi.owner!==owner){mgFreeUi={owner,pending:null,last:mgFreeReadHistory_(),version:0};mgFreeReset_();}return owner;}
+function mgFreePeopleLoad_(refresh=false){
+ const owner=mgFreeSyncOwner_(),state=mgFreeUi,cached=state.people;
+ if(state.peoplePromise)return state.peoplePromise;
+ if(cached&&!refresh&&Date.now()-state.peopleAt<120000)return Promise.resolve(cached);
+ const promise=managementRequest('freePreview').then(data=>{
+  if(owner!==mgFreeOwner_()||mgFreeUi!==state)throw Error('Сеанс изменился');
+  if(!Array.isArray(data.people))throw Error('Не удалось загрузить список сотрудников');
+  state.people=data;state.peopleAt=Date.now();return data;
+ }).finally(()=>{if(state.peoplePromise===promise)state.peoplePromise=null;});
+ state.peoplePromise=promise;return promise;
+}
+function mgFreePreloadPeople_(){void mgFreePeopleLoad_().catch(()=>{});}
 function mgFreeShowHistory_(){
  const last=mgFreeUi.last||mgFreeReadHistory_();if(!last)return;
  if(mgFreeUi.pending){mgFreePendingDialog_();return;}
@@ -17619,23 +17667,23 @@ function mgFreeShowHistory_(){
 async function mgFreeOpenRecipients_(){
  const owner=mgFreeSyncOwner_(),fields=mgFreeFields_(),error=mgFreeValid_(fields);if(error){showBeelineModal('Проверьте поля',error,'⚠️');return;}
  if(mgFreeUi.pending){mgFreePendingDialog_();return;}
- const version=++mgFreeUi.version,body=ctNode('div','rr-preview');body.id='mgFreeRecipients';body.innerHTML=liveLoading('Загружаем сотрудников…');const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть');close.type='button';close.onclick=closeBeelineModal;actions.append(close);showBeelineModalNode(fields.title,body,'',actions);
+ const version=++mgFreeUi.version,body=ctNode('div','rr-preview');body.id='mgFreeRecipients';if(!mgFreeUi.people)body.innerHTML=liveLoading('Загружаем сотрудников…');const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть');close.type='button';close.onclick=closeBeelineModal;actions.append(close);showBeelineModalNode(fields.title,body,'',actions);
  const valid=()=>owner===mgFreeOwner_()&&version===mgFreeUi.version&&document.getElementById('mgFreeRecipients')===body&&document.getElementById('beelineModal').style.display!=='none';
  try{
-  const data=await managementRequest('freePreview');if(!valid())return;body.replaceChildren();const people=Array.isArray(data.people)?data.people:[];
+  const data=mgFreeUi.people||await mgFreePeopleLoad_();if(!valid())return;body.replaceChildren();const people=(Array.isArray(data.people)?data.people:[]).filter(p=>!p.archived);
   if(!people.length){body.append(ctNode('p','','Сотрудники участка не найдены.'));return;}
   if(people.some(p=>!p.login)||new Set(people.map(p=>p.login)).size!==people.length)throw Error('Список сотрудников содержит повторяющиеся учётные записи.');
   body.append(ctNode('p','','Выберите получателей уведомления.'));
-  const selected=new Set(people.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn'),send=ctNode('button','btn main-btn',fields.sendMode==='later'?'📅 Запланировать':'✉️ Отправить');
+  const eligible=people.filter(p=>p.available!==false),selected=new Set(eligible.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn'),send=ctNode('button','btn main-btn',fields.sendMode==='later'?'📅 Запланировать':'✉️ Отправить');
   all.type=send.type='button';const bar=ctNode('div','rr-selection-row');bar.append(totals,all);body.append(bar);
-  const sync=()=>{totals.textContent='Выбрано сотрудников: '+selected.size;all.textContent=selected.size===people.length?'Снять выбор':'Выбрать всех';send.disabled=!selected.size;};
+  const sync=()=>{totals.textContent='Выбрано сотрудников: '+selected.size;all.textContent=selected.size===eligible.length?'Снять выбор':'Выбрать всех';send.disabled=!selected.size;};
   for(const person of people){
    const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
-   check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Уведомить: '+person.name);inputs.push([check,person.login]);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};
+   check.type='checkbox';check.disabled=person.available===false;check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);inputs.push([check,person.login]);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};
    name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name);label.append(check,identity);card.append(label);
    if(person.available===false)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||'Получатель недоступен')));body.append(card);
   }
-  all.onclick=()=>{const clear=selected.size===people.length;for(const [check,login]of inputs){check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  all.onclick=()=>{const clear=selected.size===eligible.length;for(const [check,login]of inputs){if(check.disabled)continue;check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
   send.onclick=()=>{if(!valid()||!selected.size)return;const id='mg_free_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2));mgFreeUi.pending={id,owner,fields:{...fields,recipientLogins:[...selected].sort()},busy:false};mgFreeSaveHistory_({group:id,summary:'Свободное уведомление · '+currentUser.city+'\n'+fields.title});mgFreeSend_();};
   actions.append(send);sync();
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=mgFreeOpenRecipients_;actions.append(retry);}}
@@ -17656,14 +17704,14 @@ async function mgFreeSend_(){
   const show=active();mgFreeReset_();mgFreeId_('managementEventDate').value='';mgFreeId_('managementEventTime').value='';updateManagementPreview();if(show)managementSetDelivery(result,summary);
  }catch(error){
   if(pending.owner!==mgFreeOwner_()||mgFreeUi.pending!==pending)return;
-  if(error.confirmed){mgFreeUi.pending=null;mgFreeSaveHistory_(mgFreeUi.last?{group:mgFreeUi.last.group,summary:mgFreeUi.last.summary}:null);if(active())showBeelineModal('Проверьте рассылку',error.message,'⚠️');}
+  if(error.confirmed){mgFreeUi.people=null;mgFreePreloadPeople_();mgFreeUi.pending=null;mgFreeSaveHistory_(mgFreeUi.last?{group:mgFreeUi.last.group,summary:mgFreeUi.last.summary}:null);if(active())showBeelineModal('Проверьте рассылку',error.message,'⚠️');}
   else{pending.busy=false;if(active())mgFreePendingDialog_('Результат ещё не подтверждён: '+error.message+'. Проверка повторится с тем же ID.');}
  }finally{pending.busy=false;managementBusy=false;}
 }
 
 // Показывает руководство мероприятие.
 function openManagementEvent(){
- if(!engineerEventAllowed())return;switchScreen('screen-management-event');mgFreeSyncOwner_();
+ if(!engineerEventAllowed())return;switchScreen('screen-management-event');mgFreeSyncOwner_();mgFreePreloadPeople_();
  const now=new Date();const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  document.getElementById('managementEventDate').min=today;
  document.getElementById('managementEventResult').textContent='';updateManagementPreview();
@@ -23288,6 +23336,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
       };
     }
     renderInbox();
+    if(inbox)preloadNoticeImages_(inbox,user);
     return inbox;
   }
 
@@ -23358,17 +23407,39 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
     const event=notice.section==='main'&&[notice.title,...text.split(/\r?\n/,4)].map(s=>String(s||'').match(/^[^\p{L}]*?(Собрание|Инвентаризация|Обучение)(?: сегодня)?$/iu)).find(Boolean);
     return {text,custom:false,event:event?({'Собрание':'meeting','Инвентаризация':'inventory','Обучение':'training'}[event[1]]||null):null};
   }
+  function noticeImage_(session,user,notice) {
+    const id=String(notice.id);session.images ||= new Map();
+    const cached=session.images.get(id);if(cached)return cached instanceof Promise?cached:Promise.resolve(cached);
+    const task=request(user,'freeImage',{notificationId:id}).then(result=>{
+      if(inbox!==session||account()?.key!==user.key)throw Error('Сеанс изменился');
+      if(result.mime!=='image/jpeg'||typeof result.base64!=='string'||!/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(result.base64))throw Error('Изображение недоступно');
+      const src='data:image/jpeg;base64,'+result.base64;session.images.set(id,src);
+      while(session.images.size>12){const key=[...session.images].find(([k,v])=>k!==id&&typeof v==='string')?.[0];if(!key)break;session.images.delete(key);}
+      return src;
+    }).catch(error=>{if(session.images.get(id)===task)session.images.delete(id);throw error;});
+    session.images.set(id,task);return task;
+  }
+  function preloadNoticeImages_(session,user){
+    if(!session||!user||inbox!==session||session.mediaPreload)return;
+    const entries=(session.entries||[]).filter(n=>notificationMedia(n).custom).slice(0,12);
+    const queue=entries.filter(n=>!session.images?.has(String(n.id)));
+    session.mediaPreload=true;
+    const worker=async()=>{while(queue.length&&inbox===session&&account()?.key===user.key){const n=queue.shift();try{await noticeImage_(session,user,n);}catch(_){}}};
+    Promise.all([worker(),worker()]).finally(()=>{session.mediaPreload=false;if(inbox===session)renderInbox();});
+  }
   async function renderNoticeImage(row,session) {
     const media=notificationMedia(row.notice||{}),user=account();
-    if(!media.custom||!session||!user||!row.details.open||row.image.dataset.loading==='true'||row.image.getAttribute('src'))return;
-    const owner=session.owner,notice=row.notice;row.image.dataset.loading='true';row.imageStatus.hidden=false;row.imageStatus.textContent='Загружаем изображение…';
+    if(!media.custom||!session||!user||row.image.dataset.loading==='true'||row.image.getAttribute('src'))return;
+    const notice=row.notice,id=String(notice.id),cached=session.images?.get(id);
+    if(typeof cached==='string'){row.image.src=cached;row.image.hidden=false;row.imageStatus.hidden=true;return;}
+    if(!row.details.open)return;
+    row.image.dataset.loading='true';row.imageStatus.hidden=false;row.imageStatus.textContent='Загружаем изображение…';
     try{
-      const result=await request(user,'freeImage',{notificationId:String(notice.id)});
-      if(inbox!==session||session.owner!==owner||row.notice!==notice||!row.card.isConnected)return;
-      if(result.mime!=='image/jpeg'||typeof result.base64!=='string'||!/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(result.base64))throw new Error('Изображение недоступно');
-      row.image.src='data:image/jpeg;base64,'+result.base64;row.image.hidden=false;row.imageStatus.hidden=true;
-    }catch(_){if(row.card.isConnected&&row.notice===notice){row.imageStatus.hidden=false;row.imageStatus.textContent='Не удалось загрузить изображение. Закройте и откройте карточку повторно.';}}
-    finally{if(row.notice===notice)delete row.image.dataset.loading;}
+      const src=await noticeImage_(session,user,notice);
+      if(inbox!==session||String(row.notice?.id)!==id||!row.card.isConnected)return;
+      row.image.src=src;row.image.hidden=false;row.imageStatus.hidden=true;
+    }catch(_){if(inbox===session&&row.card.isConnected&&String(row.notice?.id)===id){row.imageStatus.hidden=false;row.imageStatus.textContent='Не удалось загрузить изображение. Закройте и откройте карточку повторно.';}}
+    finally{if(String(row.notice?.id)===id)delete row.image.dataset.loading;}
   }
   function noticeTarget(notice) {
     if (pickupNotice(notice)) return null;
@@ -23539,7 +23610,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
         ? [...result.notifications, focused] : result.notifications;
       session.unread = readCount(result.unreadCount, session.entries);
       session.checkedAt = Date.now();
-      persistInbox(session);
+      persistInbox(session);preloadNoticeImages_(session,user);
     } catch (_) {
       if (inbox === session && !session.entries) session.error = true;
     } finally {
@@ -24047,6 +24118,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           });
           rows.set(id, row);
         }
+        if(row.notice&&notificationMedia(row.notice).custom)void renderNoticeImage(row,inbox);
         row.check.hidden = !selecting;
         row.check.checked = selected.has(id);
         row.arrow.hidden = selecting;
@@ -24068,7 +24140,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           const lines=media.text.split(/\r?\n/);
           delete row.image.dataset.loading;row.image.removeAttribute('src');row.image.hidden=true;row.imageStatus.hidden=true;
           if(media.event){row.image.src='./assets/images/'+media.event+'.jpg';row.image.hidden=false;}
-          if(media.custom&&row.details.open)void renderNoticeImage(row,inbox);
+          if(media.custom)void renderNoticeImage(row,inbox);
           if (brand.test(lines[0]?.trim())) lines.shift();
           let title = String(notice.title || '').trim();
           if (!title || brand.test(title)) {
