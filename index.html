@@ -4676,6 +4676,44 @@ html[data-app-layout=mobile] #managementEventForm #managementEventTopic{margin-b
 #managementEventForm .management-event-top :is(.app-date-trigger,.app-time-trigger){display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap!important}
 #managementEventForm .management-event-top :is(.app-date-label,.app-time-trigger>span:first-child){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit!important;text-align:left}
 #managementEventForm .management-event-top .app-date-chevron{display:inline-block!important;flex:0 0 12px;font-size:12px;margin-left:auto;text-align:center}
+/* Свободное уведомление — новые правила строго внутри формы мероприятий. */
+html[data-app-layout=desktop] body #managementEventForm[data-free=true] .management-event-top{grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end!important;gap:10px!important}
+html[data-app-layout] body #managementEventForm .mg-free-control[hidden],html[data-app-layout] body #managementEventForm .mg-event-date-time[hidden],html[data-app-layout] body #managementEventForm .mg-free-fields[hidden],html[data-app-layout] body #managementEventForm .mg-regular-topic[hidden],html[data-app-layout] body #managementEventForm .mg-free-history[hidden],html[data-app-layout] body #managementEventForm #managementEventVenue[hidden],html[data-app-layout] body #managementEventForm #managementFreeRemoveImage[hidden]{display:none!important}
+html[data-app-layout] body #managementEventForm .mg-free-control,html[data-app-layout] body #managementEventForm .mg-free-image-btn{box-sizing:border-box!important;width:100%!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;margin:0!important;border-radius:12px;justify-content:center;align-items:center}
+#managementEventForm .mg-free-control[aria-pressed=false]{background:var(--surface-dark)!important;color:var(--text-main)!important;border:1px solid var(--card-border)!important;box-shadow:none!important}
+#managementEventForm[data-free=true] .management-event-content{margin-top:16px}
+#managementEventForm .mg-regular-topic:not([hidden]){display:contents}
+html[data-app-layout] body #managementEventForm #managementFreeImageInput[hidden],html[data-app-layout] body #managementEventForm #managementEventPreviewImage[hidden]{display:none!important}
+.ii-inbox-notice-image[hidden],.ii-inbox-image-status[hidden]{display:none!important}
+.ii-inbox-notice-image:not([hidden]){display:block}
+#managementEventForm .mg-free-fields{display:grid;gap:8px;min-width:0}
+#managementEventForm .mg-free-fields>label,#managementEventForm[data-free=true] .management-preview-column>label{margin:0!important;padding-left:4px}
+#managementEventForm[data-free=true] .management-preview-column{gap:8px}
+#managementEventForm .mg-free-field{position:relative;min-width:0;border:1px solid var(--card-border);border-radius:14px;background:var(--surface-dark)}
+#managementEventForm .mg-free-heading-field{display:flex;align-items:center;padding:0 8px}
+html[data-app-layout] body #managementEventForm .mg-free-heading-field input{width:100%;min-width:0;height:36px;min-height:0;margin:0!important;padding:5px 3px!important;border:0!important;background:transparent!important;box-shadow:none!important;flex:1;font-size:14px!important;font-weight:600}
+html[data-app-layout] body #managementEventForm .mg-free-message-field textarea{display:block;width:100%;min-width:0;min-height:110px;margin:0!important;padding:9px 10px 32px!important;resize:vertical;border:0!important;border-radius:14px;background:transparent!important;box-shadow:none!important;font-size:14px!important}
+#managementEventForm .mg-free-emoji{display:grid;place-items:center;width:30px;height:30px;min-width:0;min-height:0;margin:0;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;font-size:18px;color:var(--text-main)}
+#managementEventForm .mg-free-heading-field .mg-free-emoji{width:25px;flex:none}
+#managementEventForm .mg-free-message-field .mg-free-emoji{position:absolute;bottom:3px;right:15px}
+#managementEventForm .mg-free-emoji-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:100020;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:250px;max-width:100%;padding:8px;border-radius:12px;background:var(--card-bg);border:1px solid var(--card-border);box-shadow:0 8px 24px #0004}
+#managementEventForm .mg-free-message-field .mg-free-emoji-menu{top:auto;bottom:34px;left:auto;right:0}
+#managementEventForm .mg-free-emoji-menu button{border:0!important;background:transparent!important;box-shadow:none!important;font-size:20px;padding:4px;min-width:0;margin:0;color:var(--text-main)}
+html[data-app-layout=desktop] body #managementEventForm[data-free=true] .management-preview{grid-template-columns:minmax(0,1fr)!important;align-items:start!important;min-height:190px}
+html[data-app-layout=desktop] body #managementEventForm[data-free=true] .management-preview:has(img:not([hidden])){grid-template-columns:minmax(140px,.7fr) minmax(0,1fr)!important}
+html[data-app-layout=desktop] body #managementEventForm[data-free=true] .management-preview img{width:100%!important;max-height:260px!important;object-fit:contain;padding:12px}
+#managementEventForm[data-free=true] #managementEventPreviewText{white-space:pre-wrap;overflow-wrap:anywhere}
+#managementEventForm[data-free=true] #managementEventPreviewText strong{display:block}
+#managementEventForm[data-free=true] #managementEventScopeHint{display:none!important}
+#managementEventForm[data-free=true] #managementEventSend{margin-top:16px}
+#managementFreeImageStatus:empty{display:none}
+#managementEventForm .mg-free-history{align-self:flex-start;width:auto;margin:10px 0 0!important;min-height:34px;height:34px;font-size:12px;padding:4px 10px}
+#appTimePicker .app-time-fields>label{padding-left:4px}
+#appTimePicker .common-nav-row>.btn{height:34px!important;min-height:34px!important;padding:5px 8px!important;font-size:12px!important}
+html[data-app-layout=mobile] body #managementEventForm[data-free=true] .management-event-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-app-layout=mobile] body #managementEventForm[data-free=true] .management-event-top>div:first-child{grid-column:1/-1}
+html[data-app-layout=mobile] body #managementEventForm[data-free=true] .management-event-content{display:block!important}
+html[data-app-layout=mobile] body #managementEventForm[data-free=true] .management-preview-column{margin-top:14px}
 </style>
 <style id="tmcRequestsStyle">
 .tmr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tmr-field{display:flex;flex-direction:column;gap:7px;min-width:0}.tmr-field>span{padding-left:8px;color:var(--text-muted);font-size:12px}.tmr-field input{margin:0;width:100%;box-sizing:border-box}.tmr-wide{grid-column:span 2}.tmr-cable{grid-column:1/-1}.tmr-cable .dropdown-select-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:10px 14px}.tmr-cable .dropdown-select-btn span:first-child{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}.tmr-cable .dropdown-arrow{flex:none;margin-left:auto}.tmr-cable .dropdown-item{width:100%;display:flex;gap:10px;text-align:left;white-space:normal;background:var(--ui-bg-151515,#151515);color:var(--text-main);border:0;border-bottom:1px solid var(--ui-border-303030,#303030);padding:12px;cursor:pointer}.tmr-cable .dropdown-item[aria-selected=true]{color:var(--accent-ink);background:var(--ui-bg-212919,#212919)}.tmr-cable .dropdown-list{max-height:min(280px,var(--dropdown-space,280px))!important}.tmr-info{padding:14px;border:1px solid var(--card-border);border-radius:14px;background:var(--ui-bg-171717,#171717);margin-bottom:18px;color:var(--text-muted);line-height:1.6}.tmr-info strong{color:var(--accent-ink)}.tmr-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}.tmr-toolbar .tmr-field{max-width:220px}.tmr-toolbar .btn,.tmr-actions .btn{width:auto;margin:0}.tmr-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.tmr-record{padding:18px;border:1px solid var(--card-border);border-radius:18px;margin-top:18px;background:var(--ui-bg-151515,#151515)}.tmr-record h3{color:var(--accent-ink);margin:0 0 12px}.tmr-record summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.tmr-record summary::-webkit-details-marker{display:none}.tmr-record summary .dropdown-arrow{color:var(--accent-ink)}.tmr-record[open]>summary .dropdown-arrow{transform:rotate(180deg)}.tmr-summary{color:var(--text-muted);line-height:1.6;white-space:pre-wrap}.tmr-state{margin:16px 0;line-height:1.5}.tmr-record .tmr-grid{margin-top:18px}.tmr-history{margin-top:20px}.tmr-chip{display:inline-block;border-radius:8px;padding:6px 10px;border:1px solid var(--card-border);margin:4px 6px 4px 0;color:var(--accent-ink)}.tmr-chip.done{background:var(--accent);color:#111}.tmr-empty{color:var(--text-muted)}
@@ -9331,14 +9369,28 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
               <div class="dropdown-item" onclick="selectDropdownOption('managementEventDropdown','managementEventKind','managementEventKindLabel','Собрание','Собрание');updateManagementPreview()">Собрание</div>
               <div class="dropdown-item" onclick="selectDropdownOption('managementEventDropdown','managementEventKind','managementEventKindLabel','Инвентаризация','Инвентаризация');updateManagementPreview()">Инвентаризация</div>
               <div class="dropdown-item" onclick="selectDropdownOption('managementEventDropdown','managementEventKind','managementEventKindLabel','Обучение','Обучение');updateManagementPreview()">Обучение</div>
+              <div class="dropdown-item" onclick="selectDropdownOption('managementEventDropdown','managementEventKind','managementEventKindLabel','Свободное уведомление','Свободное уведомление');updateManagementPreview()">Свободное уведомление</div>
             </div>
           </div>
           <input type="hidden" id="managementEventKind" value="Собрание">
 </div>
-            <div><label for="managementEventDate">Дата</label><input type="date" id="managementEventDate" required oninput="updateManagementPreview()"></div>
-            <div><label for="managementEventTime">Время</label><input type="time" id="managementEventTime" required oninput="updateManagementPreview()"></div>
-          </div><p class="management-hint">📍 Место проведения: офис</p><div class="management-event-content"><div class="management-topic-column">          <label for="managementEventTopic">Тема мероприятия</label>
-          <textarea id="managementEventTopic" maxlength="350" rows="2" required placeholder="Что будем обсуждать или изучать?" oninput="updateManagementPreview()"></textarea>
+            <button type="button" class="btn main-btn mg-free-control" id="managementFreeNow" aria-pressed="true" hidden onclick="mgFreeSetMode_('now')">✉️ Отправить сейчас</button>
+            <button type="button" class="btn main-btn mg-free-control" id="managementFreeLater" aria-pressed="false" hidden onclick="mgFreeSetMode_('later')">⏱️ Отложенная отправка</button>
+            <div class="mg-event-date-time"><label for="managementEventDate">Дата</label><input type="date" id="managementEventDate" required oninput="updateManagementPreview()"></div>
+            <div class="mg-event-date-time"><label for="managementEventTime">Время</label><input type="time" id="managementEventTime" required oninput="updateManagementPreview()"></div>
+          </div><p class="management-hint" id="managementEventVenue">📍 Место проведения: офис</p><div class="management-event-content"><div class="management-topic-column">
+          <div class="mg-regular-topic"><label for="managementEventTopic">Тема мероприятия</label>
+          <textarea id="managementEventTopic" maxlength="350" rows="2" required placeholder="Что будем обсуждать или изучать?" oninput="updateManagementPreview()"></textarea></div>
+          <div class="mg-free-fields" hidden>
+            <label for="managementFreeHeading">Заголовок</label>
+            <div class="mg-free-field mg-free-heading-field"><button type="button" class="mg-free-emoji" id="managementFreeEmoji" aria-label="Изменить эмодзи заголовка" onclick="mgFreePickEmoji_(this,true)">📣</button><input type="text" id="managementFreeHeading" maxlength="94" value="Важная информация" oninput="updateManagementPreview()"></div>
+            <label for="managementFreeMessage">Текст уведомления</label>
+            <div class="mg-free-field mg-free-message-field"><textarea id="managementFreeMessage" maxlength="3000" rows="4" placeholder="Введите текст" oninput="updateManagementPreview()"></textarea><button type="button" class="mg-free-emoji" aria-label="Добавить эмодзи в текст" onclick="mgFreePickEmoji_(this,false)">😀</button></div>
+            <button type="button" class="btn main-btn mg-free-image-btn" onclick="document.getElementById('managementFreeImageInput').click()">🖼️ Добавить изображение</button>
+            <input type="file" id="managementFreeImageInput" accept="image/*" hidden onchange="mgFreeReadImage_(this)">
+            <button type="button" id="managementFreeRemoveImage" class="btn danger-btn mg-free-image-btn" hidden onclick="mgFreeClearImage_();updateManagementPreview()">✖ Удалить изображение</button>
+            <span id="managementFreeImageStatus" class="management-status" role="status" aria-live="polite"></span>
+          </div>
 </div><div class="management-preview-column"><label>Предпросмотр сообщения</label>          <div class="management-preview">
             <img id="managementEventPreviewImage" alt="Иллюстрация мероприятия" loading="lazy">
             <div id="managementEventPreviewText"></div>
@@ -9347,6 +9399,7 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
           <p id="managementEventScopeHint" class="management-hint">Уведомление получат сотрудники вашего участка. Напоминание — в день мероприятия в 08:30.</p>
           <button class="btn main-btn" id="managementEventSend" type="submit">📨 Отправить уведомление</button>
           <div id="managementEventResult" class="management-status" role="status" aria-live="polite"></div>
+          <button type="button" class="btn action-btn mg-free-history" id="managementFreeHistory" hidden onclick="mgFreeShowHistory_()">📨 Статус последней рассылки</button>
         </form>
         <div class="common-nav-row">
           <button class="btn danger-btn" type="button" onclick="openAdminPanel()">🔙 Назад</button>
@@ -10187,7 +10240,7 @@ function engineerRoute(input,options={}){
     if(options.body){try{body=JSON.parse(options.body);}catch(e){return null;}}
     const action=String(body?.action||body?.mode||original.searchParams.get('action')||original.searchParams.get('mode')||'');
     const section=engineerRequestSection(action);if(!section)return null;
-    if(action==='management'&&!['event','status','list'].includes(body?.operation))throw new Error('Раздел недоступен Инженеру');
+    if(action==='management'&&!['event','status','list','freePreview','freeNotify'].includes(body?.operation))throw new Error('Раздел недоступен Инженеру');
     const config=body?.engineerDistrict?getFrontendDistrictConfig(currentUser.city,body.engineerDistrict):engineerDistrict(section);
     const target=new URL(section==='schedule'?config.scriptUrl:config.reportsScriptUrl);target.search=original.search;
     const context={city:currentUser.city,district:config.district,actorLogin:currentUser.dwLogin,actorPassword:currentUser.password};
@@ -10220,7 +10273,7 @@ function engineerSelectDistrict(section,value){
     if(section==='ppr'){closePprPlan();pprReadSnapshot=null;engineerMountDistrict('screen-ppr-plans','ppr');void loadPprPlans(true);}
     if(section==='schedule'){gsState.data=null;gsState.drafts.clear();gsState.vacations.clear();gsState.newVacations=[];document.getElementById('gsGrid').replaceChildren();engineerMountDistrict('screen-admin-work-schedule','schedule');void gsLoad();}
     if(section==='access'){for(const id of ['screen-equipment-access','screen-access-search','screen-access-record'])engineerMountDistrict(id,'access');accessSearchController?.abort();++accessSearchVersion;document.getElementById('accessSearchResultsContainer').replaceChildren();handleSearchAccess();}
-    if(section==='event'){managementEventRequest='';managementEventFingerprint='';engineerMountDistrict('screen-management-event','event');updateManagementPreview();}
+    if(section==='event'){managementEventRequest='';managementEventFingerprint='';engineerMountDistrict('screen-management-event','event');mgFreeSyncOwner_();updateManagementPreview();}
 }
 function engineerScreenAllowed(id){return id.startsWith('screen-software')||id==='screen-channel-catalog'||['screen-main','screen-login','screen-forgot','screen-reset','screen-software','screen-ppr-plans','screen-admin-ppr-reports','screen-equipment-access','screen-access-search','screen-access-record','screen-admin-work-schedule','screen-management-event','screen-entertainment'].includes(id);}
 function mainRoleButtonVisibility(id,visible){
@@ -17062,7 +17115,7 @@ function stopManagementPoll(){managementPollVersion++;if(managementPoll){clearTi
 function managementState(text,loading=false){const node=document.getElementById('managementStatus');if(node){if(loading)node.innerHTML=liveLoading(text);else node.textContent=text;}}
 // Выполняет руководство запрос.
 async function managementRequest(operation,fields={},requestId){
- const user=currentUser;if(!managementAllowed()&&!(engineerAllowed()&&['event','status','list'].includes(operation)))throw new Error('Раздел доступен руководству');
+ const user=currentUser;if(!managementAllowed()&&!(engineerAllowed()&&['event','status','list','freePreview','freeNotify'].includes(operation)))throw new Error('Раздел доступен руководству');
  const url=CITIES_CONFIG[user.city]?.reportsScriptUrl;if(!isConfiguredCityUrl(url))throw new Error('Для города не настроен скрипт отчётов');
  const id=requestId||'mg_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2));
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
@@ -17109,12 +17162,13 @@ function renderManagementDelivery(delivery,error=''){
  root.replaceChildren();
  const summary=document.createElement('p');summary.className='management-delivery-summary';summary.textContent=managementDeliverySummary;root.appendChild(summary);
  const phase=document.createElement('p');phase.className='management-delivery-phase';phase.setAttribute('role','status');phase.setAttribute('aria-live','polite');
- const kind=delivery?.kind||(managementDeliverySummary.startsWith('Возврат оборудования ·')?'returns':managementDeliverySummary.startsWith('Долги по актам ·')?'debts':'');
+ const kind=delivery?.kind||(managementDeliverySummary.startsWith('Возврат оборудования ·')?'returns':managementDeliverySummary.startsWith('Долги по актам ·')?'debts':managementDeliverySummary.startsWith('Свободное уведомление ·')?'free':'');
  root.dataset.kind=kind;root.toggleAttribute('data-recipients',!!kind);root.toggleAttribute('data-returns',kind==='returns');
  if(!delivery){phase.textContent='⏳ Проверяем отправку…';root.appendChild(phase);}
  else{
   const pending=managementCount(delivery.pending),problems=managementCount(delivery.failed)+managementCount(delivery.skipped)+managementCount(delivery.unknown);
-  phase.textContent=pending?'⏳ Отправка продолжается…':problems?'⚠️ Рассылка завершена. Не все сообщения отправлены.':managementCount(delivery.total)?'✅ Все сообщения отправлены':'ℹ️ Нет сообщений для отправки';
+  const scheduled=kind==='free'&&Number(delivery.scheduledAt)>Date.now()&&pending;
+  phase.textContent=scheduled?'⏱️ Запланировано: '+(delivery.date||'').split('-').reverse().join('.')+' '+(delivery.time||''):pending?'⏳ Отправка продолжается…':problems?'⚠️ Рассылка завершена. Не все сообщения отправлены.':managementCount(delivery.total)?'✅ Все сообщения отправлены':'ℹ️ Нет сообщений для отправки';
   root.appendChild(phase);const grid=document.createElement('div');grid.className='management-delivery-grid';
   const labels=[['📨','Сообщений','total'],['✅','Отправлено','sent'],['⏳','В очереди','pending'],['❌','Ошибок','failed'],['👤',kind||Array.isArray(delivery.people)?'Пропущено':'Без Telegram ID','skipped'],['🔎',kind?'Проверить':'Требуют проверки','unknown']];
   for(const [icon,label,key]of labels){
@@ -17123,7 +17177,7 @@ function renderManagementDelivery(delivery,error=''){
    if(card.tagName==='BUTTON'){card.type='button';card.dataset.deliveryFilter=key;card.onclick=()=>{root.dataset.deliveryFilter=root.dataset.deliveryFilter===key?'total':key;rrApplyDeliveryFilter_(root);};}
    grid.append(card);
   }root.appendChild(grid);
-  const hint=ctNode('p','management-delivery-hint',pending?'Можно закрыть окно: отправка продолжится.':'«Отправлено» — Telegram или Firebase подтвердили приём. Получение на телефоне и прочтение не подтверждаются.');root.appendChild(hint);
+  const hint=ctNode('p','management-delivery-hint',scheduled?'Можно закрыть окно: рассылка начнётся в назначенное время.':pending?'Можно закрыть окно: отправка продолжится.':'«Отправлено» — Telegram или Firebase подтвердили приём. Получение на телефоне и прочтение не подтверждаются.');root.appendChild(hint);
  }
  rrRenderDeliveryPeople_(root,delivery);
  if(error){const note=ctNode('p','management-delivery-error','Не удалось обновить статус: '+error+'. Это не означает, что отправка остановилась.');root.appendChild(note);}
@@ -17190,6 +17244,11 @@ function rrRenderDeliveryPeople_(root,delivery){
  const labels={sent:'✅ Отправлено',pending:'⏳ В очереди',failed:'❌ Ошибка',skipped:'⏭️ Пропущено',unknown:'🔎 Проверить'};
  const kind=delivery.kind||root.dataset.kind;
  for(const person of delivery.people){
+  if(kind==='free'){
+   const states=person.states||{[person.status]:1},card=ctNode('div','rr-delivery-person rr-status-person');card.dataset.personKey=person.login||person.name;card.dataset.deliveryStates=Object.keys(states).filter(k=>managementCount(states[k])).join(' ');
+   const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','','👤 '+person.name));rrNoticeChannels_(name,person.channels||[person.channel]);card.append(name,ctNode('span','rr-delivery-person-meta',labels[person.status]||'🔎 Проверить'));
+   const reason=rrNoticeDisplayReason_(person);if(reason)card.append(ctNode('small','rr-delivery-reason',reason));list.append(card);continue;
+  }
   const debt=kind==='debts',key=person.login||person.name,states=person.states||{[person.status]:1},card=ctNode('details',(debt?'city-debt-person':'rr-delivery-person')+' rr-status-person');
   card.dataset.personKey=key;card.dataset.deliveryStates=Object.keys(states).filter(k=>managementCount(states[k])).join(' ');
   const summary=ctNode('summary','rr-notice-summary'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
@@ -17256,7 +17315,7 @@ async function rrSend_(){
  finally{pending.busy=false;}
 }
 // Выполняет руководство установка доставка.
-function managementLocalNotice_(){return ['debts','returns'].includes(managementLastDelivery?.kind)||/^(mg_debts_|rr_notify_)/.test(managementGroup||'');}
+function managementLocalNotice_(){return ['debts','returns','free'].includes(managementLastDelivery?.kind)||/^(mg_debts_|rr_notify_|mg_free_)/.test(managementGroup||'');}
 function managementSetDelivery(result,summary){
  managementDeliveryDistrict=engineerAllowed()?engineerDistrict('event').district:String(currentUser?.district||'');managementGroup=result.group;managementLastDelivery=result.delivery||null;managementDeliverySummary=summary;managementDeliveryOwner=managementOwnerKey();
  managementState('');document.getElementById('managementDeliveryReopen').hidden=managementLocalNotice_();mainRoleButtonVisibility('engineerDeliveryBtn',engineerAllowed());openManagementDelivery();
@@ -17268,7 +17327,7 @@ function managementWatch(group){
  const tick=async()=>{
   if(!valid())return;
   if(document.hidden){managementPoll=setTimeout(tick,10000);return;}
-  try{const result=await managementRequest('status',{group});if(!valid())return;managementLastDelivery=result.delivery;renderManagementDelivery(result.delivery);if(managementCount(result.delivery.pending)>0)managementPoll=setTimeout(tick,10000);}
+  try{const result=await managementRequest('status',{group});if(!valid())return;managementLastDelivery=result.delivery;renderManagementDelivery(result.delivery);if(managementCount(result.delivery.pending)>0)managementPoll=setTimeout(tick,Number(result.delivery.scheduledAt)>Date.now()?Math.max(10000,Math.min(60000,Number(result.delivery.scheduledAt)-Date.now())):10000);}
   catch(error){if(!valid())return;renderManagementDelivery(managementLastDelivery,error.message);managementPoll=setTimeout(tick,15000);}
  };managementPoll=setTimeout(tick,1500);
 }
@@ -17494,9 +17553,117 @@ async function debtSend_(){
   pending.busy=false;if(active())debtPendingDialog_('Результат пока не подтверждён: '+error.message+'. Повторная проверка использует тот же запрос.');
  }finally{pending.busy=false;}
 }
+// Свободные уведомления. Форму и очередь обычных мероприятий не изменяем.
+const MANAGEMENT_FREE_KIND='Свободное уведомление';
+let mgFreeMode='now',mgFreeImage='',mgFreeImageVersion=0,mgFreeEmojiPanel=null;
+let mgFreeUi={owner:'',pending:null,last:null,version:0};
+function mgFreeOwner_(){return rrUiOwner_()+'|'+(engineerAllowed()?engineerDistrict('event').district:currentUser?.district);}
+function mgFreeIsActive_(){return document.getElementById('managementEventKind')?.value===MANAGEMENT_FREE_KIND;}
+function mgFreeId_(id){return document.getElementById(id);}
+function mgFreeTitle_(){return mgFreeId_('managementFreeEmoji').textContent+' '+mgFreeId_('managementFreeHeading').value.trim();}
+function mgFreeSetMode_(mode){mgFreeMode=mode==='later'?'later':'now';updateManagementPreview();}
+function mgFreeCloseEmoji_(){mgFreeEmojiPanel?.remove();mgFreeEmojiPanel=null;}
+function mgFreePickEmoji_(button,forTitle){
+ if(mgFreeEmojiPanel?.parentElement===button.parentElement){mgFreeCloseEmoji_();return;}mgFreeCloseEmoji_();
+ const panel=ctNode('div','mg-free-emoji-menu');mgFreeEmojiPanel=panel;
+ for(const emoji of ['📣','⚠️','📌','✅','❗','🔔','📋','📦','📅','🛠️','👍','🎉','😊','💡','🔥','⏰','🚀','💬','📍','🤝','🙏','❌','🧰','📢','💻','📱','👷','⭐','❤️','🙂']){
+  const choice=ctNode('button','',emoji);choice.type='button';choice.setAttribute('aria-label','Выбрать '+emoji);
+  choice.onclick=()=>{if(forTitle)button.textContent=emoji;else{const field=mgFreeId_('managementFreeMessage');field.setRangeText(emoji,field.selectionStart,field.selectionEnd,'end');field.focus();}mgFreeCloseEmoji_();updateManagementPreview();};panel.append(choice);
+ }button.parentElement.append(panel);
+}
+document.addEventListener('click',event=>{if(mgFreeEmojiPanel&&!mgFreeEmojiPanel.contains(event.target)&&!event.target.closest('.mg-free-emoji'))mgFreeCloseEmoji_();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')mgFreeCloseEmoji_();});
+function mgFreeClearImage_(){mgFreeImageVersion++;mgFreeImage='';const file=mgFreeId_('managementFreeImageInput');if(file)file.value='';const status=mgFreeId_('managementFreeImageStatus');if(status)status.textContent='';const submit=mgFreeId_('managementEventSend');if(submit&&!managementBusy)submit.disabled=false;}
+async function mgFreeReadImage_(input){
+ const file=input.files?.[0];if(!file)return;
+ const version=++mgFreeImageVersion,owner=mgFreeOwner_(),status=mgFreeId_('managementFreeImageStatus');status.textContent='Подготавливаем изображение…';
+ const submit=mgFreeId_('managementEventSend');submit.disabled=true;let url='';
+ try{
+  if(!file.type.startsWith('image/')||file.size>20*1024*1024)throw Error('Выберите изображение до 20 МБ.');
+  url=URL.createObjectURL(file);const image=new Image();image.src=url;await image.decode();
+  if(!image.width||!image.height)throw Error('Не удалось открыть изображение.');
+  const canvas=document.createElement('canvas'),ratio=Math.min(1,1280/Math.max(image.width,image.height));canvas.width=Math.max(1,Math.round(image.width*ratio));canvas.height=Math.max(1,Math.round(image.height*ratio));
+  const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+  let data='';for(let quality=.88;quality>=.35;quality-=.1){data=canvas.toDataURL('image/jpeg',quality).split(',')[1]||'';if(data.length<=800000)break;}
+  if(!data||data.length>800000)throw Error('Не удалось уменьшить изображение. Выберите файл меньшего размера.');
+  if(version!==mgFreeImageVersion||owner!==mgFreeOwner_())return;
+  mgFreeImage=data;status.textContent='';updateManagementPreview();
+ }catch(error){if(version===mgFreeImageVersion&&owner===mgFreeOwner_()){status.textContent=error.message;input.value='';}}
+ finally{if(url)URL.revokeObjectURL(url);if(version===mgFreeImageVersion&&owner===mgFreeOwner_())submit.disabled=managementBusy;}
+}
+function mgFreeReset_(){
+ mgFreeCloseEmoji_();mgFreeClearImage_();mgFreeMode='now';mgFreeId_('managementFreeEmoji').textContent='📣';mgFreeId_('managementFreeHeading').value='Важная информация';mgFreeId_('managementFreeMessage').value='';
+}
+function mgFreeFields_(){
+ const date=mgFreeId_('managementEventDate').value,time=mgFreeId_('managementEventTime').value,title=mgFreeTitle_(),message=mgFreeId_('managementFreeMessage').value.trim();
+ return {title,message,sendMode:mgFreeMode,date:mgFreeMode==='later'?date:'',time:mgFreeMode==='later'?time:'',imageBase64:mgFreeImage};
+}
+function mgFreeValid_(fields){
+ if(!mgFreeId_('managementFreeHeading').value.trim()||!fields.message)return 'Укажите заголовок и текст уведомления.';
+ if(/\[\[II_FREE_NOTICE:/i.test(fields.title+'\n'+fields.message))return 'Текст содержит служебную последовательность.';
+ if(fields.title.length>100||fields.message.length>3000)return 'Заголовок — до 100 символов, текст — до 3000 символов.';
+ if(fields.imageBase64&&fields.title.length+fields.message.length>950)return 'С изображением заголовок и текст должны быть короче 950 символов.';
+ if(fields.sendMode==='later'&&(!fields.date||!fields.time||!Number.isFinite(Date.parse(fields.date+'T'+fields.time+':00+05:00'))||Date.parse(fields.date+'T'+fields.time+':00+05:00')<=Date.now()))return 'Укажите дату и время отправки в будущем.';
+ return '';
+}
+function mgFreeHistoryKey_(){return 'ii_free_notice_'+managementOwnerKey()+'|'+(engineerAllowed()?engineerDistrict('event').district:currentUser?.district);}
+function mgFreeSaveHistory_(value){try{if(value)localStorage.setItem(mgFreeHistoryKey_(),JSON.stringify(value));else localStorage.removeItem(mgFreeHistoryKey_());}catch(_){}}
+function mgFreeReadHistory_(){try{const data=JSON.parse(localStorage.getItem(mgFreeHistoryKey_())||'null');return /^mg_free_[A-Za-z0-9_-]{12,90}$/.test(data?.group||'')?data:null;}catch(_){return null;}}
+function mgFreeSyncOwner_(){const owner=mgFreeOwner_();if(mgFreeUi.owner!==owner){mgFreeUi={owner,pending:null,last:mgFreeReadHistory_(),version:0};mgFreeReset_();}return owner;}
+function mgFreeShowHistory_(){
+ const last=mgFreeUi.last||mgFreeReadHistory_();if(!last)return;
+ if(mgFreeUi.pending){mgFreePendingDialog_();return;}
+ const summary=last.summary||'Свободное уведомление · '+currentUser.city;
+ managementSetDelivery({group:last.group,delivery:last.delivery||null},summary);
+}
+async function mgFreeOpenRecipients_(){
+ const owner=mgFreeSyncOwner_(),fields=mgFreeFields_(),error=mgFreeValid_(fields);if(error){showBeelineModal('Проверьте поля',error,'⚠️');return;}
+ if(mgFreeUi.pending){mgFreePendingDialog_();return;}
+ const version=++mgFreeUi.version,body=ctNode('div','rr-preview');body.id='mgFreeRecipients';body.innerHTML=liveLoading('Загружаем сотрудников…');const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть');close.type='button';close.onclick=closeBeelineModal;actions.append(close);showBeelineModalNode(fields.title,body,'',actions);
+ const valid=()=>owner===mgFreeOwner_()&&version===mgFreeUi.version&&document.getElementById('mgFreeRecipients')===body&&document.getElementById('beelineModal').style.display!=='none';
+ try{
+  const data=await managementRequest('freePreview');if(!valid())return;body.replaceChildren();const people=Array.isArray(data.people)?data.people:[];
+  if(!people.length){body.append(ctNode('p','','Сотрудники участка не найдены.'));return;}
+  if(people.some(p=>!p.login)||new Set(people.map(p=>p.login)).size!==people.length)throw Error('Список сотрудников содержит повторяющиеся учётные записи.');
+  body.append(ctNode('p','','Выберите получателей уведомления.'));
+  const selected=new Set(people.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn'),send=ctNode('button','btn main-btn',fields.sendMode==='later'?'📅 Запланировать':'✉️ Отправить');
+  all.type=send.type='button';const bar=ctNode('div','rr-selection-row');bar.append(totals,all);body.append(bar);
+  const sync=()=>{totals.textContent='Выбрано сотрудников: '+selected.size;all.textContent=selected.size===people.length?'Снять выбор':'Выбрать всех';send.disabled=!selected.size;};
+  for(const person of people){
+   const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
+   check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Уведомить: '+person.name);inputs.push([check,person.login]);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};
+   name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name);label.append(check,identity);card.append(label);
+   if(person.available===false)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||'Получатель недоступен')));body.append(card);
+  }
+  all.onclick=()=>{const clear=selected.size===people.length;for(const [check,login]of inputs){check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  send.onclick=()=>{if(!valid()||!selected.size)return;const id='mg_free_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2));mgFreeUi.pending={id,owner,fields:{...fields,recipientLogins:[...selected].sort()},busy:false};mgFreeSaveHistory_({group:id,summary:'Свободное уведомление · '+currentUser.city+'\n'+fields.title});mgFreeSend_();};
+  actions.append(send);sync();
+ }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=mgFreeOpenRecipients_;actions.append(retry);}}
+}
+function mgFreePendingDialog_(problem=''){
+ const pending=mgFreeUi.pending;if(!pending)return;const body=ctNode('div','rr-notice-pending');body.id='mgFreeSendBody';body.dataset.requestId=pending.id;
+ body.append(ctNode('p','',problem||'Проверяем сохранение рассылки. Повторная проверка не создаёт копию.'));
+ const actions=ctNode('div','rr-preview-actions'),close=ctNode('button','btn danger-btn','🔙 Закрыть'),retry=ctNode('button','btn main-btn','🔄 Проверить отправку');close.type=retry.type='button';close.onclick=closeBeelineModal;retry.onclick=mgFreeSend_;retry.disabled=!!pending.busy;actions.append(close,retry);showBeelineModalNode('📨 Статус рассылки',body,'',actions);
+}
+async function mgFreeSend_(){
+ const pending=mgFreeUi.pending;if(!pending||pending.owner!==mgFreeOwner_()||pending.busy)return;pending.busy=true;managementBusy=true;
+ const body=document.getElementById('mgFreeRecipients');if(body){body.id='mgFreeSendBody';body.dataset.requestId=pending.id;body.innerHTML=liveLoading('Сохраняем рассылку…');const title=mgFreeId_('beelineModalTitle');if(title)title.textContent='📨 Статус рассылки';document.querySelectorAll('#beelineModalButtons .main-btn').forEach(b=>{b.disabled=true;b.textContent='⏳ Отправляем…';});}else{mgFreePendingDialog_();mgFreeId_('mgFreeSendBody').innerHTML=liveLoading('Проверяем рассылку…');}
+ const active=()=>mgFreeId_('mgFreeSendBody')?.dataset.requestId===pending.id&&mgFreeId_('beelineModal').style.display!=='none';
+ try{
+  const result=await managementRequest('freeNotify',pending.fields,pending.id);if(pending.owner!==mgFreeOwner_()||mgFreeUi.pending!==pending)return;
+  mgFreeUi.pending=null;const summary='Свободное уведомление · '+currentUser.city+'\n'+pending.fields.title+'\nСотрудников: '+result.recipients+(result.scheduledAt?' · Запланировано: '+result.date.split('-').reverse().join('.')+' '+result.time:'');
+  mgFreeUi.last={group:result.group,summary,delivery:result.delivery};mgFreeSaveHistory_({group:result.group,summary});
+  const show=active();mgFreeReset_();mgFreeId_('managementEventDate').value='';mgFreeId_('managementEventTime').value='';updateManagementPreview();if(show)managementSetDelivery(result,summary);
+ }catch(error){
+  if(pending.owner!==mgFreeOwner_()||mgFreeUi.pending!==pending)return;
+  if(error.confirmed){mgFreeUi.pending=null;mgFreeSaveHistory_(mgFreeUi.last?{group:mgFreeUi.last.group,summary:mgFreeUi.last.summary}:null);if(active())showBeelineModal('Проверьте рассылку',error.message,'⚠️');}
+  else{pending.busy=false;if(active())mgFreePendingDialog_('Результат ещё не подтверждён: '+error.message+'. Проверка повторится с тем же ID.');}
+ }finally{pending.busy=false;managementBusy=false;}
+}
+
 // Показывает руководство мероприятие.
 function openManagementEvent(){
- if(!engineerEventAllowed())return;switchScreen('screen-management-event');
+ if(!engineerEventAllowed())return;switchScreen('screen-management-event');mgFreeSyncOwner_();
  const now=new Date();const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  document.getElementById('managementEventDate').min=today;
  document.getElementById('managementEventResult').textContent='';updateManagementPreview();
@@ -17505,6 +17672,24 @@ function openManagementEvent(){
 function managementEventFields(){return {kind:document.getElementById('managementEventKind').value,date:document.getElementById('managementEventDate').value,time:document.getElementById('managementEventTime').value,topic:document.getElementById('managementEventTopic').value.trim()};}
 // Обрабатывает руководство предпросмотр.
 function updateManagementPreview(){
+ const free=mgFreeIsActive_(),form=mgFreeId_('managementEventForm'),scheduled=free&&mgFreeMode==='later';
+ form.dataset.free=String(free);
+ for(const id of ['managementFreeNow','managementFreeLater'])mgFreeId_(id).hidden=!free;
+ mgFreeId_('managementFreeNow').setAttribute('aria-pressed',String(!scheduled));mgFreeId_('managementFreeLater').setAttribute('aria-pressed',String(scheduled));
+ form.querySelectorAll('.mg-event-date-time').forEach(el=>el.hidden=free&&!scheduled);
+ mgFreeId_('managementEventDate').required=mgFreeId_('managementEventTime').required=!free||scheduled;
+ mgFreeId_('managementEventTopic').required=!free;
+ form.querySelector('.mg-regular-topic').hidden=free;form.querySelector('.mg-free-fields').hidden=!free;
+ mgFreeId_('managementFreeHeading').required=mgFreeId_('managementFreeMessage').required=free;
+ mgFreeId_('managementEventVenue').hidden=free;
+ mgFreeId_('managementFreeHistory').hidden=!free||!(mgFreeUi.last||mgFreeUi.pending||mgFreeReadHistory_());
+ mgFreeId_('managementEventSend').textContent=scheduled?'📅 Запланировать уведомление':'📨 Отправить уведомление';
+ if(free){
+  const fields=mgFreeFields_(),text=mgFreeId_('managementEventPreviewText'),image=mgFreeId_('managementEventPreviewImage');
+  text.replaceChildren(document.createTextNode('⚙️ INTERNET INSTALLER\n\n'),ctNode('strong','',fields.title),document.createTextNode('\n'+(fields.message||'Введите текст')));
+  image.hidden=!mgFreeImage;if(mgFreeImage)image.src='data:image/jpeg;base64,'+mgFreeImage;else image.removeAttribute('src');
+  mgFreeId_('managementFreeRemoveImage').hidden=!mgFreeImage;return;
+ }
  document.getElementById('managementEventScopeHint').textContent='Уведомление получат сотрудники участка '+(engineerAllowed()?engineerDistrict('event').district:currentUser?.district)+'. Напоминание — в день мероприятия в 08:30.';
  const f=managementEventFields(),text=document.getElementById('managementEventPreviewText'),image=document.getElementById('managementEventPreviewImage');
  const src=MANAGEMENT_PREVIEWS[f.kind];if(src){image.src=src;image.hidden=false;}else image.hidden=true;
@@ -17513,6 +17698,7 @@ function updateManagementPreview(){
 // Отправляет руководство мероприятие.
 async function sendManagementEvent(event){
  event.preventDefault();if(managementBusy||!engineerEventAllowed())return;
+ if(mgFreeIsActive_())return mgFreeOpenRecipients_();
  const fields=managementEventFields(),fingerprint=JSON.stringify(fields);if(!fields.date||!fields.time||!fields.topic){showBeelineModal('Проверьте поля','Укажите дату, время и тему.','⚠️');return;}
  if(managementEventFingerprint!==fingerprint){managementEventRequest='';managementEventFingerprint=fingerprint;}
  if(!managementEventRequest)managementEventRequest='mg_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2));
@@ -17889,9 +18075,9 @@ function positionAppTime(){const box=document.getElementById('appTimePicker'),bu
 // Обрабатывает приложение время.
 function toggleAppTime(input){if(input.disabled)return;if(appTimeInput===input){closeAppTime();return;}closeAppCalendar();closeAppTime();appTimeInput=input;input._appTimeButton.setAttribute('aria-expanded','true');const box=document.getElementById('appTimePicker');box.replaceChildren();box.hidden=false;
  const title=document.createElement('strong');title.textContent='⏰ Выберите время';box.append(title);const fields=document.createElement('div');fields.className='app-time-fields';const parts=(input.value||'09:00').split(':');
- ['Часы','Минуты'].forEach((text,i)=>{const label=document.createElement('label');label.textContent=text;const field=document.createElement('input');field.type='number';field.inputMode='numeric';field.min='0';field.max=i?'59':'23';field.step='1';field.value=parts[i];field.setAttribute('aria-label',text);label.append(field);fields.append(label);});box.append(fields);
+ ['Часы','Минуты'].forEach((text,i)=>{const label=document.createElement('label');label.textContent=text;const field=document.createElement('input');field.type='text';field.inputMode='numeric';field.maxLength=2;field.value=parts[i];field.addEventListener('focus',()=>field.select());field.addEventListener('input',()=>{field.value=field.value.replace(/[^0-9]/g,'').slice(0,2);const max=i?59:23;if(field.value.length===2&&Number(field.value)>max){error.textContent='Часы: 0–23, минуты: 0–59.';}else{error.textContent='';if(!i&&field.value.length===2)fields.querySelectorAll('input')[1]?.focus();}});field.addEventListener('blur',()=>{if(field.value)field.value=field.value.padStart(2,'0');});field.setAttribute('aria-label',text);label.append(field);fields.append(label);});box.append(fields);
  const error=document.createElement('p');error.className='app-time-error';error.setAttribute('role','alert');box.append(error);const actions=document.createElement('div');actions.className='common-nav-row';
- for(const [text,save] of [['Закрыть',false],['Выбрать',true]]){const button=document.createElement('button');button.type='button';button.className='btn '+(save?'main-btn':'danger-btn');button.textContent=text;button.onclick=()=>{if(save){const values=[...fields.querySelectorAll('input')];if(values.some(f=>f.value===''||!f.checkValidity()||!Number.isInteger(Number(f.value)))){error.textContent='Часы: 0–23, минуты: 0–59.';return;}input.value=values.map(f=>String(Number(f.value)).padStart(2,'0')).join(':');input.setCustomValidity('');syncAppTime(input);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}closeAppTime(true);};actions.append(button);}box.append(actions);positionAppTime();box.focus();
+ for(const [text,save] of [['Закрыть',false],['Выбрать',true]]){const button=document.createElement('button');button.type='button';button.className='btn '+(save?'main-btn':'danger-btn');button.textContent=text;button.onclick=()=>{if(save){const values=[...fields.querySelectorAll('input')];if(values.some((f,i)=>f.value===''||!/^\d{1,2}$/.test(f.value)||Number(f.value)>(i?59:23))){error.textContent='Часы: 0–23, минуты: 0–59.';return;}input.value=values.map(f=>String(Number(f.value)).padStart(2,'0')).join(':');input.setCustomValidity('');syncAppTime(input);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}closeAppTime(true);};actions.append(button);}box.append(actions);positionAppTime();box.focus();
 }
 // Обрабатывает ialize приложение время.
 function initializeAppTime(){if(document.getElementById('appTimePicker'))return;const box=document.createElement('div');box.id='appTimePicker';box.className='app-time-picker';box.hidden=true;box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label','Выбор времени');document.body.append(box);
@@ -22601,6 +22787,1395 @@ function puNativeLoading(title,message){managementRequestModal(title,message,tru
 
 </script>
 
-<script defer src="./assets/notification-inbox-ui.js?v=6"></script>
+<script>
+// Existing notification inbox with event / private attachment display.
+(() => {
+  if (window.iiNotificationSettingsReady) return;
+  window.iiNotificationSettingsReady = true;
+
+  const android = new URL(location.href).searchParams.get('iiAndroidApp') === '1'
+    || /^android-app:\/\/io\.github\.johntoloknov\.internetinstaller(?:\/|$)/i.test(document.referrer);
+  const labels = { telegram: 'Telegram', android: 'Приложение' };
+  const headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+  const element = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  function account() {
+    const user = typeof currentUser === 'undefined' ? null : currentUser;
+    if (!user?.dwLogin || !user.password || !user.district) return null;
+    const config = typeof CITIES_CONFIG === 'undefined' ? null : CITIES_CONFIG[user.city];
+    const endpoint = config?.reportsScriptUrl;
+    if (!endpoint) return null;
+    return {
+      endpoint,
+      key: JSON.stringify([user.city, String(user.district), user.dwLogin]),
+      city: user.city, district: user.district,
+      actorLogin: user.dwLogin, actorPassword: user.password
+    };
+  }
+  async function request(user, operation, fields = {}, signal) {
+    const { endpoint, key, ...identity } = user;
+    const response = await fetch(endpoint, {
+      method: 'POST', headers, signal,
+      body: JSON.stringify({ action: 'personalNotificationSettings', operation, ...identity, ...fields })
+    });
+    const result = await response.json();
+    if (!response.ok || result.status !== 'ok') {
+      const message = result.message;
+      throw new Error(message && !message.startsWith('Unknown mode') ? message : 'Уведомления для этого участка пока недоступны.');
+    }
+    return result;
+  }
+
+  let token = '';
+  let registered = null;
+  let deviceWork = Promise.resolve();
+  let deviceStatus = 'pending';
+  let observedAccount = null;
+  let registrationRetry;
+  function syncDevice(user = account()) {
+    if (!android) return Promise.resolve();
+    const nextToken = token;
+    deviceWork = deviceWork.catch(() => {}).then(async () => {
+      if (registered && (!user || registered.user.key !== user.key)) {
+        await request(registered.user, 'unregister', { fcmToken: registered.token });
+        registered = null;
+      }
+      if (!user || account()?.key !== user.key || !nextToken) return;
+      if (registered?.user.key === user.key && registered.token === nextToken) return;
+      await request(user, 'register', { fcmToken: nextToken });
+      registered = { user, token: nextToken };
+    });
+    return deviceWork;
+  }
+  function observeAccount() {
+    const user = account();
+    const key = user?.key || null;
+    if (!android || key === observedAccount) return;
+    observedAccount = key;
+    if (user) window.prompt('ii-notification-device', '');
+    void syncDevice(user).catch(scheduleRegistrationRetry);
+  }
+  function scheduleRegistrationRetry() {
+    if (registrationRetry) return;
+    registrationRetry = setTimeout(() => {
+      registrationRetry = null;
+      void syncDevice().catch(scheduleRegistrationRetry);
+    }, 30000);
+  }
+  window.iiReceiveNotificationDevice = (status, value) => {
+    deviceStatus = status;
+    if (status === 'ready' && typeof value === 'string' && value.length >= 80) token = value;
+    if (status === 'unavailable') {
+      if (account()) setTimeout(() => {
+        if (account() && !document.hidden) window.prompt('ii-notification-device', '');
+      }, 30000);
+      return;
+    }
+    if (status === 'denied') {
+      token = '';
+      void syncDevice(null).catch(scheduleRegistrationRetry);
+      return;
+    }
+    void syncDevice().catch(scheduleRegistrationRetry);
+  };
+  if (android) {
+    observeAccount();
+    const main = document.getElementById('screen-main');
+    if (main) new MutationObserver(observeAccount).observe(main, {
+      attributes: true, attributeFilter: ['class', 'style', 'hidden']
+    });
+    window.addEventListener('pageshow', observeAccount);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && account()) {
+        window.prompt('ii-notification-device', '');
+        void syncDevice().catch(scheduleRegistrationRetry);
+      }
+    });
+  }
+
+  const style = element('style');
+  style.textContent = `
+#appAppearanceDialog .view-preference-field { padding-block: 7px !important }
+#appAppearanceDialog .ii-notification-channel img,
+#appAppearanceDialog .ii-notification-channel svg { display:block; width:23px; height:23px }
+#appAppearanceDialog .ii-notification-channel[aria-busy=true] { opacity:.65 }
+#appAppearanceDialog .ii-update-field { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:8px; margin:0 20px 20px }
+#appAppearanceDialog .ii-update-field .app-android-description { font-size:12px }
+#appAppearanceDialog .ii-update-field #iiUpdateCheck { flex:none; width:44px; height:44px; padding:0; border-radius:50%; font-size:21px; line-height:1 }
+#iiChannelResult { width:min(360px,calc(100% - 36px)); padding:20px; color:var(--text-main); background:var(--card-bg); border:1px solid var(--card-border); border-radius:18px }
+#iiChannelResult::backdrop { background:#0008 }
+#iiChannelResult h2 { font-size:18px; margin:0 0 10px }
+#iiChannelResult p { font-size:14px; margin:0 0 16px }
+#iiChannelResult button { min-height:40px; padding:6px 18px; border:0; border-radius:12px; background:var(--accent); color:#142006 }
+#iiNotificationsDialog .ii-notifications-empty[hidden], #appAppearanceDialog .view-preference-field[hidden] { display:none }
+#iiNotificationsDialog .ii-notifications-heading { padding:9px 14px }
+#iiNotificationsDialog .ii-notifications-heading h2 { font-size:18px; line-height:1.2 }
+#iiNotificationsDialog .ii-notifications-close {
+  width:34px; height:34px; min-width:34px; min-height:34px; font-size:22px; border-radius:9px
+}
+#iiNotificationsDialog .ii-personal-inbox { display:grid; gap:8px; text-align:left; padding:12px 16px 16px }
+#iiNotificationsDialog .ii-personal-inbox:empty { padding:0 }
+.app-notifications-button .ii-inbox-badge {
+  position:absolute; top:1px; right:1px; display:grid; place-items:center; box-sizing:border-box;
+  min-width:15px; height:15px; padding:0 3px; border:1px solid var(--card-bg,#202020);
+  border-radius:10px; background:#BC2826; color:#fff; font:700 9px/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; pointer-events:none
+}
+.app-notifications-button .ii-inbox-badge[hidden] { display:none }
+#iiNotificationsDialog .ii-inbox-card {
+  position:relative; overflow:hidden; min-width:0; border:1px solid var(--card-border);
+  border-radius:12px; background:var(--card-bg); white-space:normal
+}
+#iiNotificationsDialog .ii-inbox-card [hidden] { display:none }
+#iiNotificationsDialog .ii-inbox-card details { position:relative; padding:0; border:0 }
+#iiNotificationsDialog .ii-inbox-card summary {
+  position:relative; display:block; box-sizing:border-box; margin:0; padding:0;
+  min-height:38px; list-style:none; border-radius:11px; overflow:hidden;
+  cursor:pointer; user-select:none; text-align:left; color:#152006; touch-action:pan-y pinch-zoom
+}
+#iiNotificationsDialog .ii-inbox-card summary::-webkit-details-marker { display:none }
+#iiNotificationsDialog .ii-inbox-card summary::marker { content:'' }
+#iiNotificationsDialog .ii-inbox-card summary::after { content:none }
+#iiNotificationsDialog .ii-inbox-swipe-track {
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:#E53935; color:#14070a; opacity:var(--ii-inbox-track-opacity,0);
+  transition:opacity .22s ease
+}
+#iiNotificationsDialog .ii-inbox-swipe-face {
+  position:relative; display:grid; box-sizing:border-box; min-height:38px; width:100%;
+  grid-template-columns:minmax(0,1fr) 12px; align-items:center; gap:10px; padding:7px 12px;
+  border-radius:inherit; background:#BAEB49; font-weight:700; line-height:1.25;
+  overflow-wrap:anywhere; transform:translateX(var(--ii-inbox-swipe-x,0px));
+  transition:transform .22s ease
+}
+#iiNotificationsDialog .ii-inbox-card[data-read] .ii-inbox-swipe-face {
+  background:var(--ii-inbox-read-bg,#414447); color:var(--ii-inbox-read-ink,#fff)
+}
+html[data-app-theme="light"] #iiNotificationsDialog {
+  --ii-inbox-read-bg:#DFE2E4; --ii-inbox-read-ink:#22282C
+}
+#iiNotificationsDialog .ii-inbox-card[data-dragging] .ii-inbox-swipe-face,
+#iiNotificationsDialog .ii-inbox-card[data-dragging] .ii-inbox-swipe-track,
+#iiNotificationsDialog .ii-inbox-card[data-dragging] .ii-inbox-bin { transition:none }
+#iiNotificationsDialog .ii-inbox-card .dropdown-arrow {
+  display:inline-flex; align-items:center; justify-content:center; justify-self:end;
+  width:12px; height:12px; font-size:12px; font-weight:800; line-height:1; margin:0;
+  color:inherit; transform-origin:center; transition:transform .25s ease
+}
+#iiNotificationsDialog .ii-inbox-card details[open] .dropdown-arrow { transform:rotate(180deg) }
+#iiNotificationsDialog .ii-inbox-card summary:focus-visible .ii-inbox-swipe-face {
+  outline:2px solid currentColor; outline-offset:-4px
+}
+#iiNotificationsDialog .ii-inbox-swipe-track .ii-inbox-bin {
+  position:absolute; right:12px; top:50%;
+  opacity:var(--ii-inbox-trash-opacity,0);
+  transform:translate(var(--ii-inbox-trash-offset,10px),-50%) scale(var(--ii-inbox-trash-scale,.72));
+  transition:opacity .2s ease,transform .2s ease
+}
+#iiNotificationsDialog .ii-inbox-bin {
+  position:relative; display:block; width:22px; height:23px; flex:0 0 22px
+}
+#iiNotificationsDialog .ii-inbox-bin-lid {
+  position:absolute; left:2px; top:5px; width:18px; height:2px;
+  border-radius:1px; background:currentColor; transform-origin:left center;
+  transform:rotate(var(--ii-inbox-lid,0deg))
+}
+#iiNotificationsDialog .ii-inbox-bin-lid::before {
+  content:''; position:absolute; inset:-3px 6px auto; height:4px;
+  border:2px solid currentColor; border-bottom:0; border-radius:2px 2px 0 0
+}
+#iiNotificationsDialog .ii-inbox-bin::after {
+  content:''; position:absolute; inset:9px 4px 2px; box-sizing:border-box;
+  border:2px solid currentColor; border-top:0; border-radius:0 0 3px 3px
+}
+#iiNotificationsDialog .ii-inbox-pending {
+  position:relative; display:grid; grid-template-columns:22px minmax(0,1fr) auto;
+  align-items:center; box-sizing:border-box; min-height:38px; gap:9px; padding:4px 6px 5px 10px;
+  background:#E53935; color:#14070a; border-radius:11px
+}
+#iiNotificationsDialog .ii-inbox-pending .ii-inbox-bin { animation:iiInboxBinPulse .85s ease-in-out infinite }
+#iiNotificationsDialog .ii-inbox-pending .ii-inbox-bin-lid {
+  animation:iiInboxBinLid .85s ease-in-out infinite alternate
+}
+#iiNotificationsDialog .ii-inbox-card[data-delete-state="sending"] .ii-inbox-pending .ii-inbox-bin,
+#iiNotificationsDialog .ii-inbox-card[data-delete-state="sending"] .ii-inbox-pending .ii-inbox-bin-lid,
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="sending"] .ii-inbox-bin,
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="sending"] .ii-inbox-bin-lid {
+  animation:none
+}
+@keyframes iiInboxBinPulse { 50% { transform:scale(1.13) } }
+@keyframes iiInboxBinLid { to { transform:rotate(-32deg) translateY(-1px) } }
+#iiNotificationsDialog .ii-inbox-pending-status { font-size:13px; font-weight:700; line-height:1.2 }
+#iiNotificationsDialog .ii-inbox-progress {
+  position:absolute; inset:auto 0 0; height:3px; background:#24111580; transform-origin:left center
+}
+#iiNotificationsDialog .ii-inbox-pending button.ii-inbox-undo {
+  background:var(--card-bg); color:var(--text-main); border:0; border-radius:8px; padding:4px 9px;
+  min-height:30px; width:auto; margin:0; font-size:12px; font-weight:700; box-shadow:none
+}
+#iiNotificationsDialog .ii-personal-inbox p {
+  margin:0; padding:10px 12px 0; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere
+}
+#iiNotificationsDialog .ii-inbox-row-footer {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; padding:8px 12px 10px
+}
+#iiNotificationsDialog .ii-inbox-row-footer time { color:var(--text-secondary); font-size:12px; white-space:nowrap }
+#iiNotificationsDialog .ii-inbox-open-section {
+  box-sizing:border-box; display:grid; place-items:center; width:100%; min-width:0; height:35px;
+  margin:0; padding:0 6px; border:0; border-radius:8px; background:var(--accent,#BAEB49);
+  color:#152006; font-family:inherit; font-size:13px;
+  font-weight:700; line-height:1.2; text-align:center; white-space:normal; overflow-wrap:anywhere; cursor:pointer
+}
+html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
+  justify-self:end; width:max-content; max-width:100%; padding-inline:12px;
+}
+#iiNotificationsDialog .ii-inbox-pickup-contacts{grid-column:1/-1;display:grid;gap:6px}
+#iiNotificationsDialog .ii-inbox-pickup-contacts[hidden]{display:none}
+#iiNotificationsDialog .ii-inbox-pickup-contacts>a{
+  box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 8px;
+  border-radius:8px;background:var(--accent);color:#152006;font-size:12px;
+  font-weight:700;line-height:1.25;text-decoration:none;overflow-wrap:anywhere
+}
+#iiNotificationsDialog .ii-inbox-pickup-contacts>a>span{display:flex;flex:none}
+#iiNotificationsDialog .ii-inbox-pickup-contacts svg{display:block;width:16px;height:16px}
+#iiNotificationsDialog .ii-inbox-open-section:focus-visible { outline:2px solid var(--accent-ink,var(--accent)); outline-offset:2px }
+#iiNotificationsDialog p.ii-inbox-delete-error {
+  padding:8px 12px 10px; color:var(--danger-text,#fb8a85); font-size:13px
+}
+#iiNotificationsDialog .ii-inbox-sr {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap
+}
+#iiNotificationsDialog .ii-inbox-retry[hidden] { display:none }
+@media (prefers-reduced-motion: reduce) {
+  #iiNotificationsDialog .ii-inbox-card *,
+  #iiNotificationsDialog .ii-inbox-card *::before { animation:none!important; transition:none!important }
+}
+`;
+  document.head.append(style);
+  const bulkStyle = element('style');
+  bulkStyle.textContent = `
+#iiNotificationsDialog .ii-bulk-actions { display:flex; align-items:center; gap:8px; margin-left:auto }
+#iiNotificationsDialog .ii-bulk-count { color:var(--text-secondary); font-size:12px; }
+#iiNotificationsDialog .ii-bulk-remove { min-width:38px; height:38px; border:1px solid var(--danger); color:var(--danger); border-radius:10px; background:transparent; cursor:pointer }
+#iiNotificationsDialog .ii-bulk-select { background:transparent; color:var(--accent-ink); border:0; padding:6px; cursor:pointer }
+#iiNotificationsDialog .ii-bulk-checkbox { flex:0 0 20px; width:20px; height:20px; margin:0; accent-color:var(--accent); cursor:pointer }
+#iiNotificationsDialog [hidden].ii-bulk-checkbox, #iiNotificationsDialog [hidden].ii-bulk-bar { display:none }
+#iiNotificationsDialog[data-bulk-select] .ii-inbox-swipe-face > .dropdown-arrow { display:none !important }
+#iiNotificationsDialog .ii-bulk-bar { margin:0 16px 14px; flex:none }
+#iiNotificationsDialog .ii-bulk-bar [hidden] { display:none }
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="error"] {
+  display:block; background:var(--surface-dark); color:var(--danger); padding:10px;
+}
+#iiNotificationsDialog .ii-bulk-bar[data-delete-state="error"][hidden] { display:none }
+@media (prefers-reduced-motion:reduce) {
+  #iiNotificationsDialog .ii-bulk-bar *, #iiNotificationsDialog .ii-bulk-bar *::before {animation:none!important}
+}
+`;
+  document.head.append(bulkStyle);
+  function showResult(message, title = 'Личные уведомления') {
+    const modal = element('dialog');
+    modal.id = 'iiChannelResult';
+    const heading = element('h2', '', title);
+    heading.id = 'iiChannelResultTitle';
+    modal.setAttribute('aria-labelledby', heading.id);
+    const close = element('button', '', 'Понятно');
+    close.type = 'button';
+    close.onclick = () => modal.close();
+    modal.append(heading, element('p', '', message), close);
+    modal.addEventListener('close', () => modal.remove(), { once: true });
+    document.body.append(modal);
+    modal.showModal();
+  }
+  function telegramIcon() {
+    const icon = element('span');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="white" d="m5.4 11.4 12.7-4.9c.6-.2 1.1.2.9 1l-2.2 10c-.2.7-.6.9-1.2.5l-3.3-2.5-1.6 1.5c-.2.2-.4.3-.6.3l.2-3.4 6-5.4c.3-.2 0-.3-.4-.1L8.5 13l-3.2-1c-.7-.2-.7-.5.1-.8z"/></svg>';
+    return icon;
+  }
+  function mountSettings() {
+    const dialog = document.getElementById('appAppearanceDialog');
+    const controls = dialog?.querySelector('.app-settings-controls');
+    if (!controls || document.getElementById('iiPersonalChannel')) return;
+    dialog.querySelector('#appPushTitle')?.closest('section')?.remove();
+    const note = dialog.querySelector('.app-settings-note');
+    if (note) note.textContent = 'Тема и размер экрана сохраняются на этом устройстве. Канал уведомлений сохраняется в вашей учётной записи.';
+    const row = element('div', 'view-preference-field');
+    const title = element('span', 'view-preference-label', 'Личные уведомления');
+    title.id = 'iiPersonalChannelLabel';
+    const toggle = element('div', 'view-preference-toggle ii-notification-channel');
+    toggle.id = 'iiPersonalChannel';
+    toggle.setAttribute('role', 'radiogroup');
+    toggle.setAttribute('aria-labelledby', title.id);
+    const buttons = {};
+    let current = '';
+    let loading = false;
+    let selectedAccount;
+    function sync() {
+      toggle.setAttribute('aria-busy', String(loading));
+      for (const [key, button] of Object.entries(buttons)) {
+        button.disabled = loading || !selectedAccount;
+        button.setAttribute('aria-checked', String(current === key));
+        button.tabIndex = current ? (current === key ? 0 : -1) : (key === 'telegram' ? 0 : -1);
+      }
+    }
+    async function choose(channel) {
+      const user = account();
+      if (!user || loading || selectedAccount?.key !== user.key) return;
+      loading = true;
+      sync();
+      try {
+        if (channel === 'android' && android && token) await syncDevice(user);
+        const result = await request(user, 'set', { channel });
+        if (account()?.key !== user.key) return;
+        current = result.channel;
+        if (dialog.open) showResult('Канал сохранён. Личные уведомления будут приходить в «' + labels[current] + '».');
+      } catch (error) {
+        if (dialog.open && account()?.key === user.key) {
+          const message = channel === 'android' && android && deviceStatus === 'denied'
+            ? 'Разрешите уведомления для INTERNET INSTALLER в настройках Android и снова откройте приложение.'
+            : error.message || 'Не удалось сохранить канал. Попробуйте ещё раз.';
+          showResult(message);
+        }
+      } finally {
+        loading = false;
+        sync();
+      }
+    }
+    for (const channel of Object.keys(labels)) {
+      const button = element('button');
+      button.type = 'button';
+      button.setAttribute('role', 'radio');
+      button.setAttribute('aria-label', labels[channel]);
+      button.title = labels[channel];
+      if (channel === 'telegram') button.append(telegramIcon());
+      else {
+        const image = element('img');
+        image.src = './assets/brand/favicon.svg';
+        image.alt = '';
+        button.append(image);
+      }
+      button.onclick = () => void choose(channel);
+      button.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 'telegram' : event.key === 'End' ? 'android' : (channel === 'telegram' ? 'android' : 'telegram');
+        buttons[next].focus();
+        void choose(next);
+      };
+      buttons[channel] = button;
+      toggle.append(button);
+    }
+    sync();
+    row.append(title, toggle);
+    controls.append(row);
+    async function refresh() {
+      selectedAccount = account();
+      row.hidden = !selectedAccount;
+      current = '';
+      if (!selectedAccount) { sync(); return; }
+      const user = selectedAccount;
+      loading = true;
+      sync();
+      try {
+        const result = await request(user, 'get');
+        if (account()?.key === user.key) current = result.channel;
+      } catch (_) { /* Selection can be retried while this account is active. */ }
+      finally { loading = false; sync(); }
+    }
+    new MutationObserver(() => { if (dialog.open && !loading) void refresh(); })
+      .observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    if (dialog.open) void refresh();
+  }
+
+  function mountUpdate() {
+    const card = document.getElementById('iiNativeUpdateCard');
+    const button = document.getElementById('iiUpdateCheck');
+    if (!card || !button || card.classList.contains('ii-update-field')) return;
+    const copy = element('div');
+    const title = card.querySelector('h3');
+    title.textContent = 'Обновления приложения';
+    copy.append(...Array.from(card.children).filter(child => child !== button));
+    button.textContent = '🔄';
+    button.title = 'Проверить обновления';
+    button.setAttribute('aria-label', button.title);
+    card.classList.add('ii-update-field');
+    card.replaceChildren(copy, button);
+  }
+
+  const inboxCacheKey = 'ii-personal-inbox-v2';
+  const pendingNotificationKey = 'ii-pending-notification-v1';
+  const inboxRefreshAge = 45_000;
+  let inbox = null;
+  let renderInbox = () => {};
+  let openInboxEntry = null;
+  let showInbox = null;
+  let pendingNotificationId = null;
+  if (android) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(pendingNotificationKey));
+      if (saved && /^[1-9]\d{0,18}$/.test(saved.id) && Date.now() - saved.at < 86_400_000) {
+        pendingNotificationId = saved.id;
+      }
+    } catch (_) {}
+  }
+
+  function readCount(value, entries) {
+    return Number.isSafeInteger(value) && value >= 0
+      ? value
+      : (entries || []).filter(entry => !entry.read_at).length;
+  }
+
+  function bellButton() {
+    return document.querySelector('.app-notifications-button[aria-controls="iiNotificationsDialog"]');
+  }
+
+  function renderUnreadBadge() {
+    const bell = bellButton();
+    if (!bell) return;
+    let badge = bell.querySelector('.ii-inbox-badge');
+    if (!badge) {
+      badge = element('small', 'ii-inbox-badge');
+      badge.setAttribute('aria-hidden', 'true');
+      bell.append(badge);
+    }
+    const pendingReads = (inbox?.entries || []).filter(entry => !entry.read_at
+      && (inbox.reading.has(String(entry.id)) || inbox.bulk?.ids.has(String(entry.id)))).length;
+    const unread = Math.max(0, (inbox?.unread || 0) - pendingReads);
+    badge.hidden = !unread;
+    const label = unread > 99 ? '99+' : String(unread);
+    if (badge.textContent !== label) badge.textContent = label;
+    bell.setAttribute('aria-label', unread ? 'Уведомления. Непрочитанных: ' + unread : 'Уведомления');
+  }
+
+  function clearInboxCache() {
+    try { localStorage.removeItem(inboxCacheKey); } catch (_) {}
+  }
+
+  function persistInbox(session) {
+    try {
+      const data = JSON.stringify({
+        owner: session.owner, entries: session.entries, checkedAt: session.checkedAt, unread: session.unread
+      });
+      if (data.length <= 500_000) localStorage.setItem(inboxCacheKey, data);
+      else clearInboxCache();
+    } catch (_) { clearInboxCache(); }
+  }
+
+  function selectInbox(user) {
+    const owner = user && JSON.stringify([user.endpoint, user.key]);
+    if ((inbox?.owner || null) === owner) return inbox;
+    if (inbox) {
+      inbox.controller?.abort();
+      inbox.opening?.controller.abort();
+      clearInboxCache();
+    }
+    inbox = null;
+    if (owner) {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(inboxCacheKey)); } catch (_) {}
+      if (saved && saved.owner !== owner) clearInboxCache();
+      const canRestore = saved?.owner === owner && Array.isArray(saved.entries)
+        && Date.now() - saved.checkedAt < 86_400_000;
+      inbox = {
+        owner, entries: canRestore ? saved.entries : null,
+        unread: canRestore ? readCount(saved.unread, saved.entries) : 0,
+        checkedAt: canRestore ? saved.checkedAt : 0, attemptedAt: 0, attemptedFocusId: null,
+        focusedId: null, opening: null, openError: null, reading: new Set(),
+        revision: 0, error: false, controller: null, refreshAgain: false
+      };
+    }
+    renderInbox();
+    return inbox;
+  }
+
+  function hasNoticeHeading(notice, pattern) {
+    return [notice.title, ...String(notice.body || '').split(/\r?\n/, 4)]
+      .some(line => pattern.test(String(line || '').trim()));
+  }
+
+  function pickupNotice(notice) {
+    return notice && notice.section === 'tmcRequest'
+      && hasNoticeHeading(notice, /^(?:[^\p{L}]*)(?:Сегодня выдача ТМЦ|Выдача ТМЦ сегодня)$/iu);
+  }
+
+  function loadPickupContacts(session) {
+    if (session.pickupContacts) return session.pickupContacts;
+    const city = currentUser?.city, url = CITIES_CONFIG[city]?.reportsScriptUrl;
+    if (!isConfiguredCityUrl(url)) return Promise.reject(new Error('Скрипт участка не настроен'));
+    session.pickupContacts = requestCityReadJsonp(url, {action: 'tmcPickupContacts', city},
+      '__beelineTmcPickupContactsCallback_', 15000)
+      .then(result => {
+        if (result?.status !== 'success' || !Array.isArray(result.contacts)) {
+          throw new Error(result?.message || 'Не удалось получить контакты');
+        }
+        return result.contacts;
+      })
+      .catch(error => {
+        session.pickupContacts = null;
+        throw error;
+      });
+    return session.pickupContacts;
+  }
+
+  async function renderPickupContacts(row, session) {
+    if (!session || !pickupNotice(row.notice) || row.contacts.dataset.owner === session.owner) return;
+    row.contacts.dataset.owner = session.owner;
+    row.contacts.hidden = false;
+    row.contacts.textContent = 'Загружаем контакты…';
+    const current = () => inbox === session && row.contacts.isConnected
+      && row.contacts.dataset.owner === session.owner && pickupNotice(row.notice);
+    try {
+      const contacts = await loadPickupContacts(session);
+      if (!current()) return;
+      const links = [];
+      for (const contact of contacts) {
+        const href = pwTelegramChatHref(contact)
+          || (/^\d{5,20}$/.test(contact.telegramId || '') ? 'tg://user?id=' + contact.telegramId : '');
+        if (!href) continue;
+        const link = element('a', '', contact.name);
+        const icon = document.createElement('span');
+        icon.innerHTML = pwTelegramIcon();
+        link.prepend(icon);
+        link.href = href;
+        link.title = contact.role;
+        links.push(link);
+      }
+      row.contacts.replaceChildren(...links);
+      if (!links.length) row.contacts.textContent = 'Контакты Telegram не указаны.';
+    } catch (_) {
+      if (!current()) return;
+      delete row.contacts.dataset.owner;
+      row.contacts.textContent = 'Не удалось загрузить контакты Telegram.';
+    }
+  }
+
+  function notificationMedia(notice) {
+    const text=String(notice.body||'').trim(),marker=text.match(/\[\[II_FREE_NOTICE:(mg_free_[A-Za-z0-9_-]{12,90}):([01])\]\]\s*$/);
+    if(marker)return {text:text.slice(0,marker.index).trim(),custom:marker[2]==='1',event:null};
+    const event=notice.section==='main'&&[notice.title,...text.split(/\r?\n/,4)].map(s=>String(s||'').match(/^[^\p{L}]*?(Собрание|Инвентаризация|Обучение)(?: сегодня)?$/iu)).find(Boolean);
+    return {text,custom:false,event:event?({'Собрание':'meeting','Инвентаризация':'inventory','Обучение':'training'}[event[1]]||null):null};
+  }
+  async function renderNoticeImage(row,session) {
+    const media=notificationMedia(row.notice||{}),user=account();
+    if(!media.custom||!session||!user||!row.details.open||row.image.dataset.loading==='true'||row.image.getAttribute('src'))return;
+    const owner=session.owner,notice=row.notice;row.image.dataset.loading='true';row.imageStatus.hidden=false;row.imageStatus.textContent='Загружаем изображение…';
+    try{
+      const result=await request(user,'freeImage',{notificationId:String(notice.id)});
+      if(inbox!==session||session.owner!==owner||row.notice!==notice||!row.card.isConnected)return;
+      if(result.mime!=='image/jpeg'||typeof result.base64!=='string'||!/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(result.base64))throw new Error('Изображение недоступно');
+      row.image.src='data:image/jpeg;base64,'+result.base64;row.image.hidden=false;row.imageStatus.hidden=true;
+    }catch(_){if(row.card.isConnected&&row.notice===notice){row.imageStatus.hidden=false;row.imageStatus.textContent='Не удалось загрузить изображение. Закройте и откройте карточку повторно.';}}
+    finally{if(row.notice===notice)delete row.image.dataset.loading;}
+  }
+  function noticeTarget(notice) {
+    if (pickupNotice(notice)) return null;
+    if (notice.section === 'tmcStock'
+      || notice.section === 'tmcRequest' && hasNoticeHeading(notice, /^[^\p{L}]*Вам выданы ТМЦ$/iu)) {
+      return typeof openMyEquipment === 'function'
+        && { label: '📦 Мой виртуальный склад', open: () => openMyEquipment() };
+    }
+    if (notice.section === 'hours' && hasNoticeHeading(notice, /^[^\p{L}]*Команда за день$/iu)) {
+      return typeof staffBoardAllowed === 'function' && staffBoardAllowed()
+        && { label: '🕐 Часы по дням', open: () => openStaffBoard(1) };
+    }
+    const item = String(notice.item_id || '');
+    const period = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(item) ? item : '';
+    const revision = /^[a-z0-9_-]{1,100}$/i.test(item) ? item : '';
+    switch (notice.section) {
+      case 'schedule':
+        return typeof openMySchedule === 'function'
+          && { label: '📅 Рабочий график', open: () => openMySchedule(true) };
+      case 'shiftSwap':
+        return /^[a-f0-9]{24}$/.test(item) && typeof openShiftSwapDetail === 'function'
+          && { label: '🔄 Обмены сменами', open: () => openShiftSwapDetail(item) };
+      case 'refarb':
+      case 'refarbManager': {
+        if (typeof openRefarb !== 'function') return null;
+        const manager = notice.section === 'refarbManager';
+        return (manager ? typeof rfUiManager === 'function' && rfUiManager() : typeof rfUiAssigned === 'function' && rfUiAssigned())
+          && { label: '🛠️ Рефарб оборудования', open: () => openRefarb(manager) };
+      }
+      case 'salary':
+        return typeof openMySalary === 'function'
+          && { label: '💰 Моя зарплата', open: () => openMySalary(period) };
+      case 'agency':
+        return typeof openMyPayout === 'function'
+          && { label: '💵 Агентское вознаграждение', open: () => openMyPayout('agency', period) };
+      case 'payrollReview':
+        return typeof managementAllowed === 'function' && managementAllowed() && typeof openPayrollManagement === 'function'
+          && { label: '💰 Зарплата', open: () => openPayrollManagement(revision) };
+      case 'payoutReview':
+        return typeof managementAllowed === 'function' && managementAllowed() && typeof openPayrollManagement === 'function'
+          && { label: '💵 Агентское вознаграждение', open: () => openPayrollManagement(revision, 'swap') };
+      case 'gameMatch':
+        return /^mk_[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(item)
+          && typeof openEntertainment === 'function'
+          && { label: '🎮 Открыть матч', open: () => openEntertainment(item) };
+      case 'employees':
+        return typeof managementAllowed === 'function' && managementAllowed() && typeof openAdminEmployees === 'function'
+          && { label: '👤 Список сотрудников', open: () => openAdminEmployees() };
+      case 'pprPlans':
+        return typeof openPprPlans === 'function'
+          && { label: '📈 Планы по ППР', open: () => openPprPlans() };
+      case 'managementEvent':
+        return typeof engineerEventAllowed === 'function' && engineerEventAllowed() && typeof openManagementEvent === 'function'
+          && { label: '📣 Мероприятия', open: () => openManagementEvent() };
+      case 'returnsPersonal':
+        return typeof openReturnsHub === 'function'
+          && { label: '📦 Возврат оборудования', open: () => openReturnsHub('pending') };
+      case 'tmcRequest':
+        return typeof openTmcRequest === 'function'
+          && { label: '📨 Выдача ТМЦ', open: () => openTmcRequest() };
+      case 'tmcManage':
+        return typeof managementAllowed === 'function' && managementAllowed() && typeof openTmcRequestsManagement === 'function'
+          && { label: '📦 Заявки на Выдачу ТМЦ', open: () => openTmcRequestsManagement() };
+      case 'hours':
+        return typeof openMyHours === 'function'
+          && { label: '🕐 Часы и дни', open: () => openMyHours() };
+      case 'debts':
+        return typeof openActDebts === 'function'
+          && { label: '📑 Долги по актам', open: () => openActDebts() };
+      default:
+        return null;
+    }
+  }
+
+  function canShowPush() {
+    return !document.hidden && !document.documentElement.hasAttribute('data-ii-startup')
+      && document.body.dataset.viewAuth !== 'true' && !!openInboxEntry;
+  }
+
+  async function showPendingNotification(user, session, retry = false) {
+    if (!pendingNotificationId || !canShowPush()) return;
+    const id = pendingNotificationId;
+    if (session.entries?.some(notice => String(notice.id) === id)) {
+      session.opening?.controller.abort();
+      session.opening = null;
+      session.openError = null;
+      session.focusedId = id;
+      renderInbox();
+      if (openInboxEntry(id)) clearPendingNotification();
+      return;
+    }
+    if (session.opening?.id === id || (!retry && session.openError === id)) return;
+    session.opening?.controller.abort();
+    const controller = new AbortController();
+    const opening = { id, controller };
+    session.opening = opening;
+    session.openError = null;
+    showInbox?.();
+    renderInbox();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    try {
+      const result = await request(user, 'open', {notificationId: id}, controller.signal);
+      if (inbox !== session || session.opening !== opening || pendingNotificationId !== id) return;
+      if (result.notification === null) {
+        clearPendingNotification();
+        showResult('Уведомление недоступно для этой учётной записи.', 'Уведомления');
+        return;
+      }
+      if (String(result.notification?.id) !== id) throw new Error('Получено другое уведомление.');
+      session.focusedId = id;
+      if (!(session.entries || []).some(notice => String(notice.id) === id)) {
+        session.entries = [result.notification, ...(session.entries || [])];
+      }
+    } catch (_) {
+      if (inbox === session && session.opening === opening && pendingNotificationId === id) session.openError = id;
+    } finally {
+      clearTimeout(timeout);
+      if (session.opening === opening) {
+        session.opening = null;
+        if (inbox === session) {
+          renderInbox();
+          if (!session.openError && pendingNotificationId === id && canShowPush() && openInboxEntry(id)) {
+            clearPendingNotification();
+          }
+        }
+      }
+    }
+  }
+
+  function clearPendingNotification() {
+    pendingNotificationId = null;
+    try { localStorage.removeItem(pendingNotificationKey); } catch (_) {}
+  }
+
+  async function refreshInbox(force = false) {
+    const user = account();
+    const session = selectInbox(user);
+    if (!session) return;
+    if (document.hidden) {
+      if (force) session.refreshAgain = true;
+      return;
+    }
+    void showPendingNotification(user, session, force);
+    const focusId = document.getElementById('iiNotificationsDialog')?.open ? session.focusedId : null;
+    if (session.controller) {
+      if (force || (focusId && session.attemptedFocusId !== focusId)) session.refreshAgain = true;
+      return;
+    }
+    force = force || session.refreshAgain;
+    session.refreshAgain = false;
+    const now = Date.now();
+    const repeated = session.attemptedFocusId === focusId && now - session.attemptedAt < 5000;
+    if (!force && (repeated || now - session.checkedAt < inboxRefreshAge)) return;
+    session.attemptedAt = now;
+    session.attemptedFocusId = focusId;
+    session.error = false;
+    const revision = session.revision;
+    const controller = new AbortController();
+    session.controller = controller;
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    renderInbox();
+    try {
+      const result = await request(user, 'inbox', focusId ? { focusId } : {}, controller.signal);
+      if (inbox !== session || account()?.key !== user.key || revision !== session.revision) return;
+      if (!Array.isArray(result.notifications)) throw new Error('Не удалось загрузить уведомления.');
+      const focused = session.entries?.find(entry => String(entry.id) === session.focusedId);
+      session.entries = focused && !result.notifications.some(entry => String(entry.id) === session.focusedId)
+        ? [...result.notifications, focused] : result.notifications;
+      session.unread = readCount(result.unreadCount, session.entries);
+      session.checkedAt = Date.now();
+      persistInbox(session);
+    } catch (_) {
+      if (inbox === session && !session.entries) session.error = true;
+    } finally {
+      clearTimeout(timeout);
+      session.controller = null;
+      if (inbox === session) {
+        renderInbox();
+        void showPendingNotification(user, session);
+        if (session.refreshAgain) {
+          session.refreshAgain = false;
+          void refreshInbox(true);
+        }
+      }
+    }
+  }
+
+  function changeInboxEntry(session, id, patch) {
+    const entries = session.entries || [];
+    const before = entries.find(entry => String(entry.id) === id);
+    const after = before && patch && { ...before, ...patch };
+    if (before) {
+      session.unread = Math.max(0, session.unread
+        + (after && !after.read_at ? 1 : 0) - (!before.read_at ? 1 : 0));
+    }
+    session.entries = entries.flatMap(entry => String(entry.id) !== id ? [entry] : after ? [after] : []);
+    // A request already running may contain the previous state of this entry.
+    session.revision++;
+    if (session.controller) session.refreshAgain = true;
+    persistInbox(session);
+  }
+
+  async function markInboxRead(id) {
+    const user = account();
+    const session = selectInbox(user);
+    const notice = session?.entries?.find(entry => String(entry.id) === id);
+    if (!notice || notice.read_at || session.reading.has(id)) return;
+    session.reading.add(id);
+    renderInbox();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    try {
+      await request(user, 'read', { notificationId: id }, controller.signal);
+      if (inbox !== session || account()?.key !== user.key) return;
+      changeInboxEntry(session, id, { read_at: Math.floor(Date.now() / 1000) });
+    } catch (_) {
+      // On failure the entry stays unread and the next opening may retry.
+    } finally {
+      clearTimeout(timeout);
+      session.reading.delete(id);
+      if (inbox === session) renderInbox();
+    }
+  }
+
+  const inboxUndoMs = 5000;
+  const inboxReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function inboxBin() {
+    const bin = element('span', 'ii-inbox-bin');
+    bin.setAttribute('aria-hidden', 'true');
+    bin.append(element('span', 'ii-inbox-bin-lid'));
+    return bin;
+  }
+
+  function bindInboxSwipe(card, summary, swipeFace, startDelete) {
+    let pointer = null;
+    let suppressClick = false;
+
+    function resetSwipe() {
+      card.removeAttribute('data-dragging');
+      for (const property of [
+        '--ii-inbox-swipe-x', '--ii-inbox-track-opacity', '--ii-inbox-trash-opacity',
+        '--ii-inbox-trash-offset', '--ii-inbox-trash-scale', '--ii-inbox-lid'
+      ]) card.style.removeProperty(property);
+    }
+
+    summary.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      suppressClick = false;
+      if (pointer || card.dataset.deleteState || card.closest('[data-bulk-select]') || !swipeFace.contains(event.target)) return;
+      pointer = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        threshold: Math.min(96, Math.max(52, card.clientWidth * .25)),
+        dragging: false
+      };
+    });
+
+    summary.addEventListener('pointermove', event => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const left = pointer.x - event.clientX;
+      const vertical = Math.abs(event.clientY - pointer.y);
+      if (!pointer.dragging) {
+        if (Math.max(Math.abs(left), vertical) < 9) return;
+        if (left < 9 || vertical > left * .85) { pointer = null; return; }
+        pointer.dragging = true;
+        suppressClick = true;
+        card.setAttribute('data-dragging', '');
+        // Touch and pen already have implicit capture on the pressed child.
+        // Moving that capture mid-gesture fires lostpointercapture on the child.
+        if (event.pointerType === 'mouse') summary.setPointerCapture(event.pointerId);
+      }
+
+      // Keep the rounded right edge of the green row visible while dragging.
+      const distance = Math.min(Math.max(0, left), Math.max(0, card.clientWidth - 34));
+      const progress = Math.min(1, distance / pointer.threshold);
+      card.style.setProperty('--ii-inbox-swipe-x', -distance + 'px');
+      card.style.setProperty('--ii-inbox-track-opacity', String(Math.min(1, distance / 12)));
+      card.style.setProperty('--ii-inbox-trash-opacity', String(Math.min(1, Math.max(0, (distance - 14) / 28))));
+      card.style.setProperty('--ii-inbox-trash-offset', 10 * (1 - progress) + 'px');
+      card.style.setProperty('--ii-inbox-trash-scale', String(.72 + progress * .28));
+      card.style.setProperty('--ii-inbox-lid', -25 * progress + 'deg');
+    });
+
+    function finish(event) {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const active = pointer;
+      pointer = null;
+      resetSwipe();
+      const left = active.x - event.clientX;
+      const vertical = Math.abs(active.y - event.clientY);
+      if (event.type === 'pointerup' && left >= active.threshold && (active.dragging || vertical <= left * .85)) {
+        suppressClick = true;
+        startDelete();
+      }
+    }
+
+    summary.addEventListener('pointerup', finish);
+    summary.addEventListener('pointercancel', finish);
+    summary.addEventListener('lostpointercapture', event => {
+      if (event.target === summary) finish(event);
+    });
+    summary.addEventListener('pointerleave', event => {
+      if (pointer && !pointer.dragging && event.pointerType === 'mouse') finish(event);
+    });
+    summary.addEventListener('click', event => {
+      if (suppressClick && event.detail !== 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+      }
+    }, true);
+  }
+
+  async function collapseInboxCard(card, spacing) {
+    if (inboxReducedMotion.matches || !card.isConnected) return;
+    const height = card.getBoundingClientRect().height;
+    const collapse = card.animate([
+      { height: height + 'px', opacity: 1, marginBottom: '0px' },
+      { height: '0px', opacity: 0, marginBottom: -spacing + 'px' }
+    ], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+    await collapse.finished.catch(() => {});
+  }
+
+  async function onDeleteConfirm(id, user, session, collapse) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+    try {
+      await request(user, 'dismiss', { notificationId: id }, controller.signal);
+      if (inbox !== session || account()?.key !== user.key) return;
+      changeInboxEntry(session, id, null);
+      await collapse();
+      return true;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function setupInboxDeletion(dialog, row, id) {
+    const { card, details, summary, swipeFace, pending, undo, countdown, progress, live, error } = row;
+    let timer;
+    let ticks;
+    let animation;
+
+    function stopTimer() {
+      clearTimeout(timer);
+      clearInterval(ticks);
+      animation?.cancel();
+      animation = null;
+    }
+
+    function restore() {
+      stopTimer();
+      const focused = pending.contains(document.activeElement);
+      delete card.dataset.deleteState;
+      details.hidden = false;
+      pending.hidden = true;
+      undo.hidden = false;
+      progress.hidden = false;
+      if (focused && dialog.open) summary.focus({ preventScroll: true });
+    }
+
+    undo.onclick = () => {
+      if (card.dataset.deleteState !== 'waiting') return;
+      restore();
+      live.textContent = 'Удаление отменено.';
+    };
+
+    function startDelete() {
+      const user = account();
+      const session = selectInbox(user);
+      if (!session || card.dataset.deleteState || !card.isConnected) return;
+      card.dataset.deleteState = 'waiting';
+      error.hidden = true;
+      details.hidden = true;
+      pending.hidden = false;
+      live.textContent = 'Уведомление будет удалено через 5 секунд.';
+      undo.focus({ preventScroll: true });
+      const deadline = Date.now() + inboxUndoMs;
+      function updateCountdown() {
+        countdown.textContent = 'Удаление через ' + Math.max(1, Math.ceil((deadline - Date.now()) / 1000)) + ' с';
+      }
+      updateCountdown();
+      ticks = setInterval(updateCountdown, 250);
+      if (!inboxReducedMotion.matches) {
+        animation = progress.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+          { duration: inboxUndoMs, easing: 'linear', fill: 'forwards' });
+      }
+      timer = setTimeout(async () => {
+        if (inbox !== session || account()?.key !== user.key || !card.isConnected) { restore(); return; }
+        stopTimer();
+        card.dataset.deleteState = 'sending';
+        countdown.textContent = 'Удаляем…';
+        if (document.activeElement === undo && dialog.open) pending.focus({ preventScroll: true });
+        undo.hidden = true;
+        progress.hidden = true;
+        try {
+          const removed = await onDeleteConfirm(id, user, session, async () => {
+            card.dataset.deleteState = 'collapsing';
+            await collapseInboxCard(card, 8);
+          });
+          if (inbox !== session || !card.isConnected) return;
+          if (!removed) { restore(); return; }
+          live.textContent = 'Уведомление удалено.';
+          const focused = card.contains(document.activeElement);
+          const neighbor = card.nextElementSibling || card.previousElementSibling;
+          delete card.dataset.deleteState;
+          renderInbox();
+          if (focused && dialog.open) {
+            const target = neighbor?.querySelector('summary:not([hidden])') || dialog.querySelector('.ii-notifications-close');
+            target?.focus({ preventScroll: true });
+          }
+        } catch (_) {
+          if (inbox !== session || !card.isConnected) return;
+          restore();
+          error.hidden = false;
+          error.textContent = 'Не удалось подтвердить удаление. Попробуйте снова.';
+        }
+      }, inboxUndoMs);
+    }
+
+    bindInboxSwipe(card, summary, swipeFace, startDelete);
+    return stopTimer;
+  }
+
+  function mountInbox() {
+    const dialog = document.getElementById('iiNotificationsDialog');
+    const empty = dialog?.querySelector('.ii-notifications-empty');
+    if (!empty || dialog.querySelector('.ii-personal-inbox')) return;
+    const list = element('div', 'ii-personal-inbox');
+    const status = empty.querySelector('strong');
+    const message = empty.querySelector('p');
+    const retry = element('button', 'ii-inbox-retry', 'Повторить');
+    retry.type = 'button';
+    retry.hidden = true;
+    retry.onclick = () => void refreshInbox(true);
+    empty.append(retry);
+    const live = element('span', 'ii-inbox-sr');
+    live.setAttribute('role', 'status');
+    const heading = dialog.querySelector('.ii-notifications-heading');
+    const close = dialog.querySelector('.ii-notifications-close');
+    if (!heading || !close) return;
+    const actions = element('div', 'ii-bulk-actions');
+    const selectButton = element('button', 'ii-bulk-select', 'Выбрать');
+    selectButton.type = 'button';
+    const count = element('span', 'ii-bulk-count');
+    const deleteButton = element('button', 'ii-bulk-remove', '🗑');
+    deleteButton.type = 'button';
+    deleteButton.setAttribute('aria-label', 'Удалить выбранные уведомления');
+    actions.append(selectButton, count, deleteButton);
+    close.before(actions);
+    const bulkBar = element('div', 'ii-inbox-pending ii-bulk-bar');
+    bulkBar.hidden = true;
+    const bulkBin = inboxBin();
+    const bulkText = element('span', 'ii-inbox-pending-status');
+    const bulkUndo = element('button', 'ii-inbox-undo', 'Отмена');
+    bulkUndo.type = 'button';
+    const bulkProgress = element('span', 'ii-inbox-progress');
+    bulkProgress.setAttribute('aria-hidden', 'true');
+    bulkBar.append(bulkBin, bulkText, bulkUndo, bulkProgress);
+    dialog.append(list, bulkBar, live);
+    const rows = new Map();
+    const selected = new Set();
+    let selecting = false;
+    let bulkError = '';
+    let displayedOwner = null;
+    const formatDate = new Intl.DateTimeFormat('ru-KZ', { dateStyle: 'short', timeStyle: 'short' });
+    function clearSelection() {
+      selected.clear();
+      selecting = false;
+    }
+    function paintBulkCountdown(pending) {
+      const remaining = Math.max(0, pending.deadline - Date.now());
+      const label = 'Удаление через ' + Math.max(1, Math.ceil(remaining / 1000)) + ' с · Выбрано ' + pending.ids.size;
+      if (bulkText.textContent !== label) bulkText.textContent = label;
+      bulkProgress.style.transform = 'scaleX(' + Math.min(1, remaining / inboxUndoMs) + ')';
+    }
+    function flipSelection(id) {
+      if (selected.has(id)) selected.delete(id);
+      else selected.add(id);
+      selecting = selected.size > 0;
+      renderInbox();
+    }
+    selectButton.onclick = () => {
+      if (selecting) clearSelection();
+      else selecting = true;
+      renderInbox();
+    };
+    dialog.addEventListener('close', () => {
+      clearSelection();
+      renderInbox();
+    });
+    bulkUndo.onclick = () => {
+      const pending = inbox?.bulk;
+      if (!pending || pending.sending) return;
+      clearTimeout(pending.timer);
+      clearInterval(pending.tick);
+      inbox.bulk = null;
+      live.textContent = 'Удаление отменено.';
+      renderInbox();
+    };
+    deleteButton.onclick = () => {
+      const user = account();
+      const session = selectInbox(user);
+      if (!session || session.bulk || !selected.size) return;
+      const ids = new Set(selected);
+      clearSelection();
+      bulkError = '';
+      const deadline = Date.now() + inboxUndoMs;
+      const pending = {ids, deadline, sending: false};
+      session.bulk = pending;
+      live.textContent = 'Выбранные уведомления будут удалены через 5 секунд.';
+      pending.tick = setInterval(() => {
+        if (inbox !== session) { clearInterval(pending.tick); return; }
+        paintBulkCountdown(pending);
+      }, 100);
+      pending.timer = setTimeout(async () => {
+        clearInterval(pending.tick);
+        if (inbox !== session || account()?.key !== user.key) return;
+        pending.sending = true;
+        renderInbox();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15_000);
+        try {
+          await request(user, 'dismissMany', {notificationIds: [...ids]}, controller.signal);
+          if (inbox !== session || account()?.key !== user.key) return;
+          const entries = session.entries || [];
+          session.unread = Math.max(0, session.unread - entries.filter(entry => ids.has(String(entry.id)) && !entry.read_at).length);
+          session.entries = entries.filter(entry => !ids.has(String(entry.id)));
+          session.revision++;
+          if (session.controller) session.refreshAgain = true;
+          persistInbox(session);
+          live.textContent = 'Выбранные уведомления удалены.';
+        } catch (_) {
+          if (inbox === session) bulkError = 'Не удалось подтвердить удаление. Попробуйте снова.';
+        } finally {
+          clearTimeout(timeout);
+          if (inbox === session) {
+            session.bulk = null;
+            renderInbox();
+          }
+        }
+      }, inboxUndoMs);
+      renderInbox();
+      bulkUndo.focus({preventScroll:true});
+    };
+
+    renderInbox = () => {
+      renderUnreadBadge();
+      const owner = inbox?.owner || null;
+      if (owner !== displayedOwner) {
+        displayedOwner = owner;
+        for (const row of rows.values()) row.dispose();
+        rows.clear();
+        list.replaceChildren();
+        live.textContent = '';
+        bulkError = '';
+        clearSelection();
+      }
+      const opening = inbox?.opening || inbox?.openError;
+      const bulk = inbox?.bulk;
+      const entries = opening ? [] : (inbox?.entries || []).filter(entry => !bulk?.ids.has(String(entry.id)));
+      dialog.toggleAttribute('data-bulk-select', selecting);
+      count.hidden = !selected.size;
+      count.textContent = selected.size ? 'Выбрано ' + selected.size : '';
+      deleteButton.hidden = !selected.size;
+      selectButton.hidden = android || (!selecting && (!entries.length || !!bulk));
+      selectButton.textContent = selecting ? 'Отмена' : 'Выбрать';
+      bulkBar.hidden = !bulk && !bulkError;
+      bulkBar.dataset.deleteState = bulk ? (bulk.sending ? 'sending' : 'waiting') : 'error';
+      bulkBin.hidden = !bulk;
+      bulkUndo.hidden = !bulk || bulk.sending;
+      bulkProgress.hidden = !bulk || bulk.sending;
+      if (bulk && !bulk.sending) paintBulkCountdown(bulk);
+      else bulkText.textContent = bulk ? 'Удаляем…' : bulkError;
+      const nextIds = new Set(entries.map(notice => String(notice.id)));
+      for (const [id, row] of rows) {
+        if (!nextIds.has(id) && row.card.dataset.deleteState !== 'collapsing') {
+          row.dispose();
+          row.card.remove();
+          rows.delete(id);
+        }
+      }
+      let position = list.firstChild;
+      for (const notice of entries) {
+        const id = String(notice.id);
+        let row = rows.get(id);
+        if (!row) {
+          const card = element('div', 'ii-inbox-card');
+          const details = element('details');
+          const summary = element('summary');
+          const swipeTrack = element('span', 'ii-inbox-swipe-track');
+          swipeTrack.setAttribute('aria-hidden', 'true');
+          swipeTrack.append(inboxBin());
+          const swipeFace = element('span', 'ii-inbox-swipe-face');
+          const title = element('span', 'ii-inbox-row-title');
+          const arrow = element('span', 'dropdown-arrow', '▼');
+          arrow.setAttribute('aria-hidden', 'true');
+          const check = element('input', 'ii-bulk-checkbox');
+          check.type = 'checkbox';
+          check.setAttribute('aria-label', 'Выбрать уведомление');
+          check.hidden = true;
+          check.addEventListener('click', event => event.stopPropagation());
+          check.addEventListener('change', () => flipSelection(id));
+          let held = false;
+          let hold = null;
+          let origin = null;
+          function cancelHold() { clearTimeout(hold); hold = null; }
+          summary.addEventListener('pointerdown', event => {
+            held = false;
+            if (event.pointerType !== 'touch' || selecting || inbox?.bulk || card.dataset.deleteState) return;
+            origin = [event.clientX, event.clientY];
+            hold = setTimeout(() => {
+              held = true;
+              flipSelection(id);
+            }, 500);
+          });
+          summary.addEventListener('pointermove', event => {
+            if (hold && Math.hypot(event.clientX - origin[0], event.clientY - origin[1]) > 9) cancelHold();
+          });
+          for (const event of ['pointerup', 'pointercancel', 'pointerleave']) summary.addEventListener(event, cancelHold);
+          summary.addEventListener('contextmenu', event => { if (held || selecting) event.preventDefault(); });
+          summary.addEventListener('click', event => {
+            if (event.target === check) return;
+            if (held || selecting) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              if (!held) flipSelection(id);
+              held = false;
+            }
+          }, true);
+          const body = element('p');
+          const image=element('img','ii-inbox-notice-image');image.alt='Изображение уведомления';image.hidden=true;image.loading='lazy';
+          image.style.cssText='max-width:100%;width:auto;max-height:300px;object-fit:contain;border-radius:9px;margin:10px auto 4px;';
+          const imageStatus=element('p','ii-inbox-image-status');imageStatus.hidden=true;
+          const targetButton = element('button', 'ii-inbox-open-section');
+          targetButton.type = 'button';
+          targetButton.addEventListener('click', () => {
+            const user = account();
+            if (selecting || !user || inbox?.owner !== JSON.stringify([user.endpoint, user.key]) || !row.notice) return;
+            const target = noticeTarget(row.notice);
+            if (!target) return;
+            dialog.close();
+            void target.open();
+          });
+          const footer = element('div', 'ii-inbox-row-footer');
+          const time = element('time');
+          const pending = element('div', 'ii-inbox-pending');
+          pending.hidden = true;
+          pending.tabIndex = -1;
+          const undo = element('button', 'ii-inbox-undo', 'Отмена');
+          undo.type = 'button';
+          const countdown = element('span', 'ii-inbox-pending-status');
+          countdown.setAttribute('aria-hidden', 'true');
+          const progress = element('span', 'ii-inbox-progress');
+          progress.setAttribute('aria-hidden', 'true');
+          pending.append(inboxBin(), countdown, undo, progress);
+          swipeFace.append(title, arrow, check);
+          summary.append(swipeTrack, swipeFace);
+          const contacts = element('div', 'ii-inbox-pickup-contacts');
+          contacts.hidden = true;
+          footer.append(time, targetButton, contacts);
+          details.append(summary, image, imageStatus, body, footer);
+          const error = element('p', 'ii-inbox-delete-error');
+          error.hidden = true;
+          error.setAttribute('role', 'alert');
+          card.append(details, pending, error);
+          row = { card, details, summary, swipeFace, title, arrow, check, body, image, imageStatus, targetButton, time, contacts, pending, undo, countdown, progress, live, error, notice: null };
+          const disposeDelete = setupInboxDeletion(dialog, row, id);
+          row.dispose = () => { cancelHold(); disposeDelete(); };
+          details.addEventListener('toggle', () => {
+            if (details.open && dialog.open && card.isConnected && rows.get(id) === row) {
+              void markInboxRead(id);
+              void renderPickupContacts(row, inbox);
+              void renderNoticeImage(row, inbox);
+            }
+          });
+          rows.set(id, row);
+        }
+        row.check.hidden = !selecting;
+        row.check.checked = selected.has(id);
+        row.arrow.hidden = selecting;
+        if (selecting) row.details.open = false;
+        row.card.toggleAttribute('data-read', Boolean(notice.read_at) || inbox.reading.has(id));
+        const target = noticeTarget(notice);
+        row.targetButton.hidden = !target;
+        if (target && row.targetButton.textContent !== target.label) row.targetButton.textContent = target.label;
+        if (!row.notice || row.notice.title !== notice.title || row.notice.body !== notice.body
+          || row.notice.created_at !== notice.created_at || row.notice.section !== notice.section || row.notice.item_id !== notice.item_id) {
+          row.notice = notice;
+          if (!pickupNotice(notice)) {
+            row.contacts.hidden = true;
+            row.contacts.replaceChildren();
+            delete row.contacts.dataset.owner;
+          } else if (row.details.open) void renderPickupContacts(row, inbox);
+          const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
+          const media=notificationMedia(notice);
+          const lines=media.text.split(/\r?\n/);
+          delete row.image.dataset.loading;row.image.removeAttribute('src');row.image.hidden=true;row.imageStatus.hidden=true;
+          if(media.event){row.image.src='./assets/images/'+media.event+'.jpg';row.image.hidden=false;}
+          if(media.custom&&row.details.open)void renderNoticeImage(row,inbox);
+          if (brand.test(lines[0]?.trim())) lines.shift();
+          let title = String(notice.title || '').trim();
+          if (!title || brand.test(title)) {
+            const firstLine = lines.find(line => line.trim())?.trim() || 'Уведомление';
+            const characters = Array.from(firstLine);
+            title = characters.length > 76 ? characters.slice(0, 75).join('') + '…' : firstLine;
+          }
+          row.title.textContent = title;
+          row.body.textContent = lines.join('\n').trim();
+          const date = new Date(Number(notice.created_at) * 1000);
+          row.time.textContent = Number.isNaN(date.getTime()) ? '' : formatDate.format(date);
+        }
+        while (position?.dataset.deleteState === 'collapsing' && position !== row.card) {
+          position = position.nextSibling;
+        }
+        if (row.card !== position) list.insertBefore(row.card, position);
+        position = row.card.nextSibling;
+      }
+      empty.hidden = rows.size > 0;
+      retry.hidden = !inbox?.error && !inbox?.openError;
+      if (empty.hidden) return;
+      if (inbox?.opening) {
+        status.textContent = 'Уведомления';
+        message.textContent = 'Открываем уведомление…';
+      } else if (inbox?.openError) {
+        status.textContent = 'Не удалось открыть уведомление';
+        message.textContent = 'Проверьте подключение и нажмите «Повторить».';
+      } else if (!inbox) {
+        status.textContent = 'Уведомления';
+        message.textContent = 'Войдите в приложение, чтобы увидеть уведомления.';
+      } else if (inbox.entries) {
+        status.textContent = 'Уведомлений пока нет';
+        message.textContent = 'Здесь появятся новые личные уведомления.';
+      } else if (inbox.error) {
+        status.textContent = 'Не удалось загрузить уведомления';
+        message.textContent = 'Проверьте подключение к интернету.';
+      } else {
+        status.textContent = 'Уведомления';
+        message.textContent = 'Загружаем…';
+      }
+    };
+    showInbox = () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        bellButton()?.setAttribute('aria-expanded', 'true');
+      }
+    };
+    openInboxEntry = id => {
+      const row = rows.get(id);
+      if (!row) return false;
+      showInbox();
+      row.details.open = true;
+      row.summary.focus({ preventScroll: true });
+      row.card.scrollIntoView({ block: 'start' });
+      void markInboxRead(id);
+      return true;
+    };
+    new MutationObserver(() => {
+      if (dialog.open) {
+        const session = selectInbox(account());
+        if (session) void loadPickupContacts(session).catch(() => {});
+        renderInbox();
+        void refreshInbox();
+      }
+    }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    renderInbox();
+  }
+
+  function mount() {
+    if (android) { mountSettings(); mountUpdate(); }
+    mountInbox();
+  }
+  mount();
+  new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
+
+  const syncInbox = () => void refreshInbox();
+  const main = document.getElementById('screen-main');
+  if (main) new MutationObserver(syncInbox).observe(main, {
+    attributes: true, attributeFilter: ['class', 'style', 'hidden']
+  });
+  window.iiInboxOpenPush = value => {
+    const id = String(value || '');
+    if (!android || !/^[1-9]\d{0,18}$/.test(id)) return false;
+    if (pendingNotificationId === id) return true;
+    pendingNotificationId = id;
+    try { localStorage.setItem(pendingNotificationKey, JSON.stringify({ id, at: Date.now() })); } catch (_) {}
+    if (inbox) inbox.focusedId = null;
+    void refreshInbox(true);
+    return true;
+  };
+  window.iiInboxReceivedPush = () => void refreshInbox(true);
+  window.iiInboxResumed = () => {
+    const staleAfterPause = inbox && !inbox.controller && Date.now() - inbox.attemptedAt >= 7000;
+    void refreshInbox(Boolean(staleAfterPause));
+  };
+  new MutationObserver(syncInbox).observe(document.body, {
+    attributes: true, attributeFilter: ['data-view-auth']
+  });
+  window.addEventListener('ii-startup-finished', syncInbox);
+  document.addEventListener('visibilitychange', syncInbox);
+  window.addEventListener('pageshow', syncInbox);
+  window.addEventListener('online', syncInbox);
+  setInterval(syncInbox, inboxRefreshAge);
+  syncInbox();
+})();
+
+
+</script>
 </body>
 </html>
