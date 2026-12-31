@@ -4010,7 +4010,6 @@ html[data-app-layout] :is(
   #shiftSwapContent .shift-swap-verify,
   #beelineModal .rr-preview-actions>.btn,
   #beelineModal .management-delivery-actions>.btn,
-  #beelineModal .rr-selection-row>.btn,
   #screen-refarb .rf-toolbar>.btn,
   #screen-admin-refarb .rf-toolbar>.btn,
   #screen-refarb .rf-save,#screen-admin-refarb .rf-save,
@@ -4067,7 +4066,7 @@ html[data-app-layout] #beelineModal:has(.rr-preview,.rr-notice-pending,#manageme
  border-radius:10px;background:var(--surface-dark);text-align:left;
 }
 .rr-person-option{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important;padding-right:29px;text-transform:none!important}
-.rr-person-option>input{flex:none;width:18px!important;height:18px!important;min-height:18px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
+.rr-person-option>input,#beelineModal .rr-selection-row>input[type=checkbox]{flex:none;width:18px!important;min-width:18px!important;height:18px!important;min-height:18px!important;margin:0!important;padding:0!important;accent-color:var(--accent)}
 .rr-person-option>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rr-person-option strong{font-size:13px;overflow-wrap:anywhere}.rr-person-option small{font-size:11px}
 .rr-preview-person > details > summary{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:26px;height:25px;list-style:none;cursor:pointer}
@@ -4085,9 +4084,9 @@ html[data-app-layout] #beelineModal:has(.rr-preview,.rr-notice-pending,#manageme
  width:100%!important;max-width:none!important;height:34px!important;min-height:34px!important;max-height:34px!important;
  min-width:0!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;box-sizing:border-box!important;margin:0!important;
 }
-.rr-selection-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rr-selection-row{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;padding:0 0 0 18px!important;margin:0!important;text-transform:none!important;letter-spacing:normal;color:inherit;cursor:pointer}
+.rr-debt-list .rr-selection-row{padding-left:11px!important}
 .rr-selection-row .rr-selection-total{font-size:12px;line-height:1.25;margin:0;font-weight:600}
-.rr-selection-row>.btn{flex:none;width:auto!important;margin:0!important}
 .rr-notice-history{height:34px!important;min-height:34px!important;width:auto!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;margin:0 0 8px!important}
 .rr-delivery-person{display:flex;flex-direction:column;gap:3px}
 .rr-delivery-person>strong{font-size:13px;overflow-wrap:anywhere}
@@ -4100,6 +4099,11 @@ html[data-app-layout] #beelineModal:has(.rr-preview,.rr-notice-pending,#manageme
 .rr-notice-name>.rr-notice-channel{margin-top:2px}
 .rr-person-option>span,.rr-notice-summary>.city-debt-identity{flex:1 1 0;min-width:0}
 .rr-person-option .rr-notice-name,.rr-notice-summary .rr-notice-name{width:100%}
+/* Recipient selection only: channel at the right of the first line, before disclosure. */
+.rr-preview .rr-person-option .rr-notice-name{width:100%!important;align-items:flex-start!important}
+.rr-preview .rr-person-option .rr-notice-name>strong{flex:1 1 0;min-width:0}
+.rr-preview .rr-person-option .rr-notice-name>.rr-notice-channel{margin-left:auto;flex:none}
+#mgFreeRecipients .rr-person-option{padding-right:0!important}
 #screen-management-debts .city-debt-person>summary{align-items:flex-start}
 #screen-management-debts .city-debt-person>summary>.city-debt-identity{flex:1 1 0;min-width:0}
 #screen-management-debts .city-debt-person>summary>.act-debts-arrow{margin-top:2px}
@@ -4678,7 +4682,7 @@ html[data-app-layout=mobile] #managementEventForm #managementEventTopic{margin-b
 #managementEventForm .management-event-top .app-date-chevron{display:inline-block!important;flex:0 0 12px;font-size:12px;margin-left:auto;text-align:center}
 /* Свободное уведомление — новые правила строго внутри формы мероприятий. */
 html[data-app-layout=desktop] body #managementEventForm[data-free=true] .management-event-top{grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end!important;gap:10px!important}
-html[data-app-layout] body #managementEventForm .mg-free-control[hidden],html[data-app-layout] body #managementEventForm .mg-event-date-time[hidden],html[data-app-layout] body #managementEventForm .mg-free-fields[hidden],html[data-app-layout] body #managementEventForm .mg-regular-topic[hidden],html[data-app-layout] body #managementEventForm .mg-free-history[hidden],html[data-app-layout] body #managementEventForm #managementEventVenue[hidden],html[data-app-layout] body #managementEventForm #managementFreeRemoveImage[hidden]{display:none!important}
+html[data-app-layout] body #managementEventForm .mg-free-control[hidden],html[data-app-layout] body #managementEventForm .mg-event-date-time[hidden],html[data-app-layout] body #managementEventForm .mg-free-fields[hidden],html[data-app-layout] body #managementEventForm .mg-regular-topic[hidden],html[data-app-layout] body #managementEventForm #managementEventVenue[hidden],html[data-app-layout] body #managementEventForm #managementFreeRemoveImage[hidden]{display:none!important}
 html[data-app-layout] body #managementEventForm .mg-free-control,html[data-app-layout] body #managementEventForm .mg-free-image-btn{box-sizing:border-box!important;width:100%!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important;margin:0!important;border-radius:12px;justify-content:center;align-items:center}
 #managementEventForm .mg-free-control[aria-pressed=false]{background:var(--surface-dark)!important;color:var(--text-main)!important;border:1px solid var(--card-border)!important;box-shadow:none!important}
 #managementEventForm[data-free=true] .management-event-content{margin-top:16px}
@@ -4707,7 +4711,6 @@ html[data-app-layout=desktop] body #managementEventForm[data-free=true] .managem
 #managementEventForm[data-free=true] #managementEventScopeHint{display:none!important}
 #managementEventForm[data-free=true] #managementEventSend{margin-top:16px}
 #managementFreeImageStatus:empty{display:none}
-#managementEventForm .mg-free-history{align-self:flex-start;width:auto;margin:10px 0 0!important;min-height:34px;height:34px;font-size:12px;padding:4px 10px}
 #appTimePicker .app-time-fields>label{padding-left:4px}
 #appTimePicker .common-nav-row>.btn{height:34px!important;min-height:34px!important;padding:5px 8px!important;font-size:12px!important}
 html[data-app-layout=mobile] body #managementEventForm[data-free=true] .management-event-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -7774,7 +7777,6 @@ html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-teleg
 @container account-record (max-width:760px){html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.employee-refurb-badge{order:1!important}html[data-app-layout] body #screen-admin-employees #usersListContainer .ac-list-row>summary>.ac-badge{order:2!important}}
 @media(min-width:761px){
  #beelineModal:has(#mgFreeRecipients) .beeline-modal-card{width:620px!important;max-width:calc(100vw - 32px)!important}
- #mgFreeRecipients .rr-notice-name{align-items:center!important;width:auto!important;max-width:100%}
  #mgFreeRecipients .city-debt-name{white-space:nowrap!important;overflow-wrap:normal!important}
 }
 .ii-debt-archived{display:inline-flex;flex:none;align-items:center;font-size:10px;padding:3px 6px;border-radius:5px;background:#d42c35;color:white;font-weight:600}
@@ -9420,7 +9422,6 @@ body[data-view-auth=true] .view-header>.app-notifications-button{display:none!im
           <p id="managementEventScopeHint" class="management-hint">Уведомление получат сотрудники вашего участка. Напоминание — в день мероприятия в 08:30.</p>
           <button class="btn main-btn" id="managementEventSend" type="submit">📨 Отправить уведомление</button>
           <div id="managementEventResult" class="management-status" role="status" aria-live="polite"></div>
-          <button type="button" class="btn action-btn mg-free-history" id="managementFreeHistory" hidden onclick="mgFreeShowHistory_()">📨 Статус последней рассылки</button>
         </form>
         <div class="common-nav-row">
           <button class="btn danger-btn" type="button" onclick="openAdminPanel()">🔙 Назад</button>
@@ -17236,6 +17237,22 @@ function rrNoticeChannelIcon_(channel){
 function rrNoticeChannels_(target,channels){
  for(const channel of [...new Set(channels||[])]){const icon=rrNoticeChannelIcon_(channel);if(icon)target.append(icon);}
 }
+function rrSelectionMaster_(){
+ const input=ctNode('input');input.type='checkbox';input.setAttribute('aria-label','Выбрать всех доступных сотрудников');return input;
+}
+function rrSelectionMasterSync_(master,inputs){
+ const eligible=inputs.filter(([check])=>!check.disabled),count=eligible.filter(([check])=>check.checked).length;
+ master.checked=eligible.length>0&&count===eligible.length;
+ master.indeterminate=count>0&&count<eligible.length;
+ master.disabled=eligible.length===0;
+ master.title=master.checked?'Снять выбор со всех сотрудников':'Выбрать всех доступных сотрудников';
+}
+function rrSelectionMasterBind_(master,inputs,selected,sync){
+ master.onchange=()=>{
+  for(const [check,login] of inputs){if(check.disabled)continue;check.checked=master.checked;master.checked?selected.add(login):selected.delete(login);}
+  sync();
+ };
+}
 function rrNoticeDisplayReason_(person){
  const status=person.status,raw=String(person.error||'').trim(),hasIssues=['failed','skipped','unknown'].includes(status)||['failed','skipped','unknown'].some(k=>managementCount(person.states?.[k]));
  if(!hasIssues)return '';
@@ -17324,13 +17341,13 @@ async function rrOpenNotify_(){
   if(rrNotifyState.last){const history=ctNode('button','btn action-btn rr-notice-history','📨 Статус последней рассылки');history.type='button';history.onclick=()=>managementSetDelivery(rrNotifyState.last.result,rrNotifyState.last.summary);body.append(history);}
   if(!Array.isArray(data.people)||data.people.some(p=>typeof p.login!=='string'||!p.login)||new Set(data.people.map(p=>p.login)).size!==data.people.length)throw new Error('Невозможно однозначно выбрать получателей. Обновите список.');
   if(!data.people.length){body.append(ctNode('p','','✅ Оборудования, ожидающего сдачи, нет.'));return;}
-  const selectedNames=Array.isArray(ctFilters['ФИО монтажника'])?ctFilters['ФИО монтажника']:[],nameKey=v=>String(v||'').split(',')[0].trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),selected=new Set(data.people.filter(p=>p.available!==false&&(!selectedNames.length||selectedNames.some(name=>nameKey(name)===nameKey(p.name)))).map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Выбрать всех'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
-  const sync=()=>{const people=data.people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+people.length+' · Устройств: '+people.reduce((n,p)=>n+p.count,0);all.textContent=selected.size===data.people.filter(p=>p.available!==false).length?'Снять выбор':'Выбрать всех';send.disabled=!people.length;};
-  for(const person of data.people){const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span');check.type='checkbox';check.disabled=person.available===false;check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','',person.name));rrNoticeChannels_(name,[person.channel||(person.telegram?'telegram':'')]);if(person.archived)name.append(ctNode('span','ii-debt-archived','Уволен'));identity.append(name,ctNode('small','','Ожидает сдачи: '+person.count+' шт.'));label.append(check,identity);card.append(label);
+  const selectedNames=Array.isArray(ctFilters['ФИО монтажника'])?ctFilters['ФИО монтажника']:[],nameKey=v=>String(v||'').split(',')[0].trim().toLocaleLowerCase('ru').replace(/ё/g,'е'),selected=new Set(data.people.filter(p=>p.available!==false&&(!selectedNames.length||selectedNames.some(name=>nameKey(name)===nameKey(p.name)))).map(p=>p.login)),inputs=[],totals=ctNode('span','rr-selection-total'),all=rrSelectionMaster_(),send=ctNode('button','btn main-btn','✉️ Отправить');send.type='button';const selectionBar=ctNode('label','rr-selection-row');selectionBar.append(all,totals);body.append(selectionBar);
+  const sync=()=>{const people=data.people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+people.length+' · Устройств: '+people.reduce((n,p)=>n+p.count,0);rrSelectionMasterSync_(all,inputs);send.disabled=!people.length;};
+  for(const person of data.people){const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span');check.type='checkbox';check.disabled=person.available===false;check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);const name=ctNode('span','rr-notice-name');name.append(ctNode('strong','',person.name));if(person.archived)name.append(ctNode('span','ii-debt-archived','Уволен'));rrNoticeChannels_(name,[person.channel||(person.telegram?'telegram':'')]);identity.append(name,ctNode('small','','Ожидает сдачи: '+person.count+' шт.'));label.append(check,identity);card.append(label);
    if(person.available===false||person.available===undefined&&!person.telegram)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||person.telegramError||'Не заполнен корректный Telegram ID')));
    const details=ctNode('details'),head=ctNode('summary');head.setAttribute('aria-label','Оборудование: '+person.name);const arrow=ctNode('span','dropdown-arrow','▼');arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head);for(const item of person.items||[])details.append(ctNode('p','',item.model+' · S/N '+item.serial+(item.date?' · '+item.date:'')));card.append(details);body.append(card);
   }
-  all.onclick=()=>{const clear=selected.size===data.people.filter(p=>p.available!==false).length;for(const [input,login]of inputs){if(input.disabled)continue;input.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  rrSelectionMasterBind_(all,inputs,selected,sync);
   send.onclick=()=>{if(!valid()||!selected.size)return;rrNotifyState.pending={owner,id:'rr_notify_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};rrPendingStore_(rrNotifyState.pending);rrSend_();};actions.append(send);sync();
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=rrOpenNotify_;actions.prepend(retry);}}
 }
@@ -17539,15 +17556,15 @@ async function sendCityActDebts(){
   if(!people.length){body.append(ctNode('p','','Нет доступных получателей.'));return;}
   if(people.some(p=>typeof p.login!=='string'||!p.login)||new Set(people.map(p=>p.login)).size!==people.length){body.append(ctNode('p','rr-delivery-reason','Невозможно однозначно выбрать сотрудников. Необходимо обновить скрипт участка или проверить список сотрудников.'));return;}
   body.append(ctNode('p','','Выберите сотрудников. Каждому придёт только его список долгов, а сотруднику без долгов — благодарность.'));
-  const eligible=people.filter(p=>p.available!==false),selected=new Set(eligible.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn','Снять выбор'),send=ctNode('button','btn main-btn','✉️ Отправить');all.type=send.type='button';
-  const selectionBar=ctNode('div','rr-selection-row');selectionBar.append(totals,all);body.append(selectionBar);
-  const sync=()=>{const picked=people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+picked.length+' · Актов: '+picked.reduce((n,p)=>n+(p.items||[]).length,0);all.textContent=selected.size===eligible.length?'Снять выбор':'Выбрать всех';send.disabled=!picked.length;};
+  const eligible=people.filter(p=>p.available!==false),selected=new Set(eligible.map(p=>p.login)),inputs=[],totals=ctNode('span','rr-selection-total'),all=rrSelectionMaster_(),send=ctNode('button','btn main-btn','✉️ Отправить');send.type='button';
+  const selectionBar=ctNode('label','rr-selection-row');selectionBar.append(all,totals);body.append(selectionBar);
+  const sync=()=>{const picked=people.filter(p=>selected.has(p.login));totals.textContent='Выбрано сотрудников: '+picked.length+' · Актов: '+picked.reduce((n,p)=>n+(p.items||[]).length,0);rrSelectionMasterSync_(all,inputs);send.disabled=!picked.length;};
   const equipmentSources=cityDebtEquipmentSources(people);
   for(const person of people){
    const card=ctNode('div','rr-preview-person city-debt-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
    check.type='checkbox';check.disabled=person.available===false;check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);
    check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};inputs.push([check,person.login]);
-   name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);if(person.archived)name.append(ctNode('span','ii-debt-archived','Уволен'));identity.append(name,rrNoticeDebtBadge_((person.items||[]).length));label.append(check,identity);card.append(label);
+   name.append(ctNode('strong','city-debt-name','👤 '+person.name));if(person.archived)name.append(ctNode('span','ii-debt-archived','Уволен'));rrNoticeChannels_(name,[person.channel]);identity.append(name,rrNoticeDebtBadge_((person.items||[]).length));label.append(check,identity);card.append(label);
    if(person.available===false)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||'Получатель недоступен: сообщение будет пропущено')));
    if((person.items||[]).length){
     const details=ctNode('details','rr-debt-details'),head=ctNode('summary'),arrow=ctNode('span','dropdown-arrow','▼'),content=ctNode('div','city-debt-person-body');head.setAttribute('aria-label','Акты: '+person.name);arrow.setAttribute('aria-hidden','true');head.append(arrow);details.append(head,content);
@@ -17555,7 +17572,7 @@ async function sendCityActDebts(){
    }
    body.append(card);
   }
-  all.onclick=()=>{const clear=selected.size===eligible.length;for(const [check,login]of inputs){if(check.disabled)continue;check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  rrSelectionMasterBind_(all,inputs,selected,sync);
   send.onclick=()=>{if(!valid()||!selected.size)return;debtNoticeState.pending={owner,id:'mg_debts_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2)),logins:[...selected].sort()};debtPendingStore_(debtNoticeState.pending);debtSend_();};
   actions.append(send);sync();
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=sendCityActDebts;actions.append(retry);}}
@@ -17658,12 +17675,6 @@ function mgFreePeopleLoad_(refresh=false){
  state.peoplePromise=promise;return promise;
 }
 function mgFreePreloadPeople_(){void mgFreePeopleLoad_().catch(()=>{});}
-function mgFreeShowHistory_(){
- const last=mgFreeUi.last||mgFreeReadHistory_();if(!last)return;
- if(mgFreeUi.pending){mgFreePendingDialog_();return;}
- const summary=last.summary||'Свободное уведомление · '+currentUser.city;
- managementSetDelivery({group:last.group,delivery:last.delivery||null},summary);
-}
 async function mgFreeOpenRecipients_(){
  const owner=mgFreeSyncOwner_(),fields=mgFreeFields_(),error=mgFreeValid_(fields);if(error){showBeelineModal('Проверьте поля',error,'⚠️');return;}
  if(mgFreeUi.pending){mgFreePendingDialog_();return;}
@@ -17674,16 +17685,16 @@ async function mgFreeOpenRecipients_(){
   if(!people.length){body.append(ctNode('p','','Сотрудники участка не найдены.'));return;}
   if(people.some(p=>!p.login)||new Set(people.map(p=>p.login)).size!==people.length)throw Error('Список сотрудников содержит повторяющиеся учётные записи.');
   body.append(ctNode('p','','Выберите получателей уведомления.'));
-  const eligible=people.filter(p=>p.available!==false),selected=new Set(eligible.map(p=>p.login)),inputs=[],totals=ctNode('p','rr-selection-total'),all=ctNode('button','btn action-btn'),send=ctNode('button','btn main-btn',fields.sendMode==='later'?'📅 Запланировать':'✉️ Отправить');
-  all.type=send.type='button';const bar=ctNode('div','rr-selection-row');bar.append(totals,all);body.append(bar);
-  const sync=()=>{totals.textContent='Выбрано сотрудников: '+selected.size;all.textContent=selected.size===eligible.length?'Снять выбор':'Выбрать всех';send.disabled=!selected.size;};
+  const eligible=people.filter(p=>p.available!==false),selected=new Set(eligible.map(p=>p.login)),inputs=[],totals=ctNode('span','rr-selection-total'),all=rrSelectionMaster_(),send=ctNode('button','btn main-btn',fields.sendMode==='later'?'📅 Запланировать':'✉️ Отправить');
+  send.type='button';const bar=ctNode('label','rr-selection-row');bar.append(all,totals);body.append(bar);
+  const sync=()=>{totals.textContent='Выбрано сотрудников: '+selected.size;rrSelectionMasterSync_(all,inputs);send.disabled=!selected.size;};
   for(const person of people){
    const card=ctNode('div','rr-preview-person'),label=ctNode('label','rr-person-option'),check=ctNode('input'),identity=ctNode('span','city-debt-identity'),name=ctNode('span','rr-notice-name');
    check.type='checkbox';check.disabled=person.available===false;check.checked=selected.has(person.login);check.setAttribute('aria-label','Уведомить: '+person.name);inputs.push([check,person.login]);check.onchange=()=>{check.checked?selected.add(person.login):selected.delete(person.login);sync();};
    name.append(ctNode('strong','city-debt-name','👤 '+person.name));rrNoticeChannels_(name,[person.channel]);identity.append(name);label.append(check,identity);card.append(label);
    if(person.available===false)card.append(ctNode('p','rr-delivery-reason','⚠️ '+(person.reason||'Получатель недоступен')));body.append(card);
   }
-  all.onclick=()=>{const clear=selected.size===eligible.length;for(const [check,login]of inputs){if(check.disabled)continue;check.checked=!clear;clear?selected.delete(login):selected.add(login);}sync();};
+  rrSelectionMasterBind_(all,inputs,selected,sync);
   send.onclick=()=>{if(!valid()||!selected.size)return;const id='mg_free_'+(crypto.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2));mgFreeUi.pending={id,owner,fields:{...fields,recipientLogins:[...selected].sort()},busy:false};mgFreeSaveHistory_({group:id,summary:'Свободное уведомление · '+currentUser.city+'\n'+fields.title});mgFreeSend_();};
   actions.append(send);sync();
  }catch(error){if(valid()){body.replaceChildren(ctNode('p','rr-delivery-reason',error.message));const retry=ctNode('button','btn main-btn','🔄 Повторить');retry.type='button';retry.onclick=mgFreeOpenRecipients_;actions.append(retry);}}
@@ -17730,7 +17741,6 @@ function updateManagementPreview(){
  form.querySelector('.mg-regular-topic').hidden=free;form.querySelector('.mg-free-fields').hidden=!free;
  mgFreeId_('managementFreeHeading').required=mgFreeId_('managementFreeMessage').required=free;
  mgFreeId_('managementEventVenue').hidden=free;
- mgFreeId_('managementFreeHistory').hidden=!free||!(mgFreeUi.last||mgFreeUi.pending||mgFreeReadHistory_());
  mgFreeId_('managementEventSend').textContent=scheduled?'📅 Запланировать уведомление':'📨 Отправить уведомление';
  if(free){
   const fields=mgFreeFields_(),text=mgFreeId_('managementEventPreviewText'),image=mgFreeId_('managementEventPreviewImage');
