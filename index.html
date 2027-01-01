@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- MONTH-END-2027-01-01.1 · PDF attachments in notifications -->
 <!-- INTERNET INSTALLER · STOCK-FILTERS-2026-12-12.9 -->
 <html lang="ru">
 <head>
@@ -10179,8 +10180,10 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
         modal.dataset.modalContent=structured?'node':'message';
     }
 
+    var iiNoticePdfReturn_ = null;
     // Показывает Beeline модальное окно.
     function showBeelineModal(title, text, icon = '⚙️', buttonsHtml = null) {
+        iiNoticePdfReturn_ = null;
         delete document.getElementById('beelineModal').dataset.reportConfirmation;
         if(typeof rpViewerDispose==='function')rpViewerDispose();
         if(typeof adminPdfPreviewStop_==='function')adminPdfPreviewStop_();
@@ -10221,12 +10224,14 @@ function employeeLoginKey(value){return String(value==null?'':value).trim().toLo
 
     // Очищает Beeline модальное окно.
     function closeBeelineModal() {
+        const returnToNotice = iiNoticePdfReturn_; iiNoticePdfReturn_ = null;
         if(typeof rpViewerDispose==='function')rpViewerDispose();
         if(typeof adminPdfPreviewStop_==='function')adminPdfPreviewStop_();
         document.querySelectorAll('#beelineModal .custom-dropdown.open').forEach(dropdown => setDropdownOpen(dropdown, false));
         document.getElementById('beelineModal').style.display = 'none';
         document.getElementById('beelineModal').classList.remove('district-picker', 'rf-worker-confirm', 'ct-confirm');
         document.querySelectorAll('[data-scroll-rail-ready]').forEach(list=>list.updateScrollRail?.());
+        if(returnToNotice) returnToNotice();
     }
 
 // Инженер: отдельные полномочия и подключения. Учётный участок сотрудника не меняется.
@@ -18042,7 +18047,7 @@ function adminPdfMobilePreview_(host,bytes){
  if(!adminPdfMobileModule)adminPdfMobileModule=import(new URL('./assets/js/mobile-pdf-viewer.mjs?v=2026-12-12.6',document.baseURI).href).catch(error=>{adminPdfMobileModule=null;throw error;});
  adminPdfMobileModule.then(module=>{if(active())viewer=module.createMobilePdfPreview(host,bytes,{isActive:active,createHint:()=>typeof rpGestureHint==='function'?rpGestureHint():null,hintSeen:add=>typeof rpGestureHintSeen==='function'?rpGestureHintSeen('pdf:'+owner,add):0});}).catch(()=>{if(active())host.textContent='Предпросмотр недоступен. Используйте «Открыть отдельно» или «Скачать PDF».';});
 }
-function openSharedPdf_(name, bytes, title = name) {
+function openSharedPdf_(name, bytes, title = name, onClose = null) {
  const url = URL.createObjectURL(new Blob([bytes], { type:'application/pdf' }));
  if(adminPdfUrl)URL.revokeObjectURL(adminPdfUrl);
  adminPdfUrl = url;
@@ -18072,6 +18077,7 @@ function openSharedPdf_(name, bytes, title = name) {
  }
  showBeelineModalNode(title, body, mobile ? '' : '📄', actions);
  if(mobile)adminPdfMobilePreview_(frame, bytes);
+ if(typeof onClose==='function')iiNoticePdfReturn_=onClose;
 }
 
 async function openSoftwareInstruction_(url, title) {
@@ -23100,6 +23106,9 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
 }
 #iiNotificationsDialog .ii-inbox-pickup-contacts>a>span{display:flex;flex:none}
 #iiNotificationsDialog .ii-inbox-pickup-contacts svg{display:block;width:16px;height:16px}
+#iiNotificationsDialog .ii-inbox-open-section[hidden]{display:none!important}
+#iiNotificationsDialog .ii-inbox-pdf-status{grid-column:1/-1;color:var(--text-secondary);font-size:12px;padding:0!important}
+#iiNotificationsDialog .ii-inbox-pdf-status[hidden]{display:none}
 #iiNotificationsDialog .ii-inbox-open-section:focus-visible { outline:2px solid var(--accent-ink,var(--accent)); outline-offset:2px }
 #iiNotificationsDialog p.ii-inbox-delete-error {
   padding:8px 12px 10px; color:var(--danger-text,#fb8a85); font-size:13px
@@ -23415,7 +23424,9 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
   }
 
   function notificationMedia(notice) {
-    const text=String(notice.body||'').trim(),marker=text.match(/\[\[II_FREE_NOTICE:(mg_free_[A-Za-z0-9_-]{12,90}):([01])\]\]\s*$/);
+    const text=String(notice.body||'').trim(),pdf=text.match(/\[\[II_MONTH_PDF:([a-f0-9]{64})\]\]\s*$/);
+    if(pdf)return {text:text.slice(0,pdf.index).trim(),pdf:pdf[1],custom:false,event:null};
+    const marker=text.match(/\[\[II_FREE_NOTICE:(mg_free_[A-Za-z0-9_-]{12,90}):([01])\]\]\s*$/);
     if(marker)return {text:text.slice(0,marker.index).trim(),custom:marker[2]==='1',group:marker[1],event:null};
     const event=notice.section==='main'&&[notice.title,...text.split(/\r?\n/,4)].map(s=>String(s||'').match(/^[^\p{L}]*?(Собрание|Инвентаризация|Обучение)(?: сегодня)?$/iu)).find(Boolean);
     return {text,custom:false,event:event?({'Собрание':'meeting','Инвентаризация':'inventory','Обучение':'training'}[event[1]]||null):null};
@@ -24285,6 +24296,37 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
             dialog.close();
             void target.open();
           });
+          const pdfButton=element('button','ii-inbox-open-section','📄 Открыть PDF');
+          pdfButton.type='button';pdfButton.hidden=true;
+          const pdfStatus=element('p','ii-inbox-pdf-status');pdfStatus.hidden=true;pdfStatus.setAttribute('role','status');
+          pdfButton.addEventListener('click',async()=>{
+            const user=account(),owner=inbox?.owner,token=row.notice&&notificationMedia(row.notice).pdf;
+            if(selecting||!user||!token||owner!==JSON.stringify([user.endpoint,user.key])||row.pdfTask)return;
+            const controller=new AbortController(),task={controller,token};row.pdfTask=task;
+            const valid=()=>{const now=account();return now?.key===user.key&&now?.endpoint===user.endpoint&&inbox?.owner===owner&&rows.get(id)===row&&row.card.isConnected&&dialog.open&&notificationMedia(row.notice).pdf===token&&row.pdfTask===task;};
+            pdfButton.disabled=true;pdfButton.textContent='⏳ Загружаем PDF…';pdfStatus.hidden=true;
+            const timeout=setTimeout(()=>controller.abort(),60000);
+            try{
+              const result=await request(user,'monthlyPdf',{notificationId:id},controller.signal);
+              if(!valid())return;
+              const file=result.file,base64=file?.base64;
+              if(file?.mime!=='application/pdf'||typeof base64!=='string'||base64.length>16*1024*1024)throw new Error('Некорректный PDF');
+              const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+              if(bytes.length<5||[37,80,68,70,45].some((v,i)=>bytes[i]!==v))throw new Error('Некорректный PDF');
+              const name=String(file.name||'Итоги.pdf').replace(/[/\\:*?"<>|\x00-\x1f]/g,'_').slice(0,180).replace(/(?:\.pdf)?$/i,'.pdf');
+              if(!valid())return;
+              dialog.close();
+              openSharedPdf_(name,bytes,name,()=>{
+                const now=account();
+                if(now?.key===user.key&&now?.endpoint===user.endpoint&&inbox?.owner===owner){showInbox();openInboxEntry(id);}
+              });
+            }catch(_){
+              if(valid()){pdfStatus.textContent='Не удалось открыть PDF. Попробуйте ещё раз.';pdfStatus.hidden=false;}
+            }finally{
+              clearTimeout(timeout);
+              if(row.pdfTask===task){row.pdfTask=null;pdfButton.disabled=false;pdfButton.textContent='📄 Открыть PDF';}
+            }
+          });
           const footer = element('div', 'ii-inbox-row-footer');
           const time = element('time');
           const pending = element('div', 'ii-inbox-pending');
@@ -24301,15 +24343,15 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           summary.append(swipeTrack, swipeFace);
           const contacts = element('div', 'ii-inbox-pickup-contacts');
           contacts.hidden = true;
-          footer.append(time, targetButton, contacts);
+          footer.append(time, targetButton, pdfButton, pdfStatus, contacts);
           details.append(summary, image, imageStatus, body, footer);
           const error = element('p', 'ii-inbox-delete-error');
           error.hidden = true;
           error.setAttribute('role', 'alert');
           card.append(details, pending, error);
-          row = { card, details, summary, swipeFace, title, arrow, check, body, image, imageStatus, targetButton, time, contacts, pending, undo, countdown, progress, live, error, notice: null };
+          row = { card, details, summary, swipeFace, title, arrow, check, body, image, imageStatus, targetButton, pdfButton, pdfStatus, time, contacts, pending, undo, countdown, progress, live, error, notice: null, pdfTask:null };
           const disposeDelete = setupInboxDeletion(dialog, row, id);
-          row.dispose = () => { cancelHold(); disposeDelete(); };
+          row.dispose = () => { cancelHold(); disposeDelete(); row.pdfTask?.controller.abort(); };
           details.addEventListener('toggle', () => {
             if (details.open && dialog.open && card.isConnected && rows.get(id) === row) {
               void markInboxRead(id);
@@ -24325,7 +24367,7 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
         if (selecting) row.details.open = false;
         row.card.toggleAttribute('data-read', Boolean(notice.read_at) || inbox.reading.has(id));
         const target = noticeTarget(notice);
-        row.targetButton.hidden = !target;
+        row.targetButton.hidden = !target || !!notificationMedia(notice).pdf;
         if (target && row.targetButton.textContent !== target.label) row.targetButton.textContent = target.label;
         if (!row.notice || row.notice.title !== notice.title || row.notice.body !== notice.body
           || row.notice.created_at !== notice.created_at || row.notice.section !== notice.section || row.notice.item_id !== notice.item_id) {
@@ -24337,6 +24379,8 @@ html[data-app-layout=desktop] #iiNotificationsDialog .ii-inbox-open-section {
           } else if (row.details.open) void renderPickupContacts(row, inbox);
           const brand = /^[^\p{L}\p{N}]*INTERNET INSTALLER$/iu;
           const media=notificationMedia(notice);
+          if(row.pdfTask&&row.pdfTask.token!==media.pdf){row.pdfTask.controller.abort();row.pdfTask=null;row.pdfButton.disabled=false;row.pdfButton.textContent='📄 Открыть PDF';}
+          row.pdfButton.hidden=!media.pdf;row.pdfStatus.hidden=true;
           const lines=media.text.split(/\r?\n/);
           row.mediaTask=null;row.mediaKey=null;row.mediaErrorKey=null;row.image.removeAttribute('src');row.image.hidden=true;row.imageStatus.hidden=true;
           if (brand.test(lines[0]?.trim())) lines.shift();
